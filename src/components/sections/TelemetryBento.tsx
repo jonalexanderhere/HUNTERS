@@ -107,7 +107,7 @@ export function TelemetryBento({
         <Reveal>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
-              <Eyebrow>02 // VULNERABILITY TELEMETRY</Eyebrow>
+              <Eyebrow>01 // VULNERABILITY TELEMETRY</Eyebrow>
               <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-tight mt-4 text-[#F4F4F0]">
                 Severity &amp; Exposure Distribution
               </h2>

@@ -1,35 +1,34 @@
 import { useEffect, useState } from 'react';
-import { Export, LockKeyOpen, Plus, Printer, SignOut } from '@phosphor-icons/react';
+import { ArrowUpRight, Export, HardDrives, LockKeyOpen, Printer, SignOut } from '@phosphor-icons/react';
 import type { AuthSession } from '../../types/report';
 
 interface FluidIslandNavProps {
   currentUser: AuthSession | null;
   onExportMarkdown: () => void;
   onPrintReport: () => void;
-  onGoToSubmitReport: () => void;
+  onOpenDashboard: () => void;
   onOpenLogin: () => void;
   onLogout: () => void;
 }
 
 const NAV_LINKS = [
-  { id: 'dashboard', label: 'Dashboard', index: '01' },
-  { id: 'overview', label: 'Overview', index: '02' },
-  { id: 'risk-targets', label: 'Risk Targets', index: '03' },
-  { id: 'scope', label: 'Scope', index: '04' },
-  { id: 'findings', label: 'Findings', index: '05' },
-  { id: 'hunters', label: 'Hunters', index: '06' },
+  { id: 'overview', label: 'Overview', index: '01' },
+  { id: 'risk-targets', label: 'Risk Targets', index: '02' },
+  { id: 'scope', label: 'Scope', index: '03' },
+  { id: 'findings', label: 'Findings', index: '04' },
+  { id: 'hunters', label: 'Hunters', index: '05' },
 ];
 
 export function FluidIslandNav({
   currentUser,
   onExportMarkdown,
   onPrintReport,
-  onGoToSubmitReport,
+  onOpenDashboard,
   onOpenLogin,
   onLogout,
 }: FluidIslandNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeId, setActiveId] = useState('dashboard');
+  const [activeId, setActiveId] = useState('overview');
 
   useEffect(() => {
     const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter(
@@ -116,6 +115,16 @@ export function FluidIslandNav({
                 {currentUser.positionTier === 'Leader' ? 'LDR' : 'MGT'} · {currentUser.hunter}
               </span>
             )}
+
+            <button
+              type="button"
+              onClick={onOpenDashboard}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F0] hover:bg-white text-[#050505] px-3.5 py-1.5 text-xs font-semibold transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
+            >
+              <HardDrives size={14} weight="light" />
+              <span>Dashboard</span>
+              <ArrowUpRight size={12} weight="light" />
+            </button>
 
             <button
               type="button"
@@ -226,12 +235,12 @@ export function FluidIslandNav({
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
-                  onGoToSubmitReport();
+                  onOpenDashboard();
                 }}
                 className="inline-flex items-center gap-2 rounded-full bg-white text-[#050505] px-5 py-2.5 text-xs font-semibold cursor-pointer"
               >
-                <Plus size={14} weight="light" />
-                <span>Submit Report</span>
+                <HardDrives size={14} weight="light" />
+                <span>Open Hunters Dashboard</span>
               </button>
               <button
                 type="button"

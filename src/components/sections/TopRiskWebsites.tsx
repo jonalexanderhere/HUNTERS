@@ -75,7 +75,7 @@ export function TopRiskWebsites({
         <Reveal>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
-              <Eyebrow tone="crimson">03 // CRITICAL ATTACK SURFACE</Eyebrow>
+              <Eyebrow tone="crimson">02 // CRITICAL ATTACK SURFACE</Eyebrow>
               <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-tight mt-4 text-[#F4F4F0]">
                 Top High-Risk Websites
               </h2>

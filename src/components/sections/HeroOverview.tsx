@@ -1,4 +1,4 @@
-import { Export, FileText, ShieldWarning } from '@phosphor-icons/react';
+import { Export, FileText, HardDrives, ShieldWarning } from '@phosphor-icons/react';
 import type { OverallStats, ReportMetadata } from '../../types/report';
 import { BezelCard } from '../ui/BezelCard';
 import { Eyebrow } from '../ui/Eyebrow';
@@ -10,6 +10,7 @@ interface HeroOverviewProps {
   stats: OverallStats;
   scopedTargetsCount: number;
   onInspectFindings: () => void;
+  onOpenDashboard: () => void;
   onExportBrief: () => void;
 }
 
@@ -18,6 +19,7 @@ export function HeroOverview({
   stats,
   scopedTargetsCount,
   onInspectFindings,
+  onOpenDashboard,
   onExportBrief,
 }: HeroOverviewProps) {
   const postureLabel =
@@ -90,15 +92,22 @@ export function HeroOverview({
 
         <Reveal delayMs={210}>
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <IslandButton variant="primary" onClick={onInspectFindings}>
+            <IslandButton
+              variant="primary"
+              onClick={onOpenDashboard}
+              icon={<HardDrives size={15} weight="light" />}
+            >
+              Open Hunters Dashboard
+            </IslandButton>
+            <IslandButton variant="secondary" onClick={onInspectFindings}>
               Inspect Findings Register
             </IslandButton>
             <IslandButton
-              variant="secondary"
+              variant="ghost"
               onClick={onExportBrief}
               icon={<Export size={15} weight="light" />}
             >
-              Export Report Brief (.md)
+              Export Brief (.md)
             </IslandButton>
           </div>
         </Reveal>

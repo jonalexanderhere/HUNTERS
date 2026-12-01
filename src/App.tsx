@@ -4,7 +4,6 @@ import { FluidIslandNav } from './components/layout/FluidIslandNav';
 import { FindingDrawer } from './components/modals/FindingDrawer';
 import { Footer } from './components/sections/Footer';
 import { HeroOverview } from './components/sections/HeroOverview';
-import { HunterDashboardSection } from './components/sections/HunterDashboardSection';
 import { HunterTeamSection } from './components/sections/HunterTeamSection';
 import { ScopeSection } from './components/sections/ScopeSection';
 import { TelemetryBento } from './components/sections/TelemetryBento';
@@ -42,6 +41,7 @@ import {
   apiUpdateFindingStatus,
   fetchDbState,
 } from './lib/api';
+import { HuntersDashboardPage } from './pages/HuntersDashboardPage';
 import type {
   ActiveServerAttack,
   ActivityEvent,
@@ -54,6 +54,8 @@ import type {
   Vulnerability,
 } from './types/report';
 
+type AppRoute = 'home' | 'dashboard' | 'login';
+
 const DEFAULT_FILTERS: FilterState = {
   search: '',
   severity: 'All',
@@ -62,11 +64,20 @@ const DEFAULT_FILTERS: FilterState = {
   targetDomain: 'All',
 };
 
+function getRouteFromLocation(): AppRoute {
+  if (typeof window === 'undefined') return 'home';
+  if (window.location.hash === '#login' || window.location.pathname === '/login') {
+    return 'login';
+  }
+  if (window.location.pathname.startsWith('/dashboard')) {
+    return 'dashboard';
+  }
+  return 'home';
+}
+
 export default function App() {
+  const [route, setRoute] = useState<AppRoute>(getRouteFromLocation);
   const [session, setSession] = useState<AuthSession | null>(loadStoredSession);
-  const [showLoginPage, setShowLoginPage] = useState<boolean>(
-    () => typeof window !== 'undefined' && window.location.hash === '#login'
-  );
 
   const [scopeServers, setScopeServers] = useState<ScopeServer[]>(INITIAL_SCOPE_SERVERS);
   const [findings, setFindings] = useState<Vulnerability[]>(INITIAL_VULNERABILITIES);
@@ -88,6 +99,28 @@ export default function App() {
   const attackTimerRef = useRef<number | null>(null);
   const initialLoadedRef = useRef(false);
   const knownFindingIdsRef = useRef<Set<string>>(new Set());
+
+  const navigate = useCallback((nextRoute: AppRoute) => {
+    const path =
+      nextRoute === 'dashboard'
+        ? '/dashboard'
+        : nextRoute === 'login'
+          ? '/login'
+          : '/';
+    if (window.location.pathname !== path || window.location.hash) {
+      window.history.pushState(null, '', path);
+    }
+    setRoute(nextRoute);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setRoute(getRouteFromLocation());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -253,16 +286,6 @@ export default function App() {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const handleGoToScope = () => {
-    const el = document.getElementById('scope');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  const handleGoToSubmitReport = () => {
-    const el = document.getElementById('hunters-submit');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
-
   const pushActivity = (event: ActivityEvent) => {
     setActivityFeed((prev) => [event, ...prev.map((e) => ({ ...e, isFresh: false }))].slice(0, 20));
   };
@@ -270,10 +293,7 @@ export default function App() {
   const handleLogin = async (newSession: AuthSession, remember: boolean) => {
     saveSession(newSession, remember);
     setSession(newSession);
-    setShowLoginPage(false);
-    if (window.location.hash === '#login') {
-      window.history.replaceState(null, '', window.location.pathname);
-    }
+    navigate('dashboard');
     triggerHunterPulse(newSession.hunter);
     try {
       const res = await apiLogActivity({
@@ -303,8 +323,7 @@ export default function App() {
   const handleLogout = () => {
     clearStoredSession();
     setSession(null);
-    setShowLoginPage(false);
-    showToast('Sesi operator keluar — dashboard tetap terbuka untuk pemantauan');
+    showToast('Sesi operator keluar');
   };
 
   const handleFilterBySeverity = (severity: Severity) => {
@@ -463,46 +482,18 @@ export default function App() {
     }
   };
 
-  if (showLoginPage) {
-    return (
-      <LoginPage
-        onAuthenticated={handleLogin}
-        onBackToDashboard={() => {
-          setShowLoginPage(false);
-          if (window.location.hash === '#login') {
-            window.history.replaceState(null, '', window.location.pathname);
-          }
-        }}
-      />
-    );
-  }
-
   return (
-    <div className="relative min-h-[100dvh] bg-[#050505] text-[#F4F4F0]">
-      <div
-        aria-hidden="true"
-        className="noise-overlay pointer-events-none fixed inset-0 z-30 opacity-[0.024]"
-      />
-
-      <FluidIslandNav
-        currentUser={session}
-        onExportMarkdown={handleExportMarkdown}
-        onPrintReport={handlePrintReport}
-        onGoToSubmitReport={handleGoToSubmitReport}
-        onOpenLogin={() => setShowLoginPage(true)}
-        onLogout={handleLogout}
-      />
-
-      <main className="relative z-10">
-        <HeroOverview
-          meta={REPORT_META}
-          stats={overallStats}
-          scopedTargetsCount={scopeServers.length}
-          onInspectFindings={scrollToFindings}
-          onExportBrief={handleExportMarkdown}
+    <>
+      {route === 'login' ? (
+        <LoginPage
+          onAuthenticated={handleLogin}
+          onBackToDashboard={() => navigate('home')}
         />
-
-        <HunterDashboardSection
+      ) : route === 'dashboard' ? (
+        <HuntersDashboardPage
+          currentUser={session}
+          dbStatus={dbStatus}
+          stats={overallStats}
           hunterStats={hunterStats}
           targetRisks={targetRisks}
           findings={findings}
@@ -510,63 +501,94 @@ export default function App() {
           activeHunterPulse={activeHunterPulse}
           activeAttack={activeServerAttack}
           nextFindingId={nextFindingId}
-          defaultHunter={session?.hunter ?? 'Wony'}
-          onSubmitReport={handleAddFinding}
-          onInspectFinding={(id) => setSelectedFindingId(id)}
-          onFilterByHunter={handleFilterByHunter}
-          onSelectTarget={handleSelectTarget}
-          onGoToScope={handleGoToScope}
-        />
-
-        <TelemetryBento
-          stats={overallStats}
-          timeline={timelineSeries}
-          pulseKey={reportPulseCount}
-          onFilterBySeverity={handleFilterBySeverity}
-        />
-
-        <TopRiskWebsites
-          targets={targetRisks}
-          onSelectTarget={handleSelectTarget}
-          onGoToScope={handleGoToScope}
-        />
-
-        <ScopeSection
-          targetRisks={targetRisks}
-          outOfScopeRules={OUT_OF_SCOPE_RULES}
-          activeAttack={activeServerAttack}
-          currentUser={session}
           nextServerId={nextServerId}
+          onGoHome={() => navigate('home')}
+          onOpenLogin={() => navigate('login')}
+          onLogout={handleLogout}
+          onExportMarkdown={handleExportMarkdown}
+          onSubmitReport={handleAddFinding}
           onAddScopeServer={handleAddScopeServer}
           onRemoveScopeServer={handleRemoveScopeServer}
+          onUpdateStatus={handleUpdateStatus}
           onInspectFinding={(id) => setSelectedFindingId(id)}
-          onSelectTarget={handleSelectTarget}
         />
+      ) : (
+        <div className="relative min-h-[100dvh] bg-[#050505] text-[#F4F4F0]">
+          <div
+            aria-hidden="true"
+            className="noise-overlay pointer-events-none fixed inset-0 z-30 opacity-[0.024]"
+          />
 
-        <VulnerabilityRegister
-          findings={findings}
-          filteredFindings={filteredFindings}
-          filters={filters}
-          recentlyAddedId={recentlyAddedId}
-          onUpdateFilters={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
-          onResetFilters={() => setFilters(DEFAULT_FILTERS)}
-          onSelectFinding={(id) => setSelectedFindingId(id)}
-        />
+          <FluidIslandNav
+            currentUser={session}
+            onExportMarkdown={handleExportMarkdown}
+            onPrintReport={handlePrintReport}
+            onOpenDashboard={() => navigate('dashboard')}
+            onOpenLogin={() => navigate('login')}
+            onLogout={handleLogout}
+          />
 
-        <HunterTeamSection
-          hunterStats={hunterStats}
-          activeHunterPulse={activeHunterPulse}
-          onFilterByHunter={handleFilterByHunter}
-        />
-      </main>
+          <main className="relative z-10">
+            <HeroOverview
+              meta={REPORT_META}
+              stats={overallStats}
+              scopedTargetsCount={scopeServers.length}
+              onInspectFindings={scrollToFindings}
+              onOpenDashboard={() => navigate('dashboard')}
+              onExportBrief={handleExportMarkdown}
+            />
 
-      <Footer
-        meta={REPORT_META}
-        dbStatus={dbStatus}
-        onExportMarkdown={handleExportMarkdown}
-        onPrintReport={handlePrintReport}
-        onResetDemoData={handleResetAllData}
-      />
+            <TelemetryBento
+              stats={overallStats}
+              timeline={timelineSeries}
+              pulseKey={reportPulseCount}
+              onFilterBySeverity={handleFilterBySeverity}
+            />
+
+            <TopRiskWebsites
+              targets={targetRisks}
+              onSelectTarget={handleSelectTarget}
+              onGoToScope={() => navigate('dashboard')}
+            />
+
+            <ScopeSection
+              readOnly
+              targetRisks={targetRisks}
+              outOfScopeRules={OUT_OF_SCOPE_RULES}
+              activeAttack={activeServerAttack}
+              currentUser={session}
+              nextServerId={nextServerId}
+              onInspectFinding={(id) => setSelectedFindingId(id)}
+              onSelectTarget={handleSelectTarget}
+              onOpenDashboard={() => navigate('dashboard')}
+            />
+
+            <VulnerabilityRegister
+              findings={findings}
+              filteredFindings={filteredFindings}
+              filters={filters}
+              recentlyAddedId={recentlyAddedId}
+              onUpdateFilters={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
+              onResetFilters={() => setFilters(DEFAULT_FILTERS)}
+              onSelectFinding={(id) => setSelectedFindingId(id)}
+            />
+
+            <HunterTeamSection
+              hunterStats={hunterStats}
+              activeHunterPulse={activeHunterPulse}
+              onFilterByHunter={handleFilterByHunter}
+            />
+          </main>
+
+          <Footer
+            meta={REPORT_META}
+            dbStatus={dbStatus}
+            onExportMarkdown={handleExportMarkdown}
+            onPrintReport={handlePrintReport}
+            onResetDemoData={handleResetAllData}
+          />
+        </div>
+      )}
 
       <FindingDrawer
         finding={selectedFinding}
@@ -589,6 +611,6 @@ export default function App() {
           {toast}
         </div>
       )}
-    </div>
+    </>
   );
 }

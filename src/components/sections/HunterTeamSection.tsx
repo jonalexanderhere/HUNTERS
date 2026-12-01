@@ -83,7 +83,7 @@ export function HunterTeamSection({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Sticky Summary Column */}
           <Reveal className="lg:col-span-4 lg:sticky lg:top-28">
-            <Eyebrow>06 // OFFENSIVE RESEARCH UNIT</Eyebrow>
+            <Eyebrow>05 // OFFENSIVE RESEARCH UNIT</Eyebrow>
             <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-tight mt-4 text-[#F4F4F0]">
               The Hunter Unit
             </h2>
