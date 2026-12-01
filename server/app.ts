@@ -1,6 +1,6 @@
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { prisma } from './prisma.js';
+import { dbEnvStatus, hasDatabaseConfig, prisma } from './prisma.js';
 import {
   ALLOWED_CATEGORIES,
   ALLOWED_ENVS,
@@ -303,12 +303,40 @@ async function generateNextFindingId(): Promise<string> {
 }
 
 app.get('/api/health', async (_req: Request, res: Response) => {
+  if (!hasDatabaseConfig) {
+    res.status(500).json({
+      ok: false,
+      database: 'error',
+      code: 'MISSING_DB_ENV',
+      envConfigured: dbEnvStatus,
+    });
+    return;
+  }
+
   try {
     await prisma.$queryRaw`SELECT 1`;
     res.json({ ok: true, database: 'connected' });
   } catch (err) {
     console.error('Healthcheck error:', err);
-    res.status(500).json({ ok: false, database: 'error' });
+    const safeName =
+      err && typeof err === 'object' && 'name' in err
+        ? String((err as { name?: unknown }).name ?? 'Error')
+        : 'Error';
+    const rawCode =
+      err && typeof err === 'object' && 'code' in err
+        ? (err as { code?: unknown }).code
+        : err && typeof err === 'object' && 'errorCode' in err
+          ? (err as { errorCode?: unknown }).errorCode
+          : undefined;
+    const safeCode = rawCode ? String(rawCode) : undefined;
+
+    res.status(500).json({
+      ok: false,
+      database: 'error',
+      name: safeName,
+      code: safeCode,
+      envConfigured: dbEnvStatus,
+    });
   }
 });
 
@@ -319,6 +347,13 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
     res.setHeader('Retry-After', String(rate.retryAfterSec));
     res.status(429).json({
       error: `Too many login attempts. Retry in ${rate.retryAfterSec}s.`,
+    });
+    return;
+  }
+
+  if (!hasDatabaseConfig) {
+    res.status(503).json({
+      error: 'Database environment variables are not configured on the server',
     });
     return;
   }

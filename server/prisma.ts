@@ -4,9 +4,20 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+export const dbEnvStatus = {
+  hasPooled: Boolean(process.env.DATABASE_URL_POOLED?.trim()),
+  hasPostgresPrisma: Boolean(process.env.POSTGRES_PRISMA_URL?.trim()),
+  hasDatabaseUrl: Boolean(process.env.DATABASE_URL?.trim()),
+  hasPostgresUrl: Boolean(process.env.POSTGRES_URL?.trim()),
+  hasPrismaDatabaseUrl: Boolean(process.env.PRISMA_DATABASE_URL?.trim()),
+};
+
+export const hasDatabaseConfig = Object.values(dbEnvStatus).some(Boolean);
+
 function resolveDatabaseUrl(): string | undefined {
   const candidates = [
     process.env.DATABASE_URL_POOLED,
+    process.env.POSTGRES_PRISMA_URL,
     process.env.DATABASE_URL,
     process.env.POSTGRES_URL,
     process.env.PRISMA_DATABASE_URL,
