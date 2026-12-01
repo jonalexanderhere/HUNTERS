@@ -41,11 +41,13 @@ export const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
-const ALLOWED_ORIGINS = new Set<string>([
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-  'http://localhost:3001',
-]);
+const IS_PRODUCTION = Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production';
+
+const ALLOWED_ORIGINS = new Set<string>(
+  IS_PRODUCTION
+    ? ['https://hunters-bice.vercel.app']
+    : ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3001']
+);
 
 if (process.env.VERCEL_URL) {
   ALLOWED_ORIGINS.add(`https://${process.env.VERCEL_URL}`);
@@ -65,16 +67,20 @@ app.use(
     const host = req.get('host');
     const forwardedHost = req.get('x-forwarded-host');
     if (host) {
-      sameOrigins.add(`${proto}://${host}`);
       sameOrigins.add(`https://${host}`);
-      sameOrigins.add(`http://${host}`);
+      if (!IS_PRODUCTION) {
+        sameOrigins.add(`${proto}://${host}`);
+        sameOrigins.add(`http://${host}`);
+      }
     }
     if (forwardedHost) {
       for (const h of forwardedHost.split(',')) {
         const cleanHost = h.trim();
         if (cleanHost) {
-          sameOrigins.add(`${proto}://${cleanHost}`);
           sameOrigins.add(`https://${cleanHost}`);
+          if (!IS_PRODUCTION) {
+            sameOrigins.add(`${proto}://${cleanHost}`);
+          }
         }
       }
     }
