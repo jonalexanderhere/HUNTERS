@@ -46,12 +46,11 @@ export function ScopeSection({
 
   const [domain, setDomain] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [ipOrNode, setIpOrNode] = useState('EDGE-NODE-01');
+  const [ipOrNode, setIpOrNode] = useState('AUTO-DETECT');
   const [environment, setEnvironment] = useState<ScopeServer['environment']>('Production');
   const [exposure, setExposure] = useState<ScopeServer['exposure']>('Public Internet');
   const [criticalityTier, setCriticalityTier] =
     useState<ScopeServer['criticalityTier']>('Tier-0 Core');
-  const [techInput, setTechInput] = useState('Nginx, API Gateway, TLS 1.3');
 
   const canManageScope = !readOnly && (!currentUser || currentUser.hunter === 'GHZR');
 
@@ -70,14 +69,11 @@ export function ScopeSection({
       id: nextServerId,
       domain: cleanDomain,
       displayName: displayName.trim() || cleanDomain,
-      ipOrNode: ipOrNode.trim() || 'NODE-01',
+      ipOrNode: ipOrNode.trim() || 'AUTO-DETECT',
       environment,
       exposure,
       criticalityTier,
-      techStack: techInput
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean),
+      techStack: [],
       addedBy: 'GHZR',
       createdAt: new Date().toISOString().slice(0, 10),
     };
@@ -85,6 +81,7 @@ export function ScopeSection({
     onAddScopeServer(newServer);
     setDomain('');
     setDisplayName('');
+    setIpOrNode('AUTO-DETECT');
   };
 
   return (
@@ -261,16 +258,8 @@ export function ScopeSection({
                         </div>
                       </div>
 
-                      <div>
-                        <label className="block font-mono-code text-[11px] text-zinc-400 mb-1">
-                          Tech Stack (comma separated)
-                        </label>
-                        <input
-                          type="text"
-                          value={techInput}
-                          onChange={(e) => setTechInput(e.target.value)}
-                          className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-3.5 py-2 font-mono-code text-xs text-white focus:outline-none"
-                        />
+                      <div className="rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.08] px-3.5 py-2.5 font-mono-code text-[11px] text-zinc-400">
+                        Tech Stack &amp; IP otomatis dideteksi server saat deploy (SSRF-safe).
                       </div>
 
                       <div className="pt-2">

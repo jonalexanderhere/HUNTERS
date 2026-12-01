@@ -35,6 +35,7 @@ import {
   apiFetchSession,
   apiLogout,
   apiRemoveScopeServer,
+  apiRescanScopeServer,
   apiUpdateFindingStatus,
   fetchDbState,
 } from './lib/api';
@@ -359,10 +360,10 @@ export default function App() {
     scrollToFindings();
   };
 
-  const handleAddScopeServer = async (newServer: ScopeServer) => {
+  const handleAddScopeServer = async (newServer: ScopeServer): Promise<boolean> => {
     if (scopeServers.some((s) => s.domain === newServer.domain)) {
       showToast(`Server ${newServer.domain} sudah terdaftar di scope`);
-      return;
+      return false;
     }
 
     try {
@@ -375,12 +376,39 @@ export default function App() {
       triggerAlertBanner({
         id: `ALERT-${Date.now()}`,
         label: 'GHZR SCOPE SAVED TO POSTGRES',
-        title: `Target server ${res.server.domain} (${res.server.criticalityTier}) aktif di scope`,
+        title: `Target server ${res.server.domain} (${res.server.techStack.slice(0, 3).join(', ')}) aktif di scope`,
+        hunter: 'GHZR',
+      });
+      return true;
+    } catch (err) {
+      showToast(
+        err instanceof Error ? `Gagal menyimpan server: ${err.message}` : 'Gagal menyimpan server'
+      );
+      return false;
+    }
+  };
+
+  const handleRescanScopeServer = async (domain: string): Promise<void> => {
+    try {
+      const res = await apiRescanScopeServer(domain);
+      setDbStatus('connected');
+      setScopeServers((prev) =>
+        prev.map((s) => (s.domain === res.server.domain ? res.server : s))
+      );
+      pushActivity(res.activity);
+      triggerHunterPulse('GHZR');
+      void refreshAuditLogs();
+      triggerAlertBanner({
+        id: `ALERT-${Date.now()}`,
+        label: 'TECH STACK AUTO-DETECTED',
+        title: `${res.server.domain}: ${res.server.techStack.join(', ')}`,
         hunter: 'GHZR',
       });
     } catch (err) {
       showToast(
-        err instanceof Error ? `Gagal menyimpan server: ${err.message}` : 'Gagal menyimpan server'
+        err instanceof Error
+          ? `Gagal auto-detect tech stack: ${err.message}`
+          : 'Gagal auto-detect tech stack'
       );
     }
   };
@@ -528,6 +556,7 @@ export default function App() {
           onExportMarkdown={handleExportMarkdown}
           onSubmitReport={handleAddFinding}
           onAddScopeServer={handleAddScopeServer}
+          onRescanScopeServer={handleRescanScopeServer}
           onRemoveScopeServer={handleRemoveScopeServer}
           onUpdateStatus={handleUpdateStatus}
           onInspectFinding={(id) => setSelectedFindingId(id)}

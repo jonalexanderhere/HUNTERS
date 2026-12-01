@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowUpRight,
+  ArrowsClockwise,
+  Cpu,
   HardDrives,
   Terminal,
   Trash,
@@ -17,6 +19,7 @@ interface ServerRackNodeProps {
   activeAttack: ActiveServerAttack | null;
   canManageScope?: boolean;
   onRemove?: (domain: string) => void;
+  onRescan?: (domain: string) => Promise<void>;
   onInspectFinding?: (findingId: string) => void;
   onSelectServer?: (domain: string) => void;
 }
@@ -26,6 +29,7 @@ export function ServerRackNode({
   activeAttack,
   canManageScope = false,
   onRemove,
+  onRescan,
   onInspectFinding,
   onSelectServer,
 }: ServerRackNodeProps) {
@@ -37,6 +41,17 @@ export function ServerRackNode({
     : '';
 
   const [typedLen, setTypedLen] = useState(0);
+  const [isRescanning, setIsRescanning] = useState(false);
+
+  const handleRescanClick = async () => {
+    if (!onRescan || isRescanning) return;
+    setIsRescanning(true);
+    try {
+      await onRescan(server.domain);
+    } finally {
+      setIsRescanning(false);
+    }
+  };
 
   useEffect(() => {
     if (!isUnderAttack || !activeAttack || !fullStreamText) {
@@ -125,6 +140,23 @@ export function ServerRackNode({
             {isUnderAttack ? 'ATTACK LIVE' : riskTier}
           </span>
 
+          {canManageScope && onRescan && (
+            <button
+              type="button"
+              onClick={handleRescanClick}
+              disabled={isRescanning}
+              title={`Auto-detect ulang Tech Stack ${server.domain}`}
+              aria-label={`Auto-detect ulang Tech Stack ${server.domain}`}
+              className="w-7 h-7 rounded-full bg-sky-500/10 hover:bg-sky-500/20 ring-1 ring-sky-500/25 flex items-center justify-center text-sky-300 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <ArrowsClockwise
+                size={13}
+                weight="light"
+                className={isRescanning ? 'animate-spin' : ''}
+              />
+            </button>
+          )}
+
           {canManageScope && onRemove && (
             <button
               type="button"
@@ -170,14 +202,20 @@ export function ServerRackNode({
               <span className="rounded-full bg-white/[0.04] px-2 py-0.5 font-mono-code text-[10px] text-zinc-500">
                 {server.environment}
               </span>
-              {server.techStack.slice(0, 3).map((tech) => (
+              {server.techStack.slice(0, 6).map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-full bg-white/[0.03] px-2 py-0.5 font-mono-code text-[10px] text-zinc-400"
+                  className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 ring-1 ring-sky-500/20 px-2 py-0.5 font-mono-code text-[10px] text-sky-200"
                 >
-                  {tech}
+                  <Cpu size={10} weight="light" className="text-sky-300 shrink-0" />
+                  <span>{tech}</span>
                 </span>
               ))}
+              {server.techStack.length > 6 && (
+                <span className="rounded-full bg-white/[0.04] ring-1 ring-white/[0.08] px-2 py-0.5 font-mono-code text-[10px] text-zinc-400">
+                  +{server.techStack.length - 6}
+                </span>
+              )}
             </div>
           </div>
         </div>

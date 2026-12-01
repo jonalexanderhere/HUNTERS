@@ -711,6 +711,91 @@ app.post('/api/scopes', requireLeader, async (req: AuthedRequest, res: Response)
   }
 });
 
+app.post(
+  '/api/scopes/:domain/rescan',
+  requireLeader,
+  async (req: AuthedRequest, res: Response) => {
+    const ip = getClientIp(req);
+    try {
+      const domain = decodeURIComponent(String(req.params.domain ?? ''))
+        .trim()
+        .toLowerCase()
+        .replace(/^https?:\/\//, '')
+        .replace(/\/.*$/, '');
+
+      if (!isValidDomain(domain)) {
+        res.status(400).json({ error: 'Invalid domain parameter' });
+        return;
+      }
+
+      const existing = await prisma.scopeServer.findUnique({ where: { domain } });
+      if (!existing) {
+        res.status(404).json({ error: `Scope server ${domain} not found` });
+        return;
+      }
+
+      const detected = await detectTechStack(domain);
+
+      const [updated, activity] = await prisma.$transaction([
+        prisma.scopeServer.update({
+          where: { domain },
+          data: {
+            techStack: detected.techStack,
+            ipOrNode: detected.ipOrNode || existing.ipOrNode,
+          },
+        }),
+        prisma.activityEvent.create({
+          data: {
+            id: `ACT-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            type: 'scope-change',
+            hunter: 'GHZR',
+            title: `Auto-detected tech stack for ${domain}`,
+            targetDomain: domain,
+          },
+        }),
+        prisma.auditLog.create({
+          data: {
+            action: 'SCOPE_RESCAN',
+            actor: req.operator!.callsign,
+            ipAddress: ip,
+            detail: `Re-scanned tech stack for ${domain}: ${detected.techStack.join(', ')}`,
+          },
+        }),
+      ]);
+
+      res.json({
+        server: {
+          id: updated.id,
+          domain: updated.domain,
+          displayName: updated.displayName,
+          ipOrNode: updated.ipOrNode,
+          environment: updated.environment,
+          exposure: updated.exposure,
+          criticalityTier: updated.criticalityTier,
+          techStack: updated.techStack,
+          addedBy: 'GHZR',
+          createdAt: updated.createdAt.toISOString().slice(0, 10),
+        },
+        activity: { ...serializeActivity(activity), isFresh: true },
+        detected,
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'SSRF_BLOCKED_TARGET') {
+        res.status(400).json({
+          error: 'Blocked target: domain resolves to private, loopback, or reserved IP space',
+        });
+        return;
+      }
+      if (err instanceof Error && err.message === 'INVALID_DOMAIN') {
+        res.status(400).json({ error: 'Invalid domain parameter' });
+        return;
+      }
+      console.error('POST /api/scopes/:domain/rescan error:', err);
+      res.status(500).json({ error: 'Failed to re-scan target tech stack' });
+    }
+  }
+);
+
 app.delete(
   '/api/scopes/:domain',
   requireLeader,

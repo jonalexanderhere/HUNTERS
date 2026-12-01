@@ -92,6 +92,14 @@ export function apiDetectTechStack(domain: string): Promise<{
   });
 }
 
+export function apiRescanScopeServer(
+  domain: string
+): Promise<{ server: ScopeServer; activity: ActivityEvent }> {
+  return requestJson(`/api/scopes/${encodeURIComponent(domain)}/rescan`, {
+    method: 'POST',
+  });
+}
+
 export function apiRemoveScopeServer(domain: string): Promise<{ ok: boolean }> {
   return requestJson(`/api/scopes/${encodeURIComponent(domain)}`, {
     method: 'DELETE',

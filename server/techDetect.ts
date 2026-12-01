@@ -85,13 +85,25 @@ function fingerprintFromResponse(
   // Edge / CDN / Hosting
   if (headers.has('cf-ray') || srvLower.includes('cloudflare')) detected.add('Cloudflare');
   if (headers.has('x-vercel-id') || srvLower.includes('vercel')) detected.add('Vercel Edge');
+  if (headers.has('x-nf-request-id') || srvLower.includes('netlify')) detected.add('Netlify');
   if (headers.has('x-amz-cf-id') || viaLower.includes('cloudfront')) detected.add('AWS CloudFront');
   if (headers.has('x-served-by') && headers.get('x-served-by')?.includes('cache-')) {
     detected.add('Fastly CDN');
   }
+  if (
+    srvLower.includes('akamai') ||
+    srvLower.includes('akamaighost') ||
+    Array.from(headers.keys()).some((k) => k.startsWith('x-akamai-'))
+  ) {
+    detected.add('Akamai');
+  }
+  if (srvLower.includes('github.com')) detected.add('GitHub Pages');
   if (srvLower.includes('nginx')) detected.add('Nginx');
   if (srvLower.includes('apache')) detected.add('Apache HTTP');
   if (srvLower.includes('litespeed')) detected.add('LiteSpeed');
+  if (srvLower.includes('caddy')) detected.add('Caddy');
+  if (srvLower.includes('microsoft-iis')) detected.add('Microsoft IIS');
+  if (srvLower.includes('envoy')) detected.add('Envoy');
   if (srvLower.includes('openresty')) detected.add('OpenResty');
   if (srvLower.includes('kong')) detected.add('Kong Gateway');
 
@@ -101,7 +113,10 @@ function fingerprintFromResponse(
   } else if (powLower.includes('next.js')) {
     detected.add('Next.js');
   }
+  if (srvLower.includes('gunicorn')) detected.add('Python / Gunicorn');
+  if (srvLower.includes('werkzeug')) detected.add('Werkzeug');
   if (powLower.includes('php') || cookieLower.includes('phpsessid')) detected.add('PHP');
+  if (cookieLower.includes('ci_session')) detected.add('CodeIgniter');
   if (cookieLower.includes('laravel_session') || cookieLower.includes('xsrf-token')) {
     detected.add('Laravel');
   }
@@ -124,16 +139,23 @@ function fingerprintFromResponse(
   }
   if (htmlLower.includes('/_nuxt/') || htmlLower.includes('__nuxt')) detected.add('Nuxt');
   if (htmlLower.includes('data-reactroot') || htmlLower.includes('react')) detected.add('React');
+  if (htmlLower.includes('__vue__') || htmlLower.includes('data-v-')) detected.add('Vue.js');
+  if (htmlLower.includes('svelte')) detected.add('Svelte');
+  if (htmlLower.includes('/@vite/client') || htmlLower.includes('vite')) detected.add('Vite');
   if (htmlLower.includes('ng-version') || htmlLower.includes('ng-app')) detected.add('Angular');
   if (htmlLower.includes('wp-content/') || htmlLower.includes('wp-includes/')) {
     detected.add('WordPress');
   }
+  if (htmlLower.includes('drupal')) detected.add('Drupal');
+  if (htmlLower.includes('joomla')) detected.add('Joomla');
   if (htmlLower.includes('cdn.shopify.com')) detected.add('Shopify');
+  if (htmlLower.includes('webflow')) detected.add('Webflow');
   if (htmlLower.includes('astro-island') || htmlLower.includes('astro')) detected.add('Astro');
   if (htmlLower.includes('tailwindcss') || htmlLower.includes('--tw-')) {
     detected.add('Tailwind CSS');
   }
   if (htmlLower.includes('bootstrap')) detected.add('Bootstrap');
+  if (htmlLower.includes('jquery')) detected.add('jQuery');
   if (htmlLower.includes('graphql')) detected.add('GraphQL');
 
   // Security Header posture hints
@@ -145,7 +167,7 @@ function fingerprintFromResponse(
   }
 
   return {
-    techStack: Array.from(detected).slice(0, 8),
+    techStack: Array.from(detected).slice(0, 12),
     serverHeader: serverHeader ?? null,
   };
 }
@@ -172,6 +194,107 @@ async function probeUrl(url: string): Promise<{ res: Response; html: string } | 
   }
 }
 
+async function resolvePublicHost(
+  host: string
+): Promise<{ status: 'ok'; primaryIp: string } | { status: 'ssrf' } | { status: 'unresolved' }> {
+  if (!isValidDomain(host)) {
+    return { status: 'unresolved' };
+  }
+
+  let resolvedIps: string[] = [];
+  try {
+    const records = await Promise.race([
+      dns.lookup(host, { all: true }),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('DNS_TIMEOUT')), 2500)
+      ),
+    ]);
+    resolvedIps = records.map((r) => r.address);
+  } catch {
+    return { status: 'unresolved' };
+  }
+
+  if (resolvedIps.length === 0 || resolvedIps.some((ip) => isPrivateOrReservedIp(ip))) {
+    return { status: 'ssrf' };
+  }
+
+  return { status: 'ok', primaryIp: resolvedIps[0] };
+}
+
+async function probeWithSafeRedirect(
+  initialUrl: string,
+  usedHttps: boolean
+): Promise<{ techStack: string[]; serverHeader: string | null; httpStatus: number } | null> {
+  const firstProbe = await probeUrl(initialUrl);
+  if (!firstProbe) return null;
+
+  const firstFp = fingerprintFromResponse(firstProbe.res.headers, firstProbe.html, usedHttps);
+  const status = firstProbe.res.status;
+  const location = firstProbe.res.headers.get('location');
+
+  if (!location || ![301, 302, 307, 308].includes(status)) {
+    return {
+      techStack: firstFp.techStack,
+      serverHeader: firstFp.serverHeader,
+      httpStatus: status,
+    };
+  }
+
+  let redirectUrl: URL;
+  try {
+    redirectUrl = new URL(location, initialUrl);
+  } catch {
+    return {
+      techStack: firstFp.techStack,
+      serverHeader: firstFp.serverHeader,
+      httpStatus: status,
+    };
+  }
+
+  if (redirectUrl.protocol !== 'http:' && redirectUrl.protocol !== 'https:') {
+    return {
+      techStack: firstFp.techStack,
+      serverHeader: firstFp.serverHeader,
+      httpStatus: status,
+    };
+  }
+
+  const redirectHost = redirectUrl.hostname.toLowerCase();
+  const dnsCheck = await resolvePublicHost(redirectHost);
+  if (dnsCheck.status !== 'ok') {
+    return {
+      techStack: firstFp.techStack,
+      serverHeader: firstFp.serverHeader,
+      httpStatus: status,
+    };
+  }
+
+  const secondProbe = await probeUrl(redirectUrl.toString());
+  if (!secondProbe) {
+    return {
+      techStack: firstFp.techStack,
+      serverHeader: firstFp.serverHeader,
+      httpStatus: status,
+    };
+  }
+
+  const secondFp = fingerprintFromResponse(
+    secondProbe.res.headers,
+    secondProbe.html,
+    usedHttps || redirectUrl.protocol === 'https:'
+  );
+  const merged = new Set([...firstFp.techStack, ...secondFp.techStack]);
+  if (merged.size > 1) {
+    merged.delete('HTTP Service');
+  }
+
+  return {
+    techStack: Array.from(merged).slice(0, 12),
+    serverHeader: secondFp.serverHeader ?? firstFp.serverHeader,
+    httpStatus: secondProbe.res.status,
+  };
+}
+
 export async function detectTechStack(domain: string): Promise<TechDetectionResult> {
   const cleanDomain = domain
     .trim()
@@ -183,16 +306,11 @@ export async function detectTechStack(domain: string): Promise<TechDetectionResu
     throw new Error('INVALID_DOMAIN');
   }
 
-  let resolvedIps: string[] = [];
-  try {
-    const records = await Promise.race([
-      dns.lookup(cleanDomain, { all: true }),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('DNS_TIMEOUT')), 2500)
-      ),
-    ]);
-    resolvedIps = records.map((r) => r.address);
-  } catch {
+  const hostCheck = await resolvePublicHost(cleanDomain);
+  if (hostCheck.status === 'ssrf') {
+    throw new Error('SSRF_BLOCKED_TARGET');
+  }
+  if (hostCheck.status === 'unresolved') {
     return {
       domain: cleanDomain,
       techStack: ['Unresolved DNS', 'HTTPS'],
@@ -202,33 +320,27 @@ export async function detectTechStack(domain: string): Promise<TechDetectionResu
     };
   }
 
-  if (resolvedIps.length === 0 || resolvedIps.some((ip) => isPrivateOrReservedIp(ip))) {
-    throw new Error('SSRF_BLOCKED_TARGET');
-  }
+  const primaryIp = hostCheck.primaryIp;
 
-  const primaryIp = resolvedIps[0];
-
-  const httpsProbe = await probeUrl(`https://${cleanDomain}`);
-  if (httpsProbe) {
-    const fp = fingerprintFromResponse(httpsProbe.res.headers, httpsProbe.html, true);
+  const httpsResult = await probeWithSafeRedirect(`https://${cleanDomain}`, true);
+  if (httpsResult) {
     return {
       domain: cleanDomain,
-      techStack: fp.techStack,
+      techStack: httpsResult.techStack,
       ipOrNode: primaryIp,
-      serverHeader: fp.serverHeader,
-      httpStatus: httpsProbe.res.status,
+      serverHeader: httpsResult.serverHeader,
+      httpStatus: httpsResult.httpStatus,
     };
   }
 
-  const httpProbe = await probeUrl(`http://${cleanDomain}`);
-  if (httpProbe) {
-    const fp = fingerprintFromResponse(httpProbe.res.headers, httpProbe.html, false);
+  const httpResult = await probeWithSafeRedirect(`http://${cleanDomain}`, false);
+  if (httpResult) {
     return {
       domain: cleanDomain,
-      techStack: fp.techStack,
+      techStack: httpResult.techStack,
       ipOrNode: primaryIp,
-      serverHeader: fp.serverHeader,
-      httpStatus: httpProbe.res.status,
+      serverHeader: httpResult.serverHeader,
+      httpStatus: httpResult.httpStatus,
     };
   }
 

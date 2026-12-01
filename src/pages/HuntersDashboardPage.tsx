@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
+  ArrowsClockwise,
   Cpu,
   Crown,
   Export,
@@ -56,7 +57,8 @@ interface HuntersDashboardPageProps {
   onLogout: () => void;
   onExportMarkdown: () => void;
   onSubmitReport: (finding: Vulnerability) => void;
-  onAddScopeServer: (server: ScopeServer) => void;
+  onAddScopeServer: (server: ScopeServer) => Promise<boolean> | void;
+  onRescanScopeServer: (domain: string) => Promise<void>;
   onRemoveScopeServer: (domain: string) => void;
   onUpdateStatus: (id: string, status: FindingStatus) => void;
   onInspectFinding: (id: string) => void;
@@ -94,6 +96,7 @@ export function HuntersDashboardPage({
   onExportMarkdown,
   onSubmitReport,
   onAddScopeServer,
+  onRescanScopeServer,
   onRemoveScopeServer,
   onUpdateStatus,
   onInspectFinding,
@@ -131,9 +134,12 @@ export function HuntersDashboardPage({
     useState<ScopeServer['exposure']>('Public Internet');
   const [srvCriticality, setSrvCriticality] =
     useState<ScopeServer['criticalityTier']>('Tier-0 Core');
-  const [srvTechInput, setSrvTechInput] = useState('');
+  const [detectedTechStack, setDetectedTechStack] = useState<string[]>([]);
+  const [detectedHttpStatus, setDetectedHttpStatus] = useState<number | null>(null);
   const [isDetectingTech, setIsDetectingTech] = useState(false);
+  const [isDeployingScope, setIsDeployingScope] = useState(false);
   const [detectError, setDetectError] = useState<string | null>(null);
+  const detectSeqRef = useRef(0);
 
   // Triage search state
   const [triageSearch, setTriageSearch] = useState('');
@@ -157,6 +163,52 @@ export function HuntersDashboardPage({
       onRefreshAuditLogs();
     }
   }, [consoleTab, isLeader, onRefreshAuditLogs]);
+
+  useEffect(() => {
+    if (consoleTab !== 'scope' || !isLeader) return;
+
+    const cleanDomain = srvDomain
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/\/.*$/, '');
+
+    const isLikelyDomain =
+      /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i.test(
+        cleanDomain
+      );
+
+    if (!isLikelyDomain) {
+      setDetectedTechStack([]);
+      setDetectedHttpStatus(null);
+      setDetectError(null);
+      return;
+    }
+
+    const seq = ++detectSeqRef.current;
+    const timer = window.setTimeout(async () => {
+      setDetectError(null);
+      setIsDetectingTech(true);
+      try {
+        const res = await apiDetectTechStack(cleanDomain);
+        if (detectSeqRef.current !== seq) return;
+        setDetectedTechStack(res.techStack);
+        setSrvIpOrNode(res.ipOrNode);
+        setDetectedHttpStatus(res.httpStatus);
+      } catch (err) {
+        if (detectSeqRef.current !== seq) return;
+        setDetectedTechStack([]);
+        setDetectedHttpStatus(null);
+        setDetectError(err instanceof Error ? err.message : 'Gagal auto-detect tech stack');
+      } finally {
+        if (detectSeqRef.current === seq) {
+          setIsDetectingTech(false);
+        }
+      }
+    }, 650);
+
+    return () => window.clearTimeout(timer);
+  }, [srvDomain, consoleTab, isLeader]);
 
   const triageList = useMemo(() => {
     const q = triageSearch.trim().toLowerCase();
@@ -223,22 +275,30 @@ export function HuntersDashboardPage({
       .replace(/\/.*$/, '');
     if (!cleanDomain || isDetectingTech) return;
 
+    const seq = ++detectSeqRef.current;
     setDetectError(null);
     setIsDetectingTech(true);
     try {
       const res = await apiDetectTechStack(cleanDomain);
-      setSrvTechInput(res.techStack.join(', '));
+      if (detectSeqRef.current !== seq) return;
+      setDetectedTechStack(res.techStack);
       setSrvIpOrNode(res.ipOrNode);
+      setDetectedHttpStatus(res.httpStatus);
     } catch (err) {
+      if (detectSeqRef.current !== seq) return;
+      setDetectedTechStack([]);
+      setDetectedHttpStatus(null);
       setDetectError(err instanceof Error ? err.message : 'Gagal auto-detect tech stack');
     } finally {
-      setIsDetectingTech(false);
+      if (detectSeqRef.current === seq) {
+        setIsDetectingTech(false);
+      }
     }
   };
 
-  const handleScopeSubmit = (e: FormEvent) => {
+  const handleScopeSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!isLeader) return;
+    if (!isLeader || isDeployingScope) return;
     const cleanDomain = srvDomain
       .trim()
       .toLowerCase()
@@ -246,26 +306,31 @@ export function HuntersDashboardPage({
       .replace(/\/.*$/, '');
     if (!cleanDomain) return;
 
-    onAddScopeServer({
-      id: nextServerId,
-      domain: cleanDomain,
-      displayName: srvDisplayName.trim() || cleanDomain,
-      ipOrNode: srvIpOrNode.trim() || 'AUTO-DETECT',
-      environment: srvEnvironment,
-      exposure: srvExposure,
-      criticalityTier: srvCriticality,
-      techStack: srvTechInput
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean),
-      addedBy: 'GHZR',
-      createdAt: new Date().toISOString().slice(0, 10),
-    });
-    setSrvDomain('');
-    setSrvDisplayName('');
-    setSrvTechInput('');
-    setSrvIpOrNode('AUTO-DETECT');
-    setDetectError(null);
+    setIsDeployingScope(true);
+    try {
+      const ok = await onAddScopeServer({
+        id: nextServerId,
+        domain: cleanDomain,
+        displayName: srvDisplayName.trim() || cleanDomain,
+        ipOrNode: srvIpOrNode.trim() || 'AUTO-DETECT',
+        environment: srvEnvironment,
+        exposure: srvExposure,
+        criticalityTier: srvCriticality,
+        techStack: detectedTechStack,
+        addedBy: 'GHZR',
+        createdAt: new Date().toISOString().slice(0, 10),
+      });
+      if (ok !== false) {
+        setSrvDomain('');
+        setSrvDisplayName('');
+        setDetectedTechStack([]);
+        setDetectedHttpStatus(null);
+        setSrvIpOrNode('AUTO-DETECT');
+        setDetectError(null);
+      }
+    } finally {
+      setIsDeployingScope(false);
+    }
   };
 
   const tabs: Array<{ id: ConsoleTab; label: string }> = [
@@ -694,6 +759,7 @@ export function HuntersDashboardPage({
                   activeAttack={activeAttack}
                   canManageScope={isLeader}
                   onRemove={onRemoveScopeServer}
+                  onRescan={onRescanScopeServer}
                   onInspectFinding={onInspectFinding}
                   onSelectServer={(domain) => {
                     setTriageSearch(domain);
@@ -1008,20 +1074,9 @@ export function HuntersDashboardPage({
                 ) : (
                   <form onSubmit={handleScopeSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <label className="block font-mono-code text-[11px] text-zinc-400">
-                          Target Domain / Host *
-                        </label>
-                        <button
-                          type="button"
-                          onClick={handleAutoDetectTech}
-                          disabled={!srvDomain.trim() || isDetectingTech}
-                          className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 hover:bg-sky-500/25 ring-1 ring-sky-500/30 px-2.5 py-0.5 font-mono-code text-[10px] text-sky-300 disabled:opacity-40 cursor-pointer transition-colors"
-                        >
-                          <Cpu size={11} weight="light" />
-                          <span>{isDetectingTech ? 'Detecting...' : 'Auto-Detect'}</span>
-                        </button>
-                      </div>
+                      <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
+                        Target Domain / Host *
+                      </label>
                       <input
                         required
                         type="text"
@@ -1107,17 +1162,67 @@ export function HuntersDashboardPage({
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                        Tech Stack (Kosongkan = Auto-Detect Server)
-                      </label>
-                      <input
-                        type="text"
-                        value={srvTechInput}
-                        onChange={(e) => setSrvTechInput(e.target.value)}
-                        placeholder="Otomatis terdeteksi saat deploy..."
-                        className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 font-mono-code text-xs text-white placeholder:text-zinc-600 focus:outline-none"
-                      />
+                    <div className="md:col-span-3 rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.08] p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Cpu size={15} weight="light" className="text-sky-300" />
+                          <span className="font-mono-code text-[11px] uppercase tracking-[0.16em] text-zinc-200">
+                            Automatic Tech Stack Detection
+                          </span>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 font-mono-code text-[10px] ring-1 ${
+                              isDetectingTech
+                                ? 'bg-sky-500/15 text-sky-300 ring-sky-500/30'
+                                : detectedTechStack.length > 0
+                                  ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30'
+                                  : 'bg-white/[0.04] text-zinc-400 ring-white/[0.08]'
+                            }`}
+                          >
+                            {isDetectingTech
+                              ? 'AUTO-SCANNING...'
+                              : detectedTechStack.length > 0
+                                ? `DETECTED${detectedHttpStatus ? ` · HTTP ${detectedHttpStatus}` : ''}`
+                                : 'STANDBY — ketik domain untuk deteksi otomatis'}
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={handleAutoDetectTech}
+                          disabled={!srvDomain.trim() || isDetectingTech}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 ring-1 ring-sky-500/30 px-3 py-1 font-mono-code text-[10px] text-sky-300 disabled:opacity-40 cursor-pointer transition-colors"
+                        >
+                          <ArrowsClockwise
+                            size={12}
+                            weight="light"
+                            className={isDetectingTech ? 'animate-spin' : ''}
+                          />
+                          <span>Re-scan</span>
+                        </button>
+                      </div>
+
+                      {detectedTechStack.length > 0 ? (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {detectedTechStack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded-full bg-white/[0.06] ring-1 ring-white/[0.12] px-2.5 py-1 font-mono-code text-[11px] text-zinc-100"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                          {srvIpOrNode && srvIpOrNode !== 'AUTO-DETECT' && (
+                            <span className="rounded-full bg-emerald-500/10 ring-1 ring-emerald-500/25 px-2.5 py-1 font-mono-code text-[10px] text-emerald-300">
+                              IP: {srvIpOrNode}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <p className="font-mono-code text-[11px] text-zinc-500">
+                          Tech stack, CDN, framework, security headers, dan IP publik otomatis dipindai
+                          saat mengetik domain maupun saat deploy ke server scope.
+                        </p>
+                      )}
                     </div>
 
                     {detectError && (
@@ -1137,7 +1242,7 @@ export function HuntersDashboardPage({
                         size="sm"
                         icon={<Plus size={14} weight="light" />}
                       >
-                        Deploy Server to Scope
+                        {isDeployingScope ? 'Deploying & Fingerprinting...' : 'Deploy Server to Scope'}
                       </IslandButton>
                     </div>
                   </form>
