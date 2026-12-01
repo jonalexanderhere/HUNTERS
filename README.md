@@ -17,3 +17,11 @@
 npm install
 npm run dev
 ```
+
+## Vercel Deployment
+Set these Environment Variables in your Vercel Project Settings before deploying:
+- `DATABASE_URL` (Direct PostgreSQL URL for migrations)
+- `DATABASE_URL_POOLED` (Pooled PostgreSQL URL for runtime queries)
+- `POSTGRES_URL`
+- `PRISMA_DATABASE_URL`
+

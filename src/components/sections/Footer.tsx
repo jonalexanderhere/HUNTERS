@@ -4,6 +4,7 @@ import { BezelCard } from '../ui/BezelCard';
 
 interface FooterProps {
   meta: ReportMetadata;
+  dbStatus?: 'connecting' | 'connected' | 'offline';
   onExportMarkdown: () => void;
   onPrintReport: () => void;
   onResetDemoData: () => void;
@@ -11,6 +12,7 @@ interface FooterProps {
 
 export function Footer({
   meta,
+  dbStatus = 'connected',
   onExportMarkdown,
   onPrintReport,
   onResetDemoData,
@@ -35,6 +37,30 @@ export function Footer({
                 <span className="h-4 w-px bg-white/10" />
                 <span className="font-mono-code text-[11px] uppercase tracking-[0.2em] text-zinc-400">
                   PHOENIXCYSEC REPORT
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono-code text-[10px] ring-1 ${
+                    dbStatus === 'connected'
+                      ? 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/25'
+                      : dbStatus === 'connecting'
+                        ? 'bg-amber-500/10 text-amber-300 ring-amber-500/25'
+                        : 'bg-rose-500/10 text-rose-300 ring-rose-500/25'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      dbStatus === 'connected'
+                        ? 'bg-emerald-400'
+                        : dbStatus === 'connecting'
+                          ? 'bg-amber-400'
+                          : 'bg-rose-400'
+                    }`}
+                  />
+                  {dbStatus === 'connected'
+                    ? 'POSTGRES LIVE'
+                    : dbStatus === 'connecting'
+                      ? 'DB SYNCING'
+                      : 'DB OFFLINE'}
                 </span>
               </div>
               <p className="mt-2 text-xs text-zinc-500 max-w-xl leading-relaxed">

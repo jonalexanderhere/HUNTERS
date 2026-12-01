@@ -1,0 +1,56 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL_POOLED")
+  directUrl = env("DATABASE_URL")
+}
+
+model ScopeServer {
+  id              String   @id
+  domain          String   @unique
+  displayName     String
+  ipOrNode        String
+  environment     String
+  exposure        String
+  criticalityTier String
+  techStack       String[]
+  addedBy         String   @default("GHZR")
+  createdAt       DateTime @default(now())
+}
+
+model Vulnerability {
+  id           String   @id
+  title        String
+  targetDomain String
+  endpoint     String
+  severity     String
+  cvssScore    Float
+  cvssVector   String
+  cwe          String
+  category     String
+  status       String   @default("Open")
+  hunter       String
+  discoveredAt String
+  summary      String
+  impact       String
+  pocRequest   String
+  remediation  String[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ActivityEvent {
+  id           String   @id
+  type         String
+  hunter       String
+  findingId    String?
+  title        String
+  targetDomain String?
+  severity     String?
+  status       String?
+  createdAt    DateTime @default(now())
+}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LoginPage } from './components/auth/LoginPage';
 import { FluidIslandNav } from './components/layout/FluidIslandNav';
 import { FindingDrawer } from './components/modals/FindingDrawer';
@@ -33,6 +33,15 @@ import {
   REPORT_META,
   SEVERITY_ORDER,
 } from './data/reportData';
+import {
+  apiAddFinding,
+  apiAddScopeServer,
+  apiClearAllData,
+  apiLogActivity,
+  apiRemoveScopeServer,
+  apiUpdateFindingStatus,
+  fetchDbState,
+} from './lib/api';
 import type {
   ActiveServerAttack,
   ActivityEvent,
@@ -45,10 +54,6 @@ import type {
   Vulnerability,
 } from './types/report';
 
-const FINDINGS_KEY = 'hunters_findings_v3';
-const SCOPES_KEY = 'hunters_scopes_v3';
-const ACTIVITY_KEY = 'hunters_activity_v3';
-
 const DEFAULT_FILTERS: FilterState = {
   search: '',
   severity: 'All',
@@ -57,31 +62,16 @@ const DEFAULT_FILTERS: FilterState = {
   targetDomain: 'All',
 };
 
-function loadJson<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
-}
-
 export default function App() {
   const [session, setSession] = useState<AuthSession | null>(loadStoredSession);
   const [showLoginPage, setShowLoginPage] = useState<boolean>(
     () => typeof window !== 'undefined' && window.location.hash === '#login'
   );
 
-  const [scopeServers, setScopeServers] = useState<ScopeServer[]>(() =>
-    loadJson(SCOPES_KEY, INITIAL_SCOPE_SERVERS)
-  );
-  const [findings, setFindings] = useState<Vulnerability[]>(() =>
-    loadJson(FINDINGS_KEY, INITIAL_VULNERABILITIES)
-  );
-  const [activityFeed, setActivityFeed] = useState<ActivityEvent[]>(() =>
-    loadJson(ACTIVITY_KEY, INITIAL_ACTIVITY_EVENTS)
-  );
+  const [scopeServers, setScopeServers] = useState<ScopeServer[]>(INITIAL_SCOPE_SERVERS);
+  const [findings, setFindings] = useState<Vulnerability[]>(INITIAL_VULNERABILITIES);
+  const [activityFeed, setActivityFeed] = useState<ActivityEvent[]>(INITIAL_ACTIVITY_EVENTS);
+  const [dbStatus, setDbStatus] = useState<'connecting' | 'connected' | 'offline'>('connecting');
 
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [selectedFindingId, setSelectedFindingId] = useState<string | null>(null);
@@ -96,72 +86,41 @@ export default function App() {
   const pulseTimerRef = useRef<number | null>(null);
   const rowTimerRef = useRef<number | null>(null);
   const attackTimerRef = useRef<number | null>(null);
+  const initialLoadedRef = useRef(false);
+  const knownFindingIdsRef = useRef<Set<string>>(new Set());
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(FINDINGS_KEY, JSON.stringify(findings));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [findings]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(SCOPES_KEY, JSON.stringify(scopeServers));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [scopeServers]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activityFeed));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [activityFeed]);
-
-  useEffect(() => {
-    return () => {
-      if (alertTimerRef.current) window.clearTimeout(alertTimerRef.current);
-      if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
-      if (rowTimerRef.current) window.clearTimeout(rowTimerRef.current);
-      if (attackTimerRef.current) window.clearTimeout(attackTimerRef.current);
-    };
-  }, []);
-
-  const showToast = (message: string) => {
+  const showToast = useCallback((message: string) => {
     setToast(message);
     window.setTimeout(() => {
       setToast((prev) => (prev === message ? null : prev));
     }, 2600);
-  };
+  }, []);
 
-  const triggerAlertBanner = (alert: ActiveReportAlert) => {
+  const triggerAlertBanner = useCallback((alert: ActiveReportAlert) => {
     setActiveAlert(alert);
     if (alertTimerRef.current) window.clearTimeout(alertTimerRef.current);
     alertTimerRef.current = window.setTimeout(() => {
       setActiveAlert(null);
     }, 5500);
-  };
+  }, []);
 
-  const triggerHunterPulse = (hunter: HunterId) => {
+  const triggerHunterPulse = useCallback((hunter: HunterId) => {
     setActiveHunterPulse(hunter);
     if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
     pulseTimerRef.current = window.setTimeout(() => {
       setActiveHunterPulse(null);
     }, 3500);
-  };
+  }, []);
 
-  const triggerFreshRow = (findingId: string) => {
+  const triggerFreshRow = useCallback((findingId: string) => {
     setRecentlyAddedId(findingId);
     if (rowTimerRef.current) window.clearTimeout(rowTimerRef.current);
     rowTimerRef.current = window.setTimeout(() => {
       setRecentlyAddedId(null);
     }, 6000);
-  };
+  }, []);
 
-  const triggerServerAttack = (finding: Vulnerability) => {
+  const triggerServerAttack = useCallback((finding: Vulnerability) => {
     setActiveServerAttack({
       id: `ATK-${Date.now()}`,
       targetDomain: finding.targetDomain,
@@ -177,7 +136,62 @@ export default function App() {
     attackTimerRef.current = window.setTimeout(() => {
       setActiveServerAttack(null);
     }, 9500);
-  };
+  }, []);
+
+  const syncFromDb = useCallback(async () => {
+    try {
+      const state = await fetchDbState();
+      setDbStatus('connected');
+      setScopeServers(state.scopeServers);
+      setFindings(state.findings);
+      setActivityFeed(state.activityFeed);
+
+      if (!initialLoadedRef.current) {
+        initialLoadedRef.current = true;
+        knownFindingIdsRef.current = new Set(state.findings.map((f) => f.id));
+        return;
+      }
+
+      const incomingNew = state.findings.filter(
+        (f) => !knownFindingIdsRef.current.has(f.id)
+      );
+      if (incomingNew.length > 0) {
+        const newest = incomingNew[0];
+        for (const f of incomingNew) {
+          knownFindingIdsRef.current.add(f.id);
+        }
+        setReportPulseCount((c) => c + 1);
+        triggerHunterPulse(newest.hunter);
+        triggerFreshRow(newest.id);
+        triggerServerAttack(newest);
+        triggerAlertBanner({
+          id: `ALERT-${Date.now()}`,
+          label: `LIVE REPORT · ${newest.hunter.toUpperCase()}`,
+          title: `${newest.title} (${newest.targetDomain})`,
+          hunter: newest.hunter,
+          severity: newest.severity,
+          findingId: newest.id,
+        });
+      }
+    } catch {
+      setDbStatus('offline');
+    }
+  }, [triggerAlertBanner, triggerFreshRow, triggerHunterPulse, triggerServerAttack]);
+
+  useEffect(() => {
+    void syncFromDb();
+    const timer = window.setInterval(() => {
+      void syncFromDb();
+    }, 5000);
+
+    return () => {
+      window.clearInterval(timer);
+      if (alertTimerRef.current) window.clearTimeout(alertTimerRef.current);
+      if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
+      if (rowTimerRef.current) window.clearTimeout(rowTimerRef.current);
+      if (attackTimerRef.current) window.clearTimeout(attackTimerRef.current);
+    };
+  }, [syncFromDb]);
 
   const overallStats = useMemo(() => computeOverallStats(findings), [findings]);
   const targetRisks = useMemo(
@@ -217,14 +231,22 @@ export default function App() {
   );
 
   const nextFindingId = useMemo(() => {
-    const nextNum = findings.length + 1;
-    return `HNT-2026-${String(nextNum).padStart(3, '0')}`;
-  }, [findings.length]);
+    const maxExisting = findings.reduce((max, f) => {
+      const m = f.id.match(/(\d+)$/);
+      const num = m ? Number(m[1]) : 0;
+      return Math.max(max, num);
+    }, 0);
+    return `HNT-2026-${String(Math.max(findings.length + 1, maxExisting + 1)).padStart(3, '0')}`;
+  }, [findings]);
 
   const nextServerId = useMemo(() => {
-    const nextNum = scopeServers.length + 1;
-    return `SRV-${String(nextNum).padStart(2, '0')}`;
-  }, [scopeServers.length]);
+    const maxExisting = scopeServers.reduce((max, s) => {
+      const m = s.id.match(/(\d+)$/);
+      const num = m ? Number(m[1]) : 0;
+      return Math.max(max, num);
+    }, 0);
+    return `SRV-${String(Math.max(scopeServers.length + 1, maxExisting + 1)).padStart(2, '0')}`;
+  }, [scopeServers]);
 
   const scrollToFindings = () => {
     const el = document.getElementById('findings');
@@ -241,7 +263,11 @@ export default function App() {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
-  const handleLogin = (newSession: AuthSession, remember: boolean) => {
+  const pushActivity = (event: ActivityEvent) => {
+    setActivityFeed((prev) => [event, ...prev.map((e) => ({ ...e, isFresh: false }))].slice(0, 20));
+  };
+
+  const handleLogin = async (newSession: AuthSession, remember: boolean) => {
     saveSession(newSession, remember);
     setSession(newSession);
     setShowLoginPage(false);
@@ -249,14 +275,23 @@ export default function App() {
       window.history.replaceState(null, '', window.location.pathname);
     }
     triggerHunterPulse(newSession.hunter);
-    pushActivity({
-      id: `ACT-${Date.now()}`,
-      type: 'system',
-      hunter: newSession.hunter,
-      title: `${newSession.hunter} (${newSession.positionTier}) authenticated`,
-      timestamp: 'Just now',
-      isFresh: true,
-    });
+    try {
+      const res = await apiLogActivity({
+        type: 'system',
+        hunter: newSession.hunter,
+        title: `${newSession.hunter} (${newSession.positionTier}) authenticated`,
+      });
+      pushActivity(res.activity);
+    } catch {
+      pushActivity({
+        id: `ACT-${Date.now()}`,
+        type: 'system',
+        hunter: newSession.hunter,
+        title: `${newSession.hunter} (${newSession.positionTier}) authenticated`,
+        timestamp: 'Just now',
+        isFresh: true,
+      });
+    }
     triggerAlertBanner({
       id: `ALERT-${Date.now()}`,
       label: `${newSession.positionTier.toUpperCase()} AUTHENTICATED`,
@@ -290,97 +325,92 @@ export default function App() {
     scrollToFindings();
   };
 
-  const pushActivity = (event: ActivityEvent) => {
-    setActivityFeed((prev) => [event, ...prev.map((e) => ({ ...e, isFresh: false }))].slice(0, 15));
-  };
-
-  const handleAddScopeServer = (newServer: ScopeServer) => {
+  const handleAddScopeServer = async (newServer: ScopeServer) => {
     if (scopeServers.some((s) => s.domain === newServer.domain)) {
       showToast(`Server ${newServer.domain} sudah terdaftar di scope`);
       return;
     }
-    setScopeServers((prev) => [newServer, ...prev]);
-    triggerHunterPulse('GHZR');
-    pushActivity({
-      id: `ACT-${Date.now()}`,
-      type: 'scope-change',
-      hunter: 'GHZR',
-      title: `Deployed scope server ${newServer.domain}`,
-      targetDomain: newServer.domain,
-      timestamp: 'Just now',
-      isFresh: true,
-    });
-    triggerAlertBanner({
-      id: `ALERT-${Date.now()}`,
-      label: 'GHZR SCOPE UPDATED',
-      title: `Target server ${newServer.domain} (${newServer.criticalityTier}) aktif di scope`,
-      hunter: 'GHZR',
-    });
-  };
 
-  const handleRemoveScopeServer = (domain: string) => {
-    setScopeServers((prev) => prev.filter((s) => s.domain !== domain));
-    showToast(`Server ${domain} dihapus dari scope`);
-  };
-
-  const handleAddFinding = (newFinding: Vulnerability) => {
-    setFindings((prev) => [newFinding, ...prev]);
-    setReportPulseCount((c) => c + 1);
-    triggerHunterPulse(newFinding.hunter);
-    triggerFreshRow(newFinding.id);
-    triggerServerAttack(newFinding);
-
-    pushActivity({
-      id: `ACT-${Date.now()}`,
-      type: 'new-report',
-      hunter: newFinding.hunter,
-      findingId: newFinding.id,
-      title: newFinding.title,
-      targetDomain: newFinding.targetDomain,
-      severity: newFinding.severity,
-      status: newFinding.status,
-      timestamp: 'Just now',
-      isFresh: true,
-    });
-
-    triggerAlertBanner({
-      id: `ALERT-${Date.now()}`,
-      label: `LIVE REPORT · ${newFinding.hunter.toUpperCase()}`,
-      title: `${newFinding.title} (${newFinding.targetDomain})`,
-      hunter: newFinding.hunter,
-      severity: newFinding.severity,
-      findingId: newFinding.id,
-    });
-  };
-
-  const handleUpdateStatus = (id: string, status: FindingStatus) => {
-    const target = findings.find((f) => f.id === id);
-    setFindings((prev) => prev.map((f) => (f.id === id ? { ...f, status } : f)));
-    setReportPulseCount((c) => c + 1);
-
-    if (target) {
-      triggerHunterPulse(target.hunter);
-      pushActivity({
-        id: `ACT-${Date.now()}`,
-        type: 'status-change',
-        hunter: target.hunter,
-        findingId: target.id,
-        title: `${target.id} status updated to ${status}`,
-        targetDomain: target.targetDomain,
-        severity: target.severity,
-        status,
-        timestamp: 'Just now',
-        isFresh: true,
+    try {
+      const res = await apiAddScopeServer(newServer);
+      setDbStatus('connected');
+      setScopeServers((prev) => [res.server, ...prev]);
+      pushActivity(res.activity);
+      triggerHunterPulse('GHZR');
+      triggerAlertBanner({
+        id: `ALERT-${Date.now()}`,
+        label: 'GHZR SCOPE SAVED TO POSTGRES',
+        title: `Target server ${res.server.domain} (${res.server.criticalityTier}) aktif di scope`,
+        hunter: 'GHZR',
       });
+    } catch (err) {
+      showToast(
+        err instanceof Error ? `Gagal menyimpan server: ${err.message}` : 'Gagal menyimpan server'
+      );
+    }
+  };
+
+  const handleRemoveScopeServer = async (domain: string) => {
+    try {
+      await apiRemoveScopeServer(domain);
+      setScopeServers((prev) => prev.filter((s) => s.domain !== domain));
+      showToast(`Server ${domain} dihapus dari scope PostgreSQL`);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? `Gagal menghapus server: ${err.message}` : 'Gagal menghapus server'
+      );
+    }
+  };
+
+  const handleAddFinding = async (newFinding: Vulnerability) => {
+    try {
+      knownFindingIdsRef.current.add(newFinding.id);
+      const res = await apiAddFinding(newFinding);
+      setDbStatus('connected');
+      setFindings((prev) => [res.finding, ...prev]);
+      setReportPulseCount((c) => c + 1);
+      triggerHunterPulse(res.finding.hunter);
+      triggerFreshRow(res.finding.id);
+      triggerServerAttack(res.finding);
+      pushActivity(res.activity);
+
+      triggerAlertBanner({
+        id: `ALERT-${Date.now()}`,
+        label: `LIVE REPORT · ${res.finding.hunter.toUpperCase()}`,
+        title: `${res.finding.title} (${res.finding.targetDomain})`,
+        hunter: res.finding.hunter,
+        severity: res.finding.severity,
+        findingId: res.finding.id,
+      });
+    } catch (err) {
+      knownFindingIdsRef.current.delete(newFinding.id);
+      showToast(
+        err instanceof Error ? `Gagal menyimpan laporan: ${err.message}` : 'Gagal menyimpan laporan'
+      );
+    }
+  };
+
+  const handleUpdateStatus = async (id: string, status: FindingStatus) => {
+    try {
+      const res = await apiUpdateFindingStatus(id, status);
+      setDbStatus('connected');
+      setFindings((prev) => prev.map((f) => (f.id === id ? res.finding : f)));
+      setReportPulseCount((c) => c + 1);
+      triggerHunterPulse(res.finding.hunter);
+      pushActivity(res.activity);
 
       triggerAlertBanner({
         id: `ALERT-${Date.now()}`,
         label: `STATUS UPDATED · ${status.toUpperCase()}`,
-        title: target.title,
-        hunter: target.hunter,
-        severity: target.severity,
-        findingId: target.id,
+        title: res.finding.title,
+        hunter: res.finding.hunter,
+        severity: res.finding.severity,
+        findingId: res.finding.id,
       });
+    } catch (err) {
+      showToast(
+        err instanceof Error ? `Gagal update status: ${err.message}` : 'Gagal update status'
+      );
     }
   };
 
@@ -413,23 +443,24 @@ export default function App() {
     window.print();
   };
 
-  const handleResetAllData = () => {
-    setFindings(INITIAL_VULNERABILITIES);
-    setScopeServers(INITIAL_SCOPE_SERVERS);
-    setActivityFeed(INITIAL_ACTIVITY_EVENTS);
-    setFilters(DEFAULT_FILTERS);
-    setRecentlyAddedId(null);
-    setActiveHunterPulse(null);
-    setActiveServerAttack(null);
-    setActiveAlert(null);
+  const handleResetAllData = async () => {
     try {
-      localStorage.removeItem(FINDINGS_KEY);
-      localStorage.removeItem(SCOPES_KEY);
-      localStorage.removeItem(ACTIVITY_KEY);
-    } catch {
-      // ignore
+      await apiClearAllData();
+      knownFindingIdsRef.current.clear();
+      setFindings([]);
+      setScopeServers([]);
+      setActivityFeed([]);
+      setFilters(DEFAULT_FILTERS);
+      setRecentlyAddedId(null);
+      setActiveHunterPulse(null);
+      setActiveServerAttack(null);
+      setActiveAlert(null);
+      showToast('Seluruh data scope & laporan di PostgreSQL dibersihkan');
+    } catch (err) {
+      showToast(
+        err instanceof Error ? `Gagal membersihkan database: ${err.message}` : 'Gagal membersihkan database'
+      );
     }
-    showToast('Seluruh data scope & laporan dibersihkan');
   };
 
   if (showLoginPage) {
@@ -448,7 +479,6 @@ export default function App() {
 
   return (
     <div className="relative min-h-[100dvh] bg-[#050505] text-[#F4F4F0]">
-      {/* Fixed Ultra-Subtle Grain Overlay */}
       <div
         aria-hidden="true"
         className="noise-overlay pointer-events-none fixed inset-0 z-30 opacity-[0.024]"
@@ -532,6 +562,7 @@ export default function App() {
 
       <Footer
         meta={REPORT_META}
+        dbStatus={dbStatus}
         onExportMarkdown={handleExportMarkdown}
         onPrintReport={handlePrintReport}
         onResetDemoData={handleResetAllData}
