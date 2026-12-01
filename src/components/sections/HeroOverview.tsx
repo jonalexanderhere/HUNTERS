@@ -9,6 +9,7 @@ interface HeroOverviewProps {
   meta: ReportMetadata;
   stats: OverallStats;
   scopedTargetsCount: number;
+  isAuthenticated?: boolean;
   onInspectFindings: () => void;
   onOpenDashboard: () => void;
   onExportBrief: () => void;
@@ -18,6 +19,7 @@ export function HeroOverview({
   meta,
   stats,
   scopedTargetsCount,
+  isAuthenticated = false,
   onInspectFindings,
   onOpenDashboard,
   onExportBrief,
@@ -92,14 +94,19 @@ export function HeroOverview({
 
         <Reveal delayMs={210}>
           <div className="mt-10 flex flex-wrap items-center gap-4">
+            {isAuthenticated && (
+              <IslandButton
+                variant="primary"
+                onClick={onOpenDashboard}
+                icon={<HardDrives size={15} weight="light" />}
+              >
+                Open Hunters Dashboard
+              </IslandButton>
+            )}
             <IslandButton
-              variant="primary"
-              onClick={onOpenDashboard}
-              icon={<HardDrives size={15} weight="light" />}
+              variant={isAuthenticated ? 'secondary' : 'primary'}
+              onClick={onInspectFindings}
             >
-              Open Hunters Dashboard
-            </IslandButton>
-            <IslandButton variant="secondary" onClick={onInspectFindings}>
               Inspect Findings Register
             </IslandButton>
             <IslandButton

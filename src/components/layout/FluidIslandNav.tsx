@@ -114,15 +114,17 @@ export function FluidIslandNav({
               </span>
             )}
 
-            <button
-              type="button"
-              onClick={onOpenDashboard}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F0] hover:bg-white text-[#050505] px-3.5 py-1.5 text-xs font-semibold transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
-            >
-              <HardDrives size={14} weight="light" />
-              <span>Dashboard</span>
-              <ArrowUpRight size={12} weight="light" />
-            </button>
+            {currentUser && (
+              <button
+                type="button"
+                onClick={onOpenDashboard}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F0] hover:bg-white text-[#050505] px-3.5 py-1.5 text-xs font-semibold transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
+              >
+                <HardDrives size={14} weight="light" />
+                <span>Dashboard</span>
+                <ArrowUpRight size={12} weight="light" />
+              </button>
+            )}
 
             <button
               type="button"
@@ -219,17 +221,19 @@ export function FluidIslandNav({
             }`}
           >
             <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onOpenDashboard();
-                }}
-                className="inline-flex items-center gap-2 rounded-full bg-white text-[#050505] px-5 py-2.5 text-xs font-semibold cursor-pointer"
-              >
-                <HardDrives size={14} weight="light" />
-                <span>Open Hunters Dashboard</span>
-              </button>
+              {currentUser && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenDashboard();
+                  }}
+                  className="inline-flex items-center gap-2 rounded-full bg-white text-[#050505] px-5 py-2.5 text-xs font-semibold cursor-pointer"
+                >
+                  <HardDrives size={14} weight="light" />
+                  <span>Open Hunters Dashboard</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {

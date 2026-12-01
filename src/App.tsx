@@ -99,6 +99,7 @@ export default function App() {
   const attackTimerRef = useRef<number | null>(null);
   const initialLoadedRef = useRef(false);
   const knownFindingIdsRef = useRef<Set<string>>(new Set());
+  const isSyncingRef = useRef(false);
 
   const navigate = useCallback((nextRoute: AppRoute) => {
     const path =
@@ -191,6 +192,8 @@ export default function App() {
   }, [session?.positionTier]);
 
   const syncFromDb = useCallback(async () => {
+    if (isSyncingRef.current) return;
+    isSyncingRef.current = true;
     try {
       const state = await fetchDbState();
       setDbStatus('connected');
@@ -227,6 +230,8 @@ export default function App() {
       }
     } catch {
       setDbStatus('offline');
+    } finally {
+      isSyncingRef.current = false;
     }
   }, [triggerAlertBanner, triggerFreshRow, triggerHunterPulse, triggerServerAttack]);
 
@@ -234,8 +239,9 @@ export default function App() {
     void refreshSession();
     void syncFromDb();
     const timer = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       void syncFromDb();
-    }, 5000);
+    }, 12000);
 
     return () => {
       window.clearInterval(timer);
@@ -582,6 +588,7 @@ export default function App() {
               meta={REPORT_META}
               stats={overallStats}
               scopedTargetsCount={scopeServers.length}
+              isAuthenticated={Boolean(session)}
               onInspectFindings={scrollToFindings}
               onOpenDashboard={() => navigate('dashboard')}
               onExportBrief={handleExportMarkdown}
@@ -597,7 +604,7 @@ export default function App() {
             <TopRiskWebsites
               targets={targetRisks}
               onSelectTarget={handleSelectTarget}
-              onGoToScope={() => navigate('dashboard')}
+              onGoToScope={session ? () => navigate('dashboard') : undefined}
             />
 
             <ScopeSection
@@ -609,7 +616,7 @@ export default function App() {
               nextServerId={nextServerId}
               onInspectFinding={(id) => setSelectedFindingId(id)}
               onSelectTarget={handleSelectTarget}
-              onOpenDashboard={() => navigate('dashboard')}
+              onOpenDashboard={session ? () => navigate('dashboard') : undefined}
             />
 
             <VulnerabilityRegister

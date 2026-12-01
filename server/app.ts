@@ -58,15 +58,32 @@ if (process.env.PUBLIC_APP_URL) {
 }
 
 app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || ALLOWED_ORIGINS.has(origin)) {
-        callback(null, true);
-        return;
+  cors((req, callback) => {
+    const origin = req.get('origin');
+    const proto = isSecureRequest(req) ? 'https' : 'http';
+    const sameOrigins = new Set<string>();
+    const host = req.get('host');
+    const forwardedHost = req.get('x-forwarded-host');
+    if (host) {
+      sameOrigins.add(`${proto}://${host}`);
+      sameOrigins.add(`https://${host}`);
+      sameOrigins.add(`http://${host}`);
+    }
+    if (forwardedHost) {
+      for (const h of forwardedHost.split(',')) {
+        const cleanHost = h.trim();
+        if (cleanHost) {
+          sameOrigins.add(`${proto}://${cleanHost}`);
+          sameOrigins.add(`https://${cleanHost}`);
+        }
       }
-      callback(new Error('CORS_ORIGIN_FORBIDDEN'));
-    },
-    credentials: true,
+    }
+
+    if (!origin || ALLOWED_ORIGINS.has(origin) || sameOrigins.has(origin)) {
+      callback(null, { origin: true, credentials: true });
+      return;
+    }
+    callback(new Error('CORS_ORIGIN_FORBIDDEN'));
   })
 );
 
@@ -120,7 +137,43 @@ app.use('/api', (req: Request, res: Response, next: NextFunction) => {
   next();
 });
 
+function isTransientDbError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const code = 'code' in err ? String((err as { code?: unknown }).code ?? '') : '';
+  const msg = 'message' in err ? String((err as { message?: unknown }).message ?? '') : '';
+  return (
+    code === 'P2024' ||
+    code === 'P1001' ||
+    code === 'P1008' ||
+    code === 'P1017' ||
+    msg.includes('connection pool') ||
+    msg.includes('Timed out fetching')
+  );
+}
+
+async function withDbRetry<T>(fn: () => Promise<T>, retries = 1): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      if (attempt < retries && isTransientDbError(err)) {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastError;
+}
+
 async function attachSession(req: AuthedRequest, _res: Response, next: NextFunction) {
+  if (req.path === '/health' || req.path === '/state' || req.path === '/auth/login') {
+    next();
+    return;
+  }
+
   try {
     const cookies = parseCookies(req.headers.cookie);
     const token = cookies[SESSION_COOKIE_NAME];
@@ -271,7 +324,11 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
   }
 
   try {
-    const body = req.body as {
+    const parsedBody =
+      typeof req.body === 'string'
+        ? (JSON.parse(req.body) as Record<string, unknown>)
+        : ((req.body ?? {}) as Record<string, unknown>);
+    const body = parsedBody as {
       identifier?: string;
       password?: string;
       remember?: boolean;
@@ -285,14 +342,16 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
       return;
     }
 
-    const operator = await prisma.operator.findFirst({
-      where: {
-        OR: [
-          { email: cleanId },
-          { callsign: { equals: cleanId, mode: 'insensitive' } },
-        ],
-      },
-    });
+    const operator = await withDbRetry(() =>
+      prisma.operator.findFirst({
+        where: {
+          OR: [
+            { email: cleanId },
+            { callsign: { equals: cleanId, mode: 'insensitive' } },
+          ],
+        },
+      })
+    );
 
     if (operator?.lockedUntil && operator.lockedUntil.getTime() > Date.now()) {
       const waitMin = Math.ceil((operator.lockedUntil.getTime() - Date.now()) / 60000);
@@ -340,18 +399,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
     const maxAgeSec = body.remember ? 7 * 24 * 60 * 60 : 8 * 60 * 60;
     const expiresAt = new Date(Date.now() + maxAgeSec * 1000);
 
-    await prisma.$transaction([
-      prisma.operatorSession.deleteMany({
-        where: { expiresAt: { lte: new Date() } },
-      }),
-      prisma.operator.update({
-        where: { id: operator.id },
-        data: {
-          failedLoginCount: 0,
-          lockedUntil: null,
-          lastLoginAt: new Date(),
-        },
-      }),
+    await withDbRetry(() =>
       prisma.operatorSession.create({
         data: {
           tokenHash,
@@ -360,24 +408,43 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
           userAgent: clampText(req.get('user-agent'), 240, 'unknown'),
           expiresAt,
         },
-      }),
-      prisma.activityEvent.create({
+      })
+    );
+
+    await withDbRetry(() =>
+      prisma.operator.update({
+        where: { id: operator.id },
+        data: {
+          failedLoginCount: 0,
+          lockedUntil: null,
+          lastLoginAt: new Date(),
+        },
+      })
+    );
+
+    // Best-effort telemetry & expired-session cleanup (never fail sign-in on non-essential writes)
+    try {
+      await prisma.operatorSession.deleteMany({
+        where: { expiresAt: { lte: new Date() } },
+      });
+      await prisma.activityEvent.create({
         data: {
           id: `ACT-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
           type: 'system',
           hunter: operator.callsign,
           title: `${operator.callsign} (${operator.positionTier}) authenticated`,
         },
-      }),
-      prisma.auditLog.create({
-        data: {
-          action: 'LOGIN_SUCCESS',
-          actor: operator.callsign,
-          ipAddress: ip,
-          detail: `Session created (${operator.positionTier})`,
-        },
-      }),
-    ]);
+      });
+      await writeAuditLog(
+        'LOGIN_SUCCESS',
+        operator.callsign,
+        ip,
+        `Session created (${operator.positionTier})`
+      );
+      invalidateStateCache();
+    } catch (telemetryErr) {
+      console.warn('Non-fatal post-login telemetry warning:', telemetryErr);
+    }
 
     res.setHeader('Set-Cookie', buildSessionCookie(rawToken, maxAgeSec, isSecureRequest(req)));
     res.json({
@@ -389,6 +456,10 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
     });
   } catch (err) {
     console.error('POST /api/auth/login error:', err);
+    if (isTransientDbError(err)) {
+      res.status(503).json({ error: 'Database connection busy, please retry in a moment' });
+      return;
+    }
     res.status(500).json({ error: 'Authentication service error' });
   }
 });
@@ -510,18 +581,67 @@ app.get('/api/audit', requireLeader, async (_req: AuthedRequest, res: Response) 
   }
 });
 
-app.get('/api/state', async (_req: Request, res: Response) => {
-  try {
-    const [servers, findings, activities] = await Promise.all([
-      prisma.scopeServer.findMany({ orderBy: { createdAt: 'desc' } }),
-      prisma.vulnerability.findMany({ orderBy: { createdAt: 'desc' } }),
-      prisma.activityEvent.findMany({
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-      }),
-    ]);
+interface StatePayload {
+  scopeServers: Array<{
+    id: string;
+    domain: string;
+    displayName: string;
+    ipOrNode: string;
+    environment: string;
+    exposure: string;
+    criticalityTier: string;
+    techStack: string[];
+    addedBy: 'GHZR';
+    createdAt: string;
+  }>;
+  findings: Array<{
+    id: string;
+    title: string;
+    targetDomain: string;
+    endpoint: string;
+    severity: string;
+    cvssScore: number;
+    cvssVector: string;
+    cwe: string;
+    category: string;
+    status: string;
+    hunter: string;
+    discoveredAt: string;
+    summary: string;
+    impact: string;
+    pocRequest: string;
+    remediation: string[];
+  }>;
+  activityFeed: ReturnType<typeof serializeActivity>[];
+}
 
-    res.json({
+const STATE_CACHE_TTL_MS = 2500;
+let stateCache: { data: StatePayload; expiresAt: number } | null = null;
+let stateInFlight: Promise<StatePayload> | null = null;
+
+function invalidateStateCache() {
+  stateCache = null;
+}
+
+async function loadStatePayload(): Promise<StatePayload> {
+  const now = Date.now();
+  if (stateCache && stateCache.expiresAt > now) {
+    return stateCache.data;
+  }
+
+  if (stateInFlight) {
+    return stateInFlight;
+  }
+
+  stateInFlight = (async () => {
+    const servers = await prisma.scopeServer.findMany({ orderBy: { createdAt: 'desc' } });
+    const findings = await prisma.vulnerability.findMany({ orderBy: { createdAt: 'desc' } });
+    const activities = await prisma.activityEvent.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    });
+
+    const data: StatePayload = {
       scopeServers: servers.map((s) => ({
         id: s.id,
         domain: s.domain,
@@ -553,9 +673,27 @@ app.get('/api/state', async (_req: Request, res: Response) => {
         remediation: f.remediation,
       })),
       activityFeed: activities.map(serializeActivity),
-    });
+    };
+
+    stateCache = { data, expiresAt: Date.now() + STATE_CACHE_TTL_MS };
+    return data;
+  })().finally(() => {
+    stateInFlight = null;
+  });
+
+  return stateInFlight;
+}
+
+app.get('/api/state', async (_req: Request, res: Response) => {
+  try {
+    const payload = await loadStatePayload();
+    res.json(payload);
   } catch (err) {
     console.error('GET /api/state error:', err);
+    if (stateCache) {
+      res.json(stateCache.data);
+      return;
+    }
     res.status(500).json({ error: 'Failed to load database state' });
   }
 });
@@ -690,6 +828,7 @@ app.post('/api/scopes', requireLeader, async (req: AuthedRequest, res: Response)
       }),
     ]);
 
+    invalidateStateCache();
     res.status(201).json({
       server: {
         id: server.id,
@@ -763,6 +902,7 @@ app.post(
         }),
       ]);
 
+      invalidateStateCache();
       res.json({
         server: {
           id: updated.id,
@@ -820,6 +960,7 @@ app.delete(
         }),
       ]);
 
+      invalidateStateCache();
       res.json({ ok: true });
     } catch (err) {
       console.error('DELETE /api/scopes error:', err);
@@ -910,6 +1051,7 @@ app.post('/api/findings', requireAuth, async (req: AuthedRequest, res: Response)
       }),
     ]);
 
+    invalidateStateCache();
     res.status(201).json({
       finding: {
         id: finding.id,
@@ -978,6 +1120,7 @@ app.patch(
         }),
       ]);
 
+      invalidateStateCache();
       res.json({
         finding: updated,
         activity: { ...serializeActivity(activity), isFresh: true },
@@ -1005,6 +1148,7 @@ app.delete('/api/reset', requireLeader, async (req: AuthedRequest, res: Response
         },
       }),
     ]);
+    invalidateStateCache();
     res.json({ ok: true });
   } catch (err) {
     console.error('DELETE /api/reset error:', err);

@@ -9,7 +9,7 @@ import { Reveal } from '../ui/Reveal';
 interface TopRiskWebsitesProps {
   targets: ComputedTargetRisk[];
   onSelectTarget: (domain: string) => void;
-  onGoToScope: () => void;
+  onGoToScope?: () => void;
 }
 
 function RiskScoreGauge({ score, tier }: { score: number; tier: ComputedTargetRisk['riskTier'] }) {
@@ -101,11 +101,13 @@ export function TopRiskWebsites({
                 kirim laporan dari <strong>Wony</strong> atau <strong>Vroo</strong> untuk melihat
                 ranking risiko otomatis.
               </p>
-              <div className="mt-6">
-                <IslandButton variant="secondary" size="sm" onClick={onGoToScope}>
-                  Deploy Target Server in Scope
-                </IslandButton>
-              </div>
+              {onGoToScope && (
+                <div className="mt-6">
+                  <IslandButton variant="secondary" size="sm" onClick={onGoToScope}>
+                    Deploy Target Server in Scope
+                  </IslandButton>
+                </div>
+              )}
             </BezelCard>
           </Reveal>
         ) : (

@@ -103,7 +103,7 @@ export function ScopeSection({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              {readOnly && onOpenDashboard && (
+              {readOnly && currentUser && onOpenDashboard && (
                 <IslandButton variant="secondary" size="sm" onClick={onOpenDashboard}>
                   Manage in Hunters Dashboard
                 </IslandButton>
@@ -293,7 +293,7 @@ export function ScopeSection({
                       Target server scope dikelola melalui <strong>Hunters Dashboard</strong>{' '}
                       oleh <strong>GHZR</strong>.
                     </p>
-                    {readOnly && onOpenDashboard && (
+                    {readOnly && currentUser && onOpenDashboard && (
                       <div className="mt-6">
                         <IslandButton
                           variant="primary"
