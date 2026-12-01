@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Export, HardDrives, LockKeyOpen, Printer, SignOut } from '@phosphor-icons/react';
+import { ArrowUpRight, Export, HardDrives, Printer, SignOut } from '@phosphor-icons/react';
 import type { AuthSession } from '../../types/report';
 
 interface FluidIslandNavProps {
@@ -7,7 +7,6 @@ interface FluidIslandNavProps {
   onExportMarkdown: () => void;
   onPrintReport: () => void;
   onOpenDashboard: () => void;
-  onOpenLogin: () => void;
   onLogout: () => void;
 }
 
@@ -24,7 +23,6 @@ export function FluidIslandNav({
   onExportMarkdown,
   onPrintReport,
   onOpenDashboard,
-  onOpenLogin,
   onLogout,
 }: FluidIslandNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -135,7 +133,7 @@ export function FluidIslandNav({
               <span>Export</span>
             </button>
 
-            {currentUser ? (
+            {currentUser && (
               <button
                 type="button"
                 onClick={onLogout}
@@ -144,16 +142,6 @@ export function FluidIslandNav({
                 className="w-9 h-9 rounded-full bg-white/[0.05] hover:bg-rose-500/20 ring-1 ring-white/[0.08] hover:ring-rose-500/35 flex items-center justify-center text-zinc-300 hover:text-rose-200 transition-colors duration-300 cursor-pointer"
               >
                 <SignOut size={15} weight="light" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenLogin}
-                title="Operator Login"
-                aria-label="Operator Login"
-                className="w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.12] ring-1 ring-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-white transition-colors duration-300 cursor-pointer"
-              >
-                <LockKeyOpen size={15} weight="light" />
               </button>
             )}
 
@@ -264,7 +252,7 @@ export function FluidIslandNav({
                 <Printer size={14} weight="light" />
                 <span>Print PDF</span>
               </button>
-              {currentUser ? (
+              {currentUser && (
                 <button
                   type="button"
                   onClick={() => {
@@ -275,18 +263,6 @@ export function FluidIslandNav({
                 >
                   <SignOut size={14} weight="light" />
                   <span>Sign Out ({currentUser.hunter})</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onOpenLogin();
-                  }}
-                  className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] ring-1 ring-white/[0.12] text-zinc-100 px-5 py-2.5 text-xs font-medium cursor-pointer"
-                >
-                  <LockKeyOpen size={14} weight="light" />
-                  <span>Operator Login</span>
                 </button>
               )}
             </div>

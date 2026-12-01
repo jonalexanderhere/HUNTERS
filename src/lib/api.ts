@@ -1,9 +1,9 @@
 import type {
   ActivityEvent,
+  AuditLogEntry,
+  AuthSession,
   FindingStatus,
-  HunterId,
   ScopeServer,
-  Severity,
   Vulnerability,
 } from '../types/report';
 
@@ -15,8 +15,10 @@ export interface DbStateResponse {
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
+      'X-Requested-With': 'HUNTERS-Client',
       ...(init?.headers ?? {}),
     },
     ...init,
@@ -34,6 +36,34 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   }
 
   return (await res.json()) as T;
+}
+
+export function apiFetchSession(): Promise<{
+  authenticated: boolean;
+  operator: AuthSession | null;
+}> {
+  return requestJson('/api/auth/me');
+}
+
+export function apiLogin(
+  identifier: string,
+  password: string,
+  remember: boolean
+): Promise<{ operator: AuthSession }> {
+  return requestJson('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ identifier, password, remember }),
+  });
+}
+
+export function apiLogout(): Promise<{ ok: boolean }> {
+  return requestJson('/api/auth/logout', {
+    method: 'POST',
+  });
+}
+
+export function apiFetchAuditLogs(): Promise<{ logs: AuditLogEntry[] }> {
+  return requestJson('/api/audit');
 }
 
 export function fetchDbState(): Promise<DbStateResponse> {
@@ -71,21 +101,6 @@ export function apiUpdateFindingStatus(
   return requestJson(`/api/findings/${encodeURIComponent(id)}/status`, {
     method: 'PATCH',
     body: JSON.stringify({ status }),
-  });
-}
-
-export function apiLogActivity(payload: {
-  type?: string;
-  hunter: HunterId;
-  title: string;
-  findingId?: string;
-  targetDomain?: string;
-  severity?: Severity;
-  status?: FindingStatus;
-}): Promise<{ activity: ActivityEvent }> {
-  return requestJson('/api/activity', {
-    method: 'POST',
-    body: JSON.stringify(payload),
   });
 }
 

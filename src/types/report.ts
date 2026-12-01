@@ -170,7 +170,15 @@ export interface ActivityEvent {
 export interface AuthSession {
   hunter: HunterId;
   positionTier: 'Leader' | 'Management';
-  email: string;
   role: string;
-  loginAt: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  action: string;
+  actor: string;
+  ipAddress: string;
+  detail: string;
+  timestamp: string;
+  createdAt: string;
 }

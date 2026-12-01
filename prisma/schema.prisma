@@ -9,6 +9,46 @@ datasource db {
   directUrl = env("DATABASE_URL")
 }
 
+model Operator {
+  id               String            @id
+  callsign         String            @unique
+  email            String            @unique
+  positionTier     String
+  role             String
+  passwordHash     String
+  failedLoginCount Int               @default(0)
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  sessions         OperatorSession[]
+}
+
+model OperatorSession {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  operatorId String
+  operator   Operator  @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+  ipAddress  String?
+  userAgent  String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([operatorId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  actor     String
+  ipAddress String?
+  detail    String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 model ScopeServer {
   id              String   @id
   domain          String   @unique
@@ -41,6 +81,11 @@ model Vulnerability {
   remediation  String[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  @@index([targetDomain])
+  @@index([hunter])
+  @@index([severity])
+  @@index([status])
 }
 
 model ActivityEvent {
@@ -53,4 +98,6 @@ model ActivityEvent {
   severity     String?
   status       String?
   createdAt    DateTime @default(now())
+
+  @@index([createdAt])
 }

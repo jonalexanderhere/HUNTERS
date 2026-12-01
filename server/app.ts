@@ -1,11 +1,198 @@
 import cors from 'cors';
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { prisma } from './prisma.js';
+import {
+  ALLOWED_CATEGORIES,
+  ALLOWED_ENVS,
+  ALLOWED_EXPOSURES,
+  ALLOWED_SEVERITIES,
+  ALLOWED_STATUSES,
+  ALLOWED_TIERS,
+  buildClearSessionCookie,
+  buildSessionCookie,
+  checkLoginRateLimit,
+  checkWriteRateLimit,
+  clampText,
+  generateSessionToken,
+  hashPassword,
+  isStrongPassword,
+  isValidDomain,
+  parseCookies,
+  SESSION_COOKIE_NAME,
+  sha256,
+  verifyPassword,
+} from './security.js';
+
+export interface AuthenticatedOperator {
+  id: string;
+  callsign: 'GHZR' | 'Vroo' | 'Wony';
+  positionTier: 'Leader' | 'Management';
+  role: string;
+}
+
+interface AuthedRequest extends Request {
+  operator?: AuthenticatedOperator;
+  sessionTokenHash?: string;
+}
 
 export const app = express();
 
-app.use(cors());
-app.use(express.json({ limit: '1mb' }));
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+const ALLOWED_ORIGINS = new Set<string>([
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:3001',
+]);
+
+if (process.env.VERCEL_URL) {
+  ALLOWED_ORIGINS.add(`https://${process.env.VERCEL_URL}`);
+}
+if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+  ALLOWED_ORIGINS.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+}
+if (process.env.PUBLIC_APP_URL) {
+  ALLOWED_ORIGINS.add(process.env.PUBLIC_APP_URL.replace(/\/$/, ''));
+}
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || ALLOWED_ORIGINS.has(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error('CORS_ORIGIN_FORBIDDEN'));
+    },
+    credentials: true,
+  })
+);
+
+// Security headers
+app.use((_req: Request, res: Response, next: NextFunction) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+
+app.use(express.json({ limit: '512kb' }));
+
+function getClientIp(req: Request): string {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.length > 0) {
+    return fwd.split(',')[0].trim();
+  }
+  return req.ip || 'unknown';
+}
+
+function isSecureRequest(req: Request): boolean {
+  return req.secure || req.get('x-forwarded-proto') === 'https';
+}
+
+// CSRF protection & mutation rate limiting for all mutating API calls
+app.use('/api', (req: Request, res: Response, next: NextFunction) => {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
+    next();
+    return;
+  }
+
+  const csrfHeader = req.get('x-requested-with');
+  if (csrfHeader !== 'HUNTERS-Client') {
+    res.status(403).json({ error: 'CSRF guard: missing required client header' });
+    return;
+  }
+
+  const writeRate = checkWriteRateLimit(getClientIp(req));
+  if (!writeRate.allowed) {
+    res.setHeader('Retry-After', String(writeRate.retryAfterSec));
+    res.status(429).json({
+      error: `Write rate limit exceeded. Retry in ${writeRate.retryAfterSec}s.`,
+    });
+    return;
+  }
+
+  next();
+});
+
+async function attachSession(req: AuthedRequest, _res: Response, next: NextFunction) {
+  try {
+    const cookies = parseCookies(req.headers.cookie);
+    const token = cookies[SESSION_COOKIE_NAME];
+    if (!token) {
+      next();
+      return;
+    }
+
+    const tokenHash = sha256(token);
+    const dbSession = await prisma.operatorSession.findUnique({
+      where: { tokenHash },
+      include: { operator: true },
+    });
+
+    if (
+      !dbSession ||
+      dbSession.revokedAt !== null ||
+      dbSession.expiresAt.getTime() <= Date.now()
+    ) {
+      next();
+      return;
+    }
+
+    req.sessionTokenHash = tokenHash;
+    req.operator = {
+      id: dbSession.operator.id,
+      callsign: dbSession.operator.callsign as AuthenticatedOperator['callsign'],
+      positionTier: dbSession.operator.positionTier as AuthenticatedOperator['positionTier'],
+      role: dbSession.operator.role,
+    };
+    next();
+  } catch (err) {
+    console.error('Session verification error:', err);
+    next();
+  }
+}
+
+app.use('/api', attachSession);
+
+function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
+  if (!req.operator) {
+    res.status(401).json({ error: 'Authentication required' });
+    return;
+  }
+  next();
+}
+
+function requireLeader(req: AuthedRequest, res: Response, next: NextFunction) {
+  if (!req.operator) {
+    res.status(401).json({ error: 'Authentication required' });
+    return;
+  }
+  if (req.operator.positionTier !== 'Leader' || req.operator.callsign !== 'GHZR') {
+    res.status(403).json({ error: 'Forbidden: GHZR Leader privilege required' });
+    return;
+  }
+  next();
+}
+
+async function writeAuditLog(
+  action: string,
+  actor: string,
+  ipAddress: string,
+  detail: string
+) {
+  try {
+    await prisma.auditLog.create({
+      data: { action, actor, ipAddress, detail },
+    });
+  } catch (err) {
+    console.error('AuditLog write error:', err);
+  }
+}
 
 function formatRelativeTime(date: Date): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
@@ -43,6 +230,24 @@ function serializeActivity(row: {
   };
 }
 
+async function generateNextServerId(): Promise<string> {
+  const rows = await prisma.scopeServer.findMany({ select: { id: true } });
+  const maxNum = rows.reduce((max, r) => {
+    const m = r.id.match(/(\d+)$/);
+    return Math.max(max, m ? Number(m[1]) : 0);
+  }, 0);
+  return `SRV-${String(Math.max(rows.length + 1, maxNum + 1)).padStart(2, '0')}`;
+}
+
+async function generateNextFindingId(): Promise<string> {
+  const rows = await prisma.vulnerability.findMany({ select: { id: true } });
+  const maxNum = rows.reduce((max, r) => {
+    const m = r.id.match(/(\d+)$/);
+    return Math.max(max, m ? Number(m[1]) : 0);
+  }, 0);
+  return `HNT-2026-${String(Math.max(rows.length + 1, maxNum + 1)).padStart(3, '0')}`;
+}
+
 app.get('/api/health', async (_req: Request, res: Response) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -50,6 +255,257 @@ app.get('/api/health', async (_req: Request, res: Response) => {
   } catch (err) {
     console.error('Healthcheck error:', err);
     res.status(500).json({ ok: false, database: 'error' });
+  }
+});
+
+app.post('/api/auth/login', async (req: Request, res: Response) => {
+  const ip = getClientIp(req);
+  const rate = checkLoginRateLimit(ip);
+  if (!rate.allowed) {
+    res.setHeader('Retry-After', String(rate.retryAfterSec));
+    res.status(429).json({
+      error: `Too many login attempts. Retry in ${rate.retryAfterSec}s.`,
+    });
+    return;
+  }
+
+  try {
+    const body = req.body as {
+      identifier?: string;
+      password?: string;
+      remember?: boolean;
+    };
+
+    const cleanId = clampText(body.identifier, 120).toLowerCase();
+    const plainPassword = typeof body.password === 'string' ? body.password : '';
+
+    if (!cleanId || !plainPassword) {
+      res.status(400).json({ error: 'Operator identifier and password are required' });
+      return;
+    }
+
+    const operator = await prisma.operator.findFirst({
+      where: {
+        OR: [
+          { email: cleanId },
+          { callsign: { equals: cleanId, mode: 'insensitive' } },
+        ],
+      },
+    });
+
+    if (operator?.lockedUntil && operator.lockedUntil.getTime() > Date.now()) {
+      const waitMin = Math.ceil((operator.lockedUntil.getTime() - Date.now()) / 60000);
+      await writeAuditLog(
+        'LOGIN_LOCKED',
+        operator.callsign,
+        ip,
+        `Locked login attempt (${waitMin}m remaining)`
+      );
+      res.status(423).json({
+        error: `Account temporarily locked due to failed attempts. Try again in ${waitMin}m.`,
+      });
+      return;
+    }
+
+    const isPasswordValid = verifyPassword(plainPassword, operator?.passwordHash);
+
+    if (!operator || !isPasswordValid) {
+      if (operator) {
+        const nextFail = operator.failedLoginCount + 1;
+        const shouldLock = nextFail >= 5;
+        await prisma.operator.update({
+          where: { id: operator.id },
+          data: {
+            failedLoginCount: nextFail,
+            lockedUntil: shouldLock ? new Date(Date.now() + 15 * 60 * 1000) : null,
+          },
+        });
+        await writeAuditLog(
+          shouldLock ? 'ACCOUNT_LOCKED' : 'LOGIN_FAILED',
+          operator.callsign,
+          ip,
+          `Failed authentication (${nextFail}/5)`
+        );
+      } else {
+        await writeAuditLog('LOGIN_FAILED', cleanId, ip, 'Unknown operator identifier');
+      }
+
+      res.status(401).json({ error: 'Invalid credentials' });
+      return;
+    }
+
+    const rawToken = generateSessionToken();
+    const tokenHash = sha256(rawToken);
+    const maxAgeSec = body.remember ? 7 * 24 * 60 * 60 : 8 * 60 * 60;
+    const expiresAt = new Date(Date.now() + maxAgeSec * 1000);
+
+    await prisma.$transaction([
+      prisma.operatorSession.deleteMany({
+        where: { expiresAt: { lte: new Date() } },
+      }),
+      prisma.operator.update({
+        where: { id: operator.id },
+        data: {
+          failedLoginCount: 0,
+          lockedUntil: null,
+          lastLoginAt: new Date(),
+        },
+      }),
+      prisma.operatorSession.create({
+        data: {
+          tokenHash,
+          operatorId: operator.id,
+          ipAddress: ip,
+          userAgent: clampText(req.get('user-agent'), 240, 'unknown'),
+          expiresAt,
+        },
+      }),
+      prisma.activityEvent.create({
+        data: {
+          id: `ACT-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          type: 'system',
+          hunter: operator.callsign,
+          title: `${operator.callsign} (${operator.positionTier}) authenticated`,
+        },
+      }),
+      prisma.auditLog.create({
+        data: {
+          action: 'LOGIN_SUCCESS',
+          actor: operator.callsign,
+          ipAddress: ip,
+          detail: `Session created (${operator.positionTier})`,
+        },
+      }),
+    ]);
+
+    res.setHeader('Set-Cookie', buildSessionCookie(rawToken, maxAgeSec, isSecureRequest(req)));
+    res.json({
+      operator: {
+        hunter: operator.callsign,
+        positionTier: operator.positionTier,
+        role: operator.role,
+      },
+    });
+  } catch (err) {
+    console.error('POST /api/auth/login error:', err);
+    res.status(500).json({ error: 'Authentication service error' });
+  }
+});
+
+app.post('/api/auth/change-password', requireAuth, async (req: AuthedRequest, res: Response) => {
+  const ip = getClientIp(req);
+  try {
+    const body = req.body as {
+      currentPassword?: string;
+      newPassword?: string;
+    };
+
+    const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+    const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+
+    if (!currentPassword || !isStrongPassword(newPassword)) {
+      res.status(400).json({
+        error:
+          'New password must be at least 16 chars and include uppercase, lowercase, number, and symbol.',
+      });
+      return;
+    }
+
+    const operator = await prisma.operator.findUnique({
+      where: { id: req.operator!.id },
+    });
+
+    if (!operator || !verifyPassword(currentPassword, operator.passwordHash)) {
+      res.status(401).json({ error: 'Current password verification failed' });
+      return;
+    }
+
+    const nextHash = hashPassword(newPassword);
+
+    await prisma.$transaction([
+      prisma.operator.update({
+        where: { id: operator.id },
+        data: { passwordHash: nextHash },
+      }),
+      prisma.operatorSession.updateMany({
+        where: {
+          operatorId: operator.id,
+          revokedAt: null,
+          ...(req.sessionTokenHash ? { NOT: { tokenHash: req.sessionTokenHash } } : {}),
+        },
+        data: { revokedAt: new Date() },
+      }),
+      prisma.auditLog.create({
+        data: {
+          action: 'PASSWORD_CHANGED',
+          actor: operator.callsign,
+          ipAddress: ip,
+          detail: 'Rotated operator password & revoked other active sessions',
+        },
+      }),
+    ]);
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('POST /api/auth/change-password error:', err);
+    res.status(500).json({ error: 'Failed to update password' });
+  }
+});
+
+app.get('/api/auth/me', (req: AuthedRequest, res: Response) => {
+  if (!req.operator) {
+    res.json({ authenticated: false, operator: null });
+    return;
+  }
+  res.json({
+    authenticated: true,
+    operator: {
+      hunter: req.operator.callsign,
+      positionTier: req.operator.positionTier,
+      role: req.operator.role,
+    },
+  });
+});
+
+app.post('/api/auth/logout', async (req: AuthedRequest, res: Response) => {
+  const ip = getClientIp(req);
+  try {
+    if (req.sessionTokenHash) {
+      await prisma.operatorSession.updateMany({
+        where: { tokenHash: req.sessionTokenHash, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+    }
+    if (req.operator) {
+      await writeAuditLog('LOGOUT', req.operator.callsign, ip, 'Session revoked');
+    }
+  } catch (err) {
+    console.error('Logout error:', err);
+  }
+  res.setHeader('Set-Cookie', buildClearSessionCookie(isSecureRequest(req)));
+  res.json({ ok: true });
+});
+
+app.get('/api/audit', requireLeader, async (_req: AuthedRequest, res: Response) => {
+  try {
+    const logs = await prisma.auditLog.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 30,
+    });
+    res.json({
+      logs: logs.map((l) => ({
+        id: l.id,
+        action: l.action,
+        actor: l.actor,
+        ipAddress: l.ipAddress ?? 'unknown',
+        detail: l.detail,
+        timestamp: formatRelativeTime(l.createdAt),
+        createdAt: l.createdAt.toISOString(),
+      })),
+    });
+  } catch (err) {
+    console.error('GET /api/audit error:', err);
+    res.status(500).json({ error: 'Failed to load audit logs' });
   }
 });
 
@@ -103,22 +559,17 @@ app.get('/api/state', async (_req: Request, res: Response) => {
   }
 });
 
-app.post('/api/scopes', async (req: Request, res: Response) => {
+app.post('/api/scopes', requireLeader, async (req: AuthedRequest, res: Response) => {
+  const ip = getClientIp(req);
   try {
-    const body = req.body as {
-      id: string;
-      domain: string;
-      displayName: string;
-      ipOrNode: string;
-      environment: string;
-      exposure: string;
-      criticalityTier: string;
-      techStack?: string[];
-    };
+    const body = req.body as Record<string, unknown>;
+    const cleanDomain = clampText(body.domain, 180)
+      .toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/\/.*$/, '');
 
-    const cleanDomain = String(body.domain ?? '').trim().toLowerCase();
-    if (!cleanDomain) {
-      res.status(400).json({ error: 'Domain is required' });
+    if (!isValidDomain(cleanDomain)) {
+      res.status(400).json({ error: 'Invalid domain hostname format' });
       return;
     }
 
@@ -130,27 +581,51 @@ app.post('/api/scopes', async (req: Request, res: Response) => {
       return;
     }
 
+    const environment = ALLOWED_ENVS.has(String(body.environment))
+      ? String(body.environment)
+      : 'Production';
+    const exposure = ALLOWED_EXPOSURES.has(String(body.exposure))
+      ? String(body.exposure)
+      : 'Public Internet';
+    const criticalityTier = ALLOWED_TIERS.has(String(body.criticalityTier))
+      ? String(body.criticalityTier)
+      : 'Tier-0 Core';
+
+    const techStack = Array.isArray(body.techStack)
+      ? body.techStack.map((t) => clampText(t, 40)).filter(Boolean).slice(0, 12)
+      : [];
+
+    const serverId = await generateNextServerId();
+
     const [server, activity] = await prisma.$transaction([
       prisma.scopeServer.create({
         data: {
-          id: body.id || `SRV-${Date.now()}`,
+          id: serverId,
           domain: cleanDomain,
-          displayName: body.displayName || cleanDomain,
-          ipOrNode: body.ipOrNode || 'NODE-01',
-          environment: body.environment || 'Production',
-          exposure: body.exposure || 'Public Internet',
-          criticalityTier: body.criticalityTier || 'Tier-0 Core',
-          techStack: Array.isArray(body.techStack) ? body.techStack : [],
+          displayName: clampText(body.displayName, 120, cleanDomain),
+          ipOrNode: clampText(body.ipOrNode, 64, 'NODE-01'),
+          environment,
+          exposure,
+          criticalityTier,
+          techStack,
           addedBy: 'GHZR',
         },
       }),
       prisma.activityEvent.create({
         data: {
-          id: `ACT-${Date.now()}`,
+          id: `ACT-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
           type: 'scope-change',
           hunter: 'GHZR',
           title: `Deployed scope server ${cleanDomain}`,
           targetDomain: cleanDomain,
+        },
+      }),
+      prisma.auditLog.create({
+        data: {
+          action: 'SCOPE_CREATE',
+          actor: req.operator!.callsign,
+          ipAddress: ip,
+          detail: `Added scope server ${cleanDomain} (${criticalityTier})`,
         },
       }),
     ]);
@@ -176,81 +651,116 @@ app.post('/api/scopes', async (req: Request, res: Response) => {
   }
 });
 
-app.delete('/api/scopes/:domain', async (req: Request, res: Response) => {
-  try {
-    const domain = decodeURIComponent(String(req.params.domain ?? '')).toLowerCase();
-    if (!domain) {
-      res.status(400).json({ error: 'Domain parameter required' });
-      return;
-    }
+app.delete(
+  '/api/scopes/:domain',
+  requireLeader,
+  async (req: AuthedRequest, res: Response) => {
+    const ip = getClientIp(req);
+    try {
+      const domain = decodeURIComponent(String(req.params.domain ?? '')).trim().toLowerCase();
+      if (!isValidDomain(domain)) {
+        res.status(400).json({ error: 'Invalid domain parameter' });
+        return;
+      }
 
-    await prisma.scopeServer.deleteMany({ where: { domain } });
-    res.json({ ok: true });
-  } catch (err) {
-    console.error('DELETE /api/scopes error:', err);
-    res.status(500).json({ error: 'Failed to remove scope server' });
+      await prisma.$transaction([
+        prisma.scopeServer.deleteMany({ where: { domain } }),
+        prisma.auditLog.create({
+          data: {
+            action: 'SCOPE_DELETE',
+            actor: req.operator!.callsign,
+            ipAddress: ip,
+            detail: `Removed scope server ${domain}`,
+          },
+        }),
+      ]);
+
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('DELETE /api/scopes error:', err);
+      res.status(500).json({ error: 'Failed to remove scope server' });
+    }
   }
-});
+);
 
-app.post('/api/findings', async (req: Request, res: Response) => {
+app.post('/api/findings', requireAuth, async (req: AuthedRequest, res: Response) => {
+  const ip = getClientIp(req);
   try {
-    const body = req.body as {
-      id: string;
-      title: string;
-      targetDomain: string;
-      endpoint: string;
-      severity: string;
-      cvssScore: number;
-      cvssVector: string;
-      cwe: string;
-      category: string;
-      status?: string;
-      hunter: string;
-      discoveredAt: string;
-      summary: string;
-      impact: string;
-      pocRequest: string;
-      remediation?: string[];
-    };
+    const body = req.body as Record<string, unknown>;
+    const title = clampText(body.title, 220);
+    const targetDomain = clampText(body.targetDomain, 180).toLowerCase();
 
-    if (!body.title?.trim() || !body.targetDomain?.trim()) {
-      res.status(400).json({ error: 'Title and targetDomain are required' });
+    if (!title || !isValidDomain(targetDomain)) {
+      res.status(400).json({ error: 'Valid title and targetDomain are required' });
       return;
     }
 
-    const findingId = body.id || `HNT-2026-${Date.now()}`;
+    const scopedServer = await prisma.scopeServer.findUnique({
+      where: { domain: targetDomain },
+    });
+    if (!scopedServer) {
+      res.status(400).json({ error: `Target ${targetDomain} is not in GHZR scope` });
+      return;
+    }
+
+    const severity = ALLOWED_SEVERITIES.has(String(body.severity))
+      ? String(body.severity)
+      : 'High';
+    const category = ALLOWED_CATEGORIES.has(String(body.category))
+      ? String(body.category)
+      : 'IDOR / BOLA';
+    const cvssScore = Math.min(10, Math.max(0.1, Number(body.cvssScore) || 7.5));
+    const findingId = await generateNextFindingId();
+    // Enforce server-verified operator identity (prevents reporter spoofing)
+    const verifiedHunter = req.operator!.callsign;
+
+    const remediation = Array.isArray(body.remediation)
+      ? body.remediation.map((r) => clampText(r, 300)).filter(Boolean).slice(0, 10)
+      : [];
 
     const [finding, activity] = await prisma.$transaction([
       prisma.vulnerability.create({
         data: {
           id: findingId,
-          title: body.title.trim(),
-          targetDomain: body.targetDomain.trim(),
-          endpoint: body.endpoint?.trim() || '/',
-          severity: body.severity || 'High',
-          cvssScore: Number(body.cvssScore) || 7.5,
-          cvssVector: body.cvssVector || 'CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N',
-          cwe: body.cwe || 'CWE-200',
-          category: body.category || 'IDOR / BOLA',
-          status: body.status || 'Open',
-          hunter: body.hunter || 'Wony',
-          discoveredAt: body.discoveredAt || new Date().toISOString().slice(0, 10),
-          summary: body.summary?.trim() || '',
-          impact: body.impact?.trim() || '',
-          pocRequest: body.pocRequest || '',
-          remediation: Array.isArray(body.remediation) ? body.remediation : [],
+          title,
+          targetDomain,
+          endpoint: clampText(body.endpoint, 240, '/'),
+          severity,
+          cvssScore: Number(cvssScore.toFixed(1)),
+          cvssVector: clampText(
+            body.cvssVector,
+            100,
+            'CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N'
+          ),
+          cwe: clampText(body.cwe, 32, 'CWE-200'),
+          category,
+          status: 'Open',
+          hunter: verifiedHunter,
+          discoveredAt: new Date().toISOString().slice(0, 10),
+          summary: clampText(body.summary, 2500),
+          impact: clampText(body.impact, 1500),
+          pocRequest: clampText(body.pocRequest, 4000),
+          remediation,
         },
       }),
       prisma.activityEvent.create({
         data: {
-          id: `ACT-${Date.now()}`,
+          id: `ACT-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
           type: 'new-report',
-          hunter: body.hunter || 'Wony',
+          hunter: verifiedHunter,
           findingId,
-          title: body.title.trim(),
-          targetDomain: body.targetDomain.trim(),
-          severity: body.severity || 'High',
-          status: body.status || 'Open',
+          title,
+          targetDomain,
+          severity,
+          status: 'Open',
+        },
+      }),
+      prisma.auditLog.create({
+        data: {
+          action: 'FINDING_CREATE',
+          actor: verifiedHunter,
+          ipAddress: ip,
+          detail: `Submitted ${findingId} (${severity}) on ${targetDomain}`,
         },
       }),
     ]);
@@ -282,87 +792,91 @@ app.post('/api/findings', async (req: Request, res: Response) => {
   }
 });
 
-app.patch('/api/findings/:id/status', async (req: Request, res: Response) => {
-  try {
-    const id = String(req.params.id ?? '');
-    const { status } = req.body as { status: string };
-    if (!id || !status) {
-      res.status(400).json({ error: 'id and status are required' });
-      return;
+app.patch(
+  '/api/findings/:id/status',
+  requireAuth,
+  async (req: AuthedRequest, res: Response) => {
+    const ip = getClientIp(req);
+    try {
+      const id = clampText(req.params.id, 40);
+      const status = String((req.body as { status?: unknown }).status ?? '');
+      if (!id || !ALLOWED_STATUSES.has(status)) {
+        res.status(400).json({ error: 'Invalid finding id or status' });
+        return;
+      }
+
+      const updated = await prisma.vulnerability.update({
+        where: { id },
+        data: { status },
+      });
+
+      const [activity] = await prisma.$transaction([
+        prisma.activityEvent.create({
+          data: {
+            id: `ACT-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            type: 'status-change',
+            hunter: req.operator!.callsign,
+            findingId: updated.id,
+            title: `${updated.id} status updated to ${status}`,
+            targetDomain: updated.targetDomain,
+            severity: updated.severity,
+            status,
+          },
+        }),
+        prisma.auditLog.create({
+          data: {
+            action: 'FINDING_STATUS_UPDATE',
+            actor: req.operator!.callsign,
+            ipAddress: ip,
+            detail: `Updated ${updated.id} status -> ${status}`,
+          },
+        }),
+      ]);
+
+      res.json({
+        finding: updated,
+        activity: { ...serializeActivity(activity), isFresh: true },
+      });
+    } catch (err) {
+      console.error('PATCH /api/findings/:id/status error:', err);
+      res.status(500).json({ error: 'Failed to update finding status' });
     }
-
-    const updated = await prisma.vulnerability.update({
-      where: { id },
-      data: { status },
-    });
-
-    const activity = await prisma.activityEvent.create({
-      data: {
-        id: `ACT-${Date.now()}`,
-        type: 'status-change',
-        hunter: updated.hunter,
-        findingId: updated.id,
-        title: `${updated.id} status updated to ${status}`,
-        targetDomain: updated.targetDomain,
-        severity: updated.severity,
-        status,
-      },
-    });
-
-    res.json({
-      finding: updated,
-      activity: { ...serializeActivity(activity), isFresh: true },
-    });
-  } catch (err) {
-    console.error('PATCH /api/findings/:id/status error:', err);
-    res.status(500).json({ error: 'Failed to update finding status' });
   }
-});
+);
 
-app.post('/api/activity', async (req: Request, res: Response) => {
-  try {
-    const body = req.body as {
-      type?: string;
-      hunter: string;
-      title: string;
-      findingId?: string;
-      targetDomain?: string;
-      severity?: string;
-      status?: string;
-    };
-
-    const activity = await prisma.activityEvent.create({
-      data: {
-        id: `ACT-${Date.now()}`,
-        type: body.type || 'system',
-        hunter: body.hunter || 'GHZR',
-        title: body.title || 'System event',
-        findingId: body.findingId ?? null,
-        targetDomain: body.targetDomain ?? null,
-        severity: body.severity ?? null,
-        status: body.status ?? null,
-      },
-    });
-
-    res.status(201).json({
-      activity: { ...serializeActivity(activity), isFresh: true },
-    });
-  } catch (err) {
-    console.error('POST /api/activity error:', err);
-    res.status(500).json({ error: 'Failed to log activity' });
-  }
-});
-
-app.delete('/api/reset', async (_req: Request, res: Response) => {
+app.delete('/api/reset', requireLeader, async (req: AuthedRequest, res: Response) => {
+  const ip = getClientIp(req);
   try {
     await prisma.$transaction([
       prisma.activityEvent.deleteMany(),
       prisma.vulnerability.deleteMany(),
       prisma.scopeServer.deleteMany(),
+      prisma.auditLog.create({
+        data: {
+          action: 'DB_RESET',
+          actor: req.operator!.callsign,
+          ipAddress: ip,
+          detail: 'Cleared all scopes, findings, and activity events',
+        },
+      }),
     ]);
     res.json({ ok: true });
   } catch (err) {
     console.error('DELETE /api/reset error:', err);
     res.status(500).json({ error: 'Failed to reset database' });
   }
+});
+
+// Centralized error handler — never leaks stack traces to clients
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  if (err.message === 'CORS_ORIGIN_FORBIDDEN') {
+    res.status(403).json({ error: 'Origin not allowed' });
+    return;
+  }
+  if (err instanceof SyntaxError && 'body' in err) {
+    res.status(400).json({ error: 'Malformed JSON request body' });
+    return;
+  }
+  console.error('Unhandled API error:', err);
+  res.status(500).json({ error: 'Internal server error' });
 });

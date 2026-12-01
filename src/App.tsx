@@ -14,11 +14,6 @@ import {
   type ActiveReportAlert,
 } from './components/ui/ReportAlertBanner';
 import {
-  clearStoredSession,
-  loadStoredSession,
-  saveSession,
-} from './data/authConfig';
-import {
   computeHunterStats,
   computeOverallStats,
   computeTargetRisks,
@@ -36,7 +31,9 @@ import {
   apiAddFinding,
   apiAddScopeServer,
   apiClearAllData,
-  apiLogActivity,
+  apiFetchAuditLogs,
+  apiFetchSession,
+  apiLogout,
   apiRemoveScopeServer,
   apiUpdateFindingStatus,
   fetchDbState,
@@ -45,6 +42,7 @@ import { HuntersDashboardPage } from './pages/HuntersDashboardPage';
 import type {
   ActiveServerAttack,
   ActivityEvent,
+  AuditLogEntry,
   AuthSession,
   FilterState,
   FindingStatus,
@@ -54,7 +52,7 @@ import type {
   Vulnerability,
 } from './types/report';
 
-type AppRoute = 'home' | 'dashboard' | 'login';
+type AppRoute = 'home' | 'dashboard' | 'ops-portal';
 
 const DEFAULT_FILTERS: FilterState = {
   search: '',
@@ -66,8 +64,8 @@ const DEFAULT_FILTERS: FilterState = {
 
 function getRouteFromLocation(): AppRoute {
   if (typeof window === 'undefined') return 'home';
-  if (window.location.hash === '#login' || window.location.pathname === '/login') {
-    return 'login';
+  if (window.location.pathname.startsWith('/ops-portal')) {
+    return 'ops-portal';
   }
   if (window.location.pathname.startsWith('/dashboard')) {
     return 'dashboard';
@@ -77,11 +75,12 @@ function getRouteFromLocation(): AppRoute {
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(getRouteFromLocation);
-  const [session, setSession] = useState<AuthSession | null>(loadStoredSession);
+  const [session, setSession] = useState<AuthSession | null>(null);
 
   const [scopeServers, setScopeServers] = useState<ScopeServer[]>(INITIAL_SCOPE_SERVERS);
   const [findings, setFindings] = useState<Vulnerability[]>(INITIAL_VULNERABILITIES);
   const [activityFeed, setActivityFeed] = useState<ActivityEvent[]>(INITIAL_ACTIVITY_EVENTS);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [dbStatus, setDbStatus] = useState<'connecting' | 'connected' | 'offline'>('connecting');
 
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
@@ -104,8 +103,8 @@ export default function App() {
     const path =
       nextRoute === 'dashboard'
         ? '/dashboard'
-        : nextRoute === 'login'
-          ? '/login'
+        : nextRoute === 'ops-portal'
+          ? '/ops-portal'
           : '/';
     if (window.location.pathname !== path || window.location.hash) {
       window.history.pushState(null, '', path);
@@ -171,6 +170,25 @@ export default function App() {
     }, 9500);
   }, []);
 
+  const refreshSession = useCallback(async () => {
+    try {
+      const res = await apiFetchSession();
+      setSession(res.authenticated ? res.operator : null);
+    } catch {
+      setSession(null);
+    }
+  }, []);
+
+  const refreshAuditLogs = useCallback(async () => {
+    if (session?.positionTier !== 'Leader') return;
+    try {
+      const res = await apiFetchAuditLogs();
+      setAuditLogs(res.logs);
+    } catch {
+      // ignore if unauthorized
+    }
+  }, [session?.positionTier]);
+
   const syncFromDb = useCallback(async () => {
     try {
       const state = await fetchDbState();
@@ -212,6 +230,7 @@ export default function App() {
   }, [triggerAlertBanner, triggerFreshRow, triggerHunterPulse, triggerServerAttack]);
 
   useEffect(() => {
+    void refreshSession();
     void syncFromDb();
     const timer = window.setInterval(() => {
       void syncFromDb();
@@ -224,7 +243,15 @@ export default function App() {
       if (rowTimerRef.current) window.clearTimeout(rowTimerRef.current);
       if (attackTimerRef.current) window.clearTimeout(attackTimerRef.current);
     };
-  }, [syncFromDb]);
+  }, [refreshSession, syncFromDb]);
+
+  useEffect(() => {
+    if (session?.positionTier === 'Leader') {
+      void refreshAuditLogs();
+    } else {
+      setAuditLogs([]);
+    }
+  }, [session, refreshAuditLogs]);
 
   const overallStats = useMemo(() => computeOverallStats(findings), [findings]);
   const targetRisks = useMemo(
@@ -290,28 +317,11 @@ export default function App() {
     setActivityFeed((prev) => [event, ...prev.map((e) => ({ ...e, isFresh: false }))].slice(0, 20));
   };
 
-  const handleLogin = async (newSession: AuthSession, remember: boolean) => {
-    saveSession(newSession, remember);
+  const handleLogin = (newSession: AuthSession) => {
     setSession(newSession);
     navigate('dashboard');
     triggerHunterPulse(newSession.hunter);
-    try {
-      const res = await apiLogActivity({
-        type: 'system',
-        hunter: newSession.hunter,
-        title: `${newSession.hunter} (${newSession.positionTier}) authenticated`,
-      });
-      pushActivity(res.activity);
-    } catch {
-      pushActivity({
-        id: `ACT-${Date.now()}`,
-        type: 'system',
-        hunter: newSession.hunter,
-        title: `${newSession.hunter} (${newSession.positionTier}) authenticated`,
-        timestamp: 'Just now',
-        isFresh: true,
-      });
-    }
+    void syncFromDb();
     triggerAlertBanner({
       id: `ALERT-${Date.now()}`,
       label: `${newSession.positionTier.toUpperCase()} AUTHENTICATED`,
@@ -320,10 +330,15 @@ export default function App() {
     });
   };
 
-  const handleLogout = () => {
-    clearStoredSession();
+  const handleLogout = async () => {
+    try {
+      await apiLogout();
+    } catch {
+      // ignore network error on logout
+    }
     setSession(null);
-    showToast('Sesi operator keluar');
+    setAuditLogs([]);
+    showToast('Sesi operator keluar & cookie dicabut');
   };
 
   const handleFilterBySeverity = (severity: Severity) => {
@@ -356,6 +371,7 @@ export default function App() {
       setScopeServers((prev) => [res.server, ...prev]);
       pushActivity(res.activity);
       triggerHunterPulse('GHZR');
+      void refreshAuditLogs();
       triggerAlertBanner({
         id: `ALERT-${Date.now()}`,
         label: 'GHZR SCOPE SAVED TO POSTGRES',
@@ -373,6 +389,7 @@ export default function App() {
     try {
       await apiRemoveScopeServer(domain);
       setScopeServers((prev) => prev.filter((s) => s.domain !== domain));
+      void refreshAuditLogs();
       showToast(`Server ${domain} dihapus dari scope PostgreSQL`);
     } catch (err) {
       showToast(
@@ -392,6 +409,7 @@ export default function App() {
       triggerFreshRow(res.finding.id);
       triggerServerAttack(res.finding);
       pushActivity(res.activity);
+      void refreshAuditLogs();
 
       triggerAlertBanner({
         id: `ALERT-${Date.now()}`,
@@ -417,6 +435,7 @@ export default function App() {
       setReportPulseCount((c) => c + 1);
       triggerHunterPulse(res.finding.hunter);
       pushActivity(res.activity);
+      void refreshAuditLogs();
 
       triggerAlertBanner({
         id: `ALERT-${Date.now()}`,
@@ -474,6 +493,7 @@ export default function App() {
       setActiveHunterPulse(null);
       setActiveServerAttack(null);
       setActiveAlert(null);
+      void refreshAuditLogs();
       showToast('Seluruh data scope & laporan di PostgreSQL dibersihkan');
     } catch (err) {
       showToast(
@@ -484,7 +504,7 @@ export default function App() {
 
   return (
     <>
-      {route === 'login' ? (
+      {route === 'ops-portal' ? (
         <LoginPage
           onAuthenticated={handleLogin}
           onBackToDashboard={() => navigate('home')}
@@ -498,12 +518,12 @@ export default function App() {
           targetRisks={targetRisks}
           findings={findings}
           activityFeed={activityFeed}
+          auditLogs={auditLogs}
           activeHunterPulse={activeHunterPulse}
           activeAttack={activeServerAttack}
           nextFindingId={nextFindingId}
           nextServerId={nextServerId}
           onGoHome={() => navigate('home')}
-          onOpenLogin={() => navigate('login')}
           onLogout={handleLogout}
           onExportMarkdown={handleExportMarkdown}
           onSubmitReport={handleAddFinding}
@@ -511,6 +531,7 @@ export default function App() {
           onRemoveScopeServer={handleRemoveScopeServer}
           onUpdateStatus={handleUpdateStatus}
           onInspectFinding={(id) => setSelectedFindingId(id)}
+          onRefreshAuditLogs={refreshAuditLogs}
         />
       ) : (
         <div className="relative min-h-[100dvh] bg-[#050505] text-[#F4F4F0]">
@@ -524,7 +545,6 @@ export default function App() {
             onExportMarkdown={handleExportMarkdown}
             onPrintReport={handlePrintReport}
             onOpenDashboard={() => navigate('dashboard')}
-            onOpenLogin={() => navigate('login')}
             onLogout={handleLogout}
           />
 
@@ -583,6 +603,7 @@ export default function App() {
           <Footer
             meta={REPORT_META}
             dbStatus={dbStatus}
+            isLeader={session?.positionTier === 'Leader' && session?.hunter === 'GHZR'}
             onExportMarkdown={handleExportMarkdown}
             onPrintReport={handlePrintReport}
             onResetDemoData={handleResetAllData}
@@ -592,6 +613,7 @@ export default function App() {
 
       <FindingDrawer
         finding={selectedFinding}
+        canMutateStatus={Boolean(session)}
         onClose={() => setSelectedFindingId(null)}
         onUpdateStatus={handleUpdateStatus}
         onNotify={showToast}

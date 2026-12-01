@@ -5,11 +5,12 @@ import {
   Crown,
   Export,
   HardDrives,
-  LockKeyOpen,
+  LockKey,
   MagnifyingGlass,
   PaperPlaneTilt,
   Plus,
   Pulse,
+  ShieldCheck,
   SignOut,
   Terminal,
 } from '@phosphor-icons/react';
@@ -22,11 +23,11 @@ import { HunterBadge, SeverityBadge, StatusBadge } from '../components/ui/Severi
 import type {
   ActiveServerAttack,
   ActivityEvent,
+  AuditLogEntry,
   AuthSession,
   ComputedHunterStats,
   ComputedTargetRisk,
   FindingStatus,
-  HunterId,
   OverallStats,
   ScopeServer,
   Severity,
@@ -34,7 +35,7 @@ import type {
   VulnerabilityCategory,
 } from '../types/report';
 
-type ConsoleTab = 'submit' | 'scope' | 'triage';
+type ConsoleTab = 'submit' | 'scope' | 'triage' | 'audit';
 
 interface HuntersDashboardPageProps {
   currentUser: AuthSession | null;
@@ -44,12 +45,12 @@ interface HuntersDashboardPageProps {
   targetRisks: ComputedTargetRisk[];
   findings: Vulnerability[];
   activityFeed: ActivityEvent[];
-  activeHunterPulse: HunterId | null;
+  auditLogs: AuditLogEntry[];
+  activeHunterPulse: 'GHZR' | 'Vroo' | 'Wony' | null;
   activeAttack: ActiveServerAttack | null;
   nextFindingId: string;
   nextServerId: string;
   onGoHome: () => void;
-  onOpenLogin: () => void;
   onLogout: () => void;
   onExportMarkdown: () => void;
   onSubmitReport: (finding: Vulnerability) => void;
@@ -57,6 +58,7 @@ interface HuntersDashboardPageProps {
   onRemoveScopeServer: (domain: string) => void;
   onUpdateStatus: (id: string, status: FindingStatus) => void;
   onInspectFinding: (id: string) => void;
+  onRefreshAuditLogs: () => void;
 }
 
 const CATEGORIES: VulnerabilityCategory[] = [
@@ -80,12 +82,12 @@ export function HuntersDashboardPage({
   targetRisks,
   findings,
   activityFeed,
+  auditLogs,
   activeHunterPulse,
   activeAttack,
   nextFindingId,
   nextServerId,
   onGoHome,
-  onOpenLogin,
   onLogout,
   onExportMarkdown,
   onSubmitReport,
@@ -93,6 +95,7 @@ export function HuntersDashboardPage({
   onRemoveScopeServer,
   onUpdateStatus,
   onInspectFinding,
+  onRefreshAuditLogs,
 }: HuntersDashboardPageProps) {
   const consoleRef = useRef<HTMLDivElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
@@ -100,9 +103,6 @@ export function HuntersDashboardPage({
   const [consoleTab, setConsoleTab] = useState<ConsoleTab>('submit');
 
   // Submit Report form state
-  const [selectedReporter, setSelectedReporter] = useState<HunterId>(
-    currentUser?.hunter && currentUser.hunter !== 'GHZR' ? currentUser.hunter : 'Wony'
-  );
   const [title, setTitle] = useState('');
   const [targetDomain, setTargetDomain] = useState(targetRisks[0]?.server.domain ?? '');
   const [endpoint, setEndpoint] = useState('POST /api/v1/resource');
@@ -134,13 +134,8 @@ export function HuntersDashboardPage({
   // Triage search state
   const [triageSearch, setTriageSearch] = useState('');
 
-  const canManageScope = !currentUser || currentUser.hunter === 'GHZR';
-
-  useEffect(() => {
-    if (currentUser) {
-      setSelectedReporter(currentUser.hunter);
-    }
-  }, [currentUser]);
+  const isAuthenticated = Boolean(currentUser);
+  const isLeader = currentUser?.positionTier === 'Leader' && currentUser?.hunter === 'GHZR';
 
   useEffect(() => {
     if (
@@ -153,6 +148,12 @@ export function HuntersDashboardPage({
     }
   }, [targetRisks, targetDomain]);
 
+  useEffect(() => {
+    if (consoleTab === 'audit' && isLeader) {
+      onRefreshAuditLogs();
+    }
+  }, [consoleTab, isLeader, onRefreshAuditLogs]);
+
   const triageList = useMemo(() => {
     const q = triageSearch.trim().toLowerCase();
     if (!q) return findings;
@@ -163,9 +164,8 @@ export function HuntersDashboardPage({
     );
   }, [findings, triageSearch]);
 
-  const focusTabAndScroll = (tab: ConsoleTab, reporter?: HunterId) => {
+  const focusTabAndScroll = (tab: ConsoleTab) => {
     setConsoleTab(tab);
-    if (reporter) setSelectedReporter(reporter);
     window.setTimeout(() => {
       consoleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (tab === 'submit') {
@@ -176,7 +176,7 @@ export function HuntersDashboardPage({
 
   const handleReportSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!targetDomain || !title.trim() || !summary.trim()) return;
+    if (!currentUser || !targetDomain || !title.trim() || !summary.trim()) return;
 
     const parsedCvss = Math.min(10, Math.max(0.1, Number(cvssScore) || 8.0));
     const newFinding: Vulnerability = {
@@ -190,7 +190,7 @@ export function HuntersDashboardPage({
       cwe: cwe.trim() || 'CWE-200',
       category,
       status: 'Open',
-      hunter: selectedReporter,
+      hunter: currentUser.hunter,
       discoveredAt: new Date().toISOString().slice(0, 10),
       summary: summary.trim(),
       impact:
@@ -213,7 +213,7 @@ export function HuntersDashboardPage({
 
   const handleScopeSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!canManageScope) return;
+    if (!isLeader) return;
     const cleanDomain = srvDomain
       .trim()
       .toLowerCase()
@@ -240,6 +240,13 @@ export function HuntersDashboardPage({
     setSrvDisplayName('');
   };
 
+  const tabs: Array<{ id: ConsoleTab; label: string }> = [
+    { id: 'submit', label: 'Submit Report' },
+    { id: 'scope', label: 'GHZR Scope' },
+    { id: 'triage', label: 'Triage Findings' },
+    ...(isLeader ? [{ id: 'audit' as const, label: 'Audit Log' }] : []),
+  ];
+
   return (
     <div className="relative min-h-[100dvh] bg-[#050505] text-[#F4F4F0] pb-24">
       <div
@@ -247,7 +254,7 @@ export function HuntersDashboardPage({
         className="noise-overlay pointer-events-none fixed inset-0 z-30 opacity-[0.024]"
       />
 
-      {/* Dedicated Floating Dashboard Island Navbar */}
+      {/* Dedicated Floating Dashboard Island Navbar (No Login Button Exposed) */}
       <header className="no-print fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-max">
         <nav
           aria-label="Hunters Dashboard Navigation"
@@ -276,13 +283,7 @@ export function HuntersDashboardPage({
           </div>
 
           <div className="hidden lg:flex items-center gap-1">
-            {(
-              [
-                { id: 'submit', label: 'Submit Report' },
-                { id: 'scope', label: 'GHZR Scope' },
-                { id: 'triage', label: 'Triage Findings' },
-              ] as const
-            ).map((tab) => {
+            {tabs.map((tab) => {
               const active = consoleTab === tab.id;
               return (
                 <button
@@ -319,6 +320,7 @@ export function HuntersDashboardPage({
 
             {currentUser && (
               <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] ring-1 ring-white/[0.08] px-3 py-1.5 font-mono-code text-[11px] text-zinc-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 {currentUser.positionTier === 'Leader' ? 'LDR' : 'MGT'} · {currentUser.hunter}
               </span>
             )}
@@ -332,7 +334,7 @@ export function HuntersDashboardPage({
               <span className="hidden sm:inline">Export</span>
             </button>
 
-            {currentUser ? (
+            {currentUser && (
               <button
                 type="button"
                 onClick={onLogout}
@@ -341,16 +343,6 @@ export function HuntersDashboardPage({
                 className="w-9 h-9 rounded-full bg-white/[0.05] hover:bg-rose-500/20 ring-1 ring-white/[0.08] flex items-center justify-center text-zinc-300 hover:text-rose-200 cursor-pointer"
               >
                 <SignOut size={15} weight="light" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenLogin}
-                title="Operator Login"
-                aria-label="Operator Login"
-                className="w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.12] ring-1 ring-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
-              >
-                <LockKeyOpen size={15} weight="light" />
               </button>
             )}
           </div>
@@ -370,37 +362,45 @@ export function HuntersDashboardPage({
                   </span>
                   HUNTERS OPERATIONS WORKSPACE
                 </Eyebrow>
-                <Eyebrow>GHZR LEADER · WONY &amp; VROO HUNTERS</Eyebrow>
+                <Eyebrow>
+                  {isAuthenticated
+                    ? `VERIFIED SESSION · ${currentUser?.hunter}`
+                    : 'READ-ONLY MONITOR'}
+                </Eyebrow>
               </div>
               <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-tight mt-4 text-[#F4F4F0]">
                 Hunters Command Dashboard
               </h1>
               <p className="mt-2 text-sm text-zinc-400 max-w-2xl">
-                Workspace khusus tim untuk mengatur target server scope oleh{' '}
-                <strong className="text-zinc-200">GHZR</strong>, mengirim report serangan real-time
-                oleh <strong className="text-zinc-200">Wony</strong> &amp;{' '}
-                <strong className="text-zinc-200">Vroo</strong>, serta memantau status dan PoC.
+                Workspace khusus tim untuk memantau serangan server real-time, mengelola target
+                scope oleh <strong className="text-zinc-200">GHZR</strong>, serta mengirim report
+                terautentikasi oleh <strong className="text-zinc-200">Wony</strong> &amp;{' '}
+                <strong className="text-zinc-200">Vroo</strong>.
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              <IslandButton
-                variant="secondary"
-                size="sm"
-                onClick={() => focusTabAndScroll('scope')}
-                icon={<HardDrives size={14} weight="light" />}
-              >
-                GHZR Scope ({targetRisks.length})
-              </IslandButton>
-              <IslandButton
-                variant="primary"
-                size="sm"
-                onClick={() => focusTabAndScroll('submit', selectedReporter)}
-                icon={<Plus size={14} weight="light" />}
-              >
-                Submit Report
-              </IslandButton>
-            </div>
+            {isAuthenticated && (
+              <div className="flex flex-wrap gap-3">
+                {isLeader && (
+                  <IslandButton
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => focusTabAndScroll('scope')}
+                    icon={<HardDrives size={14} weight="light" />}
+                  >
+                    GHZR Scope ({targetRisks.length})
+                  </IslandButton>
+                )}
+                <IslandButton
+                  variant="primary"
+                  size="sm"
+                  onClick={() => focusTabAndScroll('submit')}
+                  icon={<Plus size={14} weight="light" />}
+                >
+                  Submit Report
+                </IslandButton>
+              </div>
+            )}
           </div>
 
           <BezelCard className="mt-6" innerClassName="p-4 sm:p-5">
@@ -550,37 +550,20 @@ export function HuntersDashboardPage({
                     )}
 
                     <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/[0.06]">
+                      <span className="font-mono-code text-[10px] text-zinc-500">
+                        Share {item.sharePct}%
+                      </span>
                       <button
                         type="button"
-                        onClick={() => focusTabAndScroll('submit', item.profile.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/[0.09] px-3 py-1.5 text-[11px] font-medium text-zinc-100 cursor-pointer"
+                        onClick={() => {
+                          setTriageSearch(item.profile.id);
+                          focusTabAndScroll('triage');
+                        }}
+                        className="inline-flex items-center gap-1 font-mono-code text-[11px] text-zinc-400 hover:text-white cursor-pointer"
                       >
-                        <Plus size={12} weight="light" />
-                        <span>Report</span>
+                        <span>Filter Triage</span>
+                        <ArrowUpRight size={12} weight="light" />
                       </button>
-
-                      {item.profile.positionTier === 'Leader' ? (
-                        <button
-                          type="button"
-                          onClick={() => focusTabAndScroll('scope')}
-                          className="inline-flex items-center gap-1 font-mono-code text-[11px] text-rose-300 hover:text-rose-200 cursor-pointer"
-                        >
-                          <span>Scope</span>
-                          <ArrowUpRight size={12} weight="light" />
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setTriageSearch(item.profile.id);
-                            focusTabAndScroll('triage');
-                          }}
-                          className="inline-flex items-center gap-1 font-mono-code text-[11px] text-zinc-400 hover:text-white cursor-pointer"
-                        >
-                          <span>Triage</span>
-                          <ArrowUpRight size={12} weight="light" />
-                        </button>
-                      )}
                     </div>
                   </BezelCard>
                 </Reveal>
@@ -650,7 +633,7 @@ export function HuntersDashboardPage({
               </span>
             </div>
             <span className="font-mono-code text-[11px] text-zinc-500">
-              Animasi serangan &amp; pengetikan laporan real-time muncul langsung saat Wony / Vroo melapor
+              Animasi serangan &amp; pengetikan laporan real-time muncul langsung saat operator melapor
             </span>
           </div>
 
@@ -658,19 +641,21 @@ export function HuntersDashboardPage({
             <BezelCard innerClassName="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-rose-300 block">
-                  GHZR SCOPE REQUIRED
+                  GHZR SCOPE STANDBY
                 </span>
                 <p className="text-sm font-medium text-white mt-1">
-                  Belum ada server scope aktif. Tambahkan di tab GHZR Scope Manager di bawah.
+                  Belum ada server scope aktif.
                 </p>
               </div>
-              <IslandButton
-                variant="secondary"
-                size="sm"
-                onClick={() => focusTabAndScroll('scope')}
-              >
-                Open GHZR Scope Tab
-              </IslandButton>
+              {isLeader && (
+                <IslandButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => focusTabAndScroll('scope')}
+                >
+                  Open GHZR Scope Tab
+                </IslandButton>
+              )}
             </BezelCard>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -679,7 +664,7 @@ export function HuntersDashboardPage({
                   key={tr.server.domain}
                   targetRisk={tr}
                   activeAttack={activeAttack}
-                  canManageScope={canManageScope}
+                  canManageScope={isLeader}
                   onRemove={onRemoveScopeServer}
                   onInspectFinding={onInspectFinding}
                   onSelectServer={(domain) => {
@@ -702,21 +687,17 @@ export function HuntersDashboardPage({
                 </span>
                 <h2 className="font-display text-2xl font-medium text-white mt-1">
                   {consoleTab === 'submit'
-                    ? `Hunters Submit Report (${nextFindingId})`
+                    ? `Authenticated Report Submission (${nextFindingId})`
                     : consoleTab === 'scope'
                       ? `GHZR Server Scope Manager (${nextServerId})`
-                      : `Findings & PoC Triage (${triageList.length})`}
+                      : consoleTab === 'audit'
+                        ? 'PostgreSQL Security Audit Log'
+                        : `Findings & PoC Triage (${triageList.length})`}
                 </h2>
               </div>
 
               <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-white/[0.04] ring-1 ring-white/[0.08] p-1.5">
-                {(
-                  [
-                    { id: 'submit', label: 'Submit Report' },
-                    { id: 'scope', label: 'GHZR Scope' },
-                    { id: 'triage', label: 'Triage Findings' },
-                  ] as const
-                ).map((tab) => (
+                {tabs.map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
@@ -734,246 +715,267 @@ export function HuntersDashboardPage({
             </div>
 
             {consoleTab === 'submit' && (
-              <form onSubmit={handleReportSubmit} className="mt-6 space-y-6">
-                <div>
-                  <span className="block font-mono-code text-[10px] uppercase tracking-[0.18em] text-zinc-400 mb-2.5">
-                    Reporting Hunter
-                  </span>
-                  <div className="flex flex-wrap gap-2.5">
-                    {hunterStats.map((h) => {
-                      const active = selectedReporter === h.profile.id;
-                      return (
-                        <button
-                          key={h.profile.id}
-                          type="button"
-                          onClick={() => setSelectedReporter(h.profile.id)}
-                          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono-code text-xs cursor-pointer transition-colors ${
-                            active
-                              ? 'bg-white/[0.12] ring-1 ring-white/[0.3] text-white'
-                              : 'bg-white/[0.03] ring-1 ring-white/[0.07] text-zinc-400 hover:text-zinc-200'
-                          }`}
-                        >
-                          <span
-                            style={{ backgroundColor: h.profile.accentHex }}
-                            className="w-2 h-2 rounded-full"
-                          />
-                          <span className="font-semibold">{h.profile.callsign}</span>
-                          <span className="text-[10px] text-zinc-400">
-                            {h.profile.positionTier === 'Leader' ? 'Leader' : 'Hunter'}
-                          </span>
-                        </button>
-                      );
-                    })}
+              !isAuthenticated ? (
+                <div className="mt-6 rounded-2xl bg-white/[0.025] ring-1 ring-white/[0.08] p-6 sm:p-8 flex items-start gap-4">
+                  <div className="w-11 h-11 rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.1] flex items-center justify-center text-zinc-300 shrink-0">
+                    <LockKey size={20} weight="light" />
+                  </div>
+                  <div>
+                    <span className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-amber-300 block">
+                      SESSION REQUIRED
+                    </span>
+                    <h3 className="text-base font-medium text-white mt-1">
+                      Write Access Protected by PostgreSQL Session
+                    </h3>
+                    <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-xl leading-relaxed">
+                      Dashboard dalam mode read-only monitor. Hanya operator terautentikasi
+                      (<span className="font-mono-code text-zinc-200">GHZR</span>,{' '}
+                      <span className="font-mono-code text-zinc-200">Vroo</span>,{' '}
+                      <span className="font-mono-code text-zinc-200">Wony</span>) melalui gateway
+                      internal yang dapat mengirim laporan kerentanan.
+                    </p>
                   </div>
                 </div>
-
-                {targetRisks.length === 0 ? (
-                  <div className="rounded-2xl bg-amber-500/10 ring-1 ring-amber-500/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <p className="text-xs text-amber-200">
-                      Tambahkan target server scope terlebih dahulu di tab <strong>GHZR Scope</strong>.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setConsoleTab('scope')}
-                      className="rounded-full bg-white text-[#050505] px-4 py-1.5 text-xs font-semibold cursor-pointer shrink-0"
-                    >
-                      Buka GHZR Scope
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                      <div className="lg:col-span-6 space-y-4">
-                        <div>
-                          <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                            Vulnerability Title *
-                          </label>
-                          <input
-                            ref={titleInputRef}
-                            required
-                            type="text"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                            placeholder="Contoh: Unauthenticated SQL Injection on Login API"
-                            className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-white/[0.25]"
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                          <div>
-                            <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                              Target Scope Server
-                            </label>
-                            <select
-                              value={targetDomain}
-                              onChange={(e) => setTargetDomain(e.target.value)}
-                              className="w-full rounded-2xl bg-[#0F0F13] ring-1 ring-white/[0.09] px-3.5 py-2.5 text-xs font-mono-code text-white focus:outline-none"
-                            >
-                              {targetRisks.map((t) => (
-                                <option key={t.server.domain} value={t.server.domain}>
-                                  {t.server.domain}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                              Affected Endpoint
-                            </label>
-                            <input
-                              type="text"
-                              value={endpoint}
-                              onChange={(e) => setEndpoint(e.target.value)}
-                              className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 font-mono-code text-xs text-white focus:outline-none"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                          <div>
-                            <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                              Severity
-                            </label>
-                            <select
-                              value={severity}
-                              onChange={(e) => setSeverity(e.target.value as Severity)}
-                              className="w-full rounded-2xl bg-[#0F0F13] ring-1 ring-white/[0.09] px-3 py-2.5 text-xs text-white focus:outline-none"
-                            >
-                              {(['Critical', 'High', 'Medium', 'Low'] as Severity[]).map((s) => (
-                                <option key={s} value={s}>
-                                  {s}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                              CVSS
-                            </label>
-                            <input
-                              type="number"
-                              step="0.1"
-                              min="0.1"
-                              max="10"
-                              value={cvssScore}
-                              onChange={(e) => setCvssScore(e.target.value)}
-                              className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-3 py-2.5 font-mono-code text-xs text-white focus:outline-none"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                              CWE
-                            </label>
-                            <input
-                              type="text"
-                              value={cwe}
-                              onChange={(e) => setCwe(e.target.value)}
-                              className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-3 py-2.5 font-mono-code text-xs text-white focus:outline-none"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                              Category
-                            </label>
-                            <select
-                              value={category}
-                              onChange={(e) => setCategory(e.target.value as VulnerabilityCategory)}
-                              className="w-full rounded-2xl bg-[#0F0F13] ring-1 ring-white/[0.09] px-3 py-2.5 text-xs text-white focus:outline-none"
-                            >
-                              {CATEGORIES.map((c) => (
-                                <option key={c} value={c}>
-                                  {c}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="lg:col-span-6 space-y-4">
-                        <div>
-                          <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                            Technical Summary *
-                          </label>
-                          <textarea
-                            required
-                            rows={2}
-                            value={summary}
-                            onChange={(e) => setSummary(e.target.value)}
-                            placeholder="Jelaskan mekanisme kerentanan secara teknis..."
-                            className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-white/[0.25]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                            Security Impact
-                          </label>
-                          <input
-                            type="text"
-                            value={impact}
-                            onChange={(e) => setImpact(e.target.value)}
-                            placeholder="Dampak keamanan atau kebocoran data"
-                            className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                            Sanitized PoC Request
-                          </label>
-                          <textarea
-                            rows={3}
-                            value={pocRequest}
-                            onChange={(e) => setPocRequest(e.target.value)}
-                            className="w-full rounded-2xl bg-[#050505] ring-1 ring-white/[0.09] px-4 py-2.5 font-mono-code text-xs text-zinc-300 focus:outline-none"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                            Remediation Steps (1 step per line)
-                          </label>
-                          <textarea
-                            rows={2}
-                            value={remediationText}
-                            onChange={(e) => setRemediationText(e.target.value)}
-                            className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 text-xs text-zinc-200 focus:outline-none"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/[0.06]">
-                      <span className="font-mono-code text-[11px] text-zinc-500">
-                        Tersimpan langsung ke PostgreSQL &amp; menyinkronkan animasi serangan pada{' '}
-                        <strong className="text-zinc-200">{targetDomain}</strong>
+              ) : (
+                <form onSubmit={handleReportSubmit} className="mt-6 space-y-6">
+                  <div className="rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.08] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <ShieldCheck size={16} weight="light" className="text-emerald-400" />
+                      <span className="font-mono-code text-xs text-zinc-300">
+                        Verified Server Identity:
                       </span>
-
-                      <IslandButton
-                        type="submit"
-                        variant="primary"
-                        size="sm"
-                        icon={<PaperPlaneTilt size={14} weight="light" />}
-                      >
-                        Launch Report
-                      </IslandButton>
+                      <HunterBadge hunter={currentUser!.hunter} />
+                      <span className="font-mono-code text-[11px] text-zinc-400">
+                        ({currentUser!.positionTier})
+                      </span>
                     </div>
-                  </>
-                )}
-              </form>
+                    <span className="font-mono-code text-[10px] text-zinc-500">
+                      Anti-Spoofing Enforced
+                    </span>
+                  </div>
+
+                  {targetRisks.length === 0 ? (
+                    <div className="rounded-2xl bg-amber-500/10 ring-1 ring-amber-500/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <p className="text-xs text-amber-200">
+                        Belum ada target server di scope.{' '}
+                        {isLeader
+                          ? 'Tambahkan server scope di tab GHZR Scope.'
+                          : 'Hubungi GHZR (Leader) untuk menambahkan target server.'}
+                      </p>
+                      {isLeader && (
+                        <button
+                          type="button"
+                          onClick={() => setConsoleTab('scope')}
+                          className="rounded-full bg-white text-[#050505] px-4 py-1.5 text-xs font-semibold cursor-pointer shrink-0"
+                        >
+                          Buka GHZR Scope
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <div className="lg:col-span-6 space-y-4">
+                          <div>
+                            <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
+                              Vulnerability Title *
+                            </label>
+                            <input
+                              ref={titleInputRef}
+                              required
+                              type="text"
+                              value={title}
+                              onChange={(e) => setTitle(e.target.value)}
+                              placeholder="Contoh: Unauthenticated SQL Injection on Login API"
+                              className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-white/[0.25]"
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                              <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
+                                Target Scope Server
+                              </label>
+                              <select
+                                value={targetDomain}
+                                onChange={(e) => setTargetDomain(e.target.value)}
+                                className="w-full rounded-2xl bg-[#0F0F13] ring-1 ring-white/[0.09] px-3.5 py-2.5 text-xs font-mono-code text-white focus:outline-none"
+                              >
+                                {targetRisks.map((t) => (
+                                  <option key={t.server.domain} value={t.server.domain}>
+                                    {t.server.domain}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
+                                Affected Endpoint
+                              </label>
+                              <input
+                                type="text"
+                                value={endpoint}
+                                onChange={(e) => setEndpoint(e.target.value)}
+                                className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 font-mono-code text-xs text-white focus:outline-none"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div>
+                              <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
+                                Severity
+                              </label>
+                              <select
+                                value={severity}
+                                onChange={(e) => setSeverity(e.target.value as Severity)}
+                                className="w-full rounded-2xl bg-[#0F0F13] ring-1 ring-white/[0.09] px-3 py-2.5 text-xs text-white focus:outline-none"
+                              >
+                                {(['Critical', 'High', 'Medium', 'Low'] as Severity[]).map((s) => (
+                                  <option key={s} value={s}>
+                                    {s}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
+                                CVSS
+                              </label>
+                              <input
+                                type="number"
+                                step="0.1"
+                                min="0.1"
+                                max="10"
+                                value={cvssScore}
+                                onChange={(e) => setCvssScore(e.target.value)}
+                                className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-3 py-2.5 font-mono-code text-xs text-white focus:outline-none"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
+                                CWE
+                              </label>
+                              <input
+                                type="text"
+                                value={cwe}
+                                onChange={(e) => setCwe(e.target.value)}
+                                className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-3 py-2.5 font-mono-code text-xs text-white focus:outline-none"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
+                                Category
+                              </label>
+                              <select
+                                value={category}
+                                onChange={(e) => setCategory(e.target.value as VulnerabilityCategory)}
+                                className="w-full rounded-2xl bg-[#0F0F13] ring-1 ring-white/[0.09] px-3 py-2.5 text-xs text-white focus:outline-none"
+                              >
+                                {CATEGORIES.map((c) => (
+                                  <option key={c} value={c}>
+                                    {c}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="lg:col-span-6 space-y-4">
+                          <div>
+                            <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
+                              Technical Summary *
+                            </label>
+                            <textarea
+                              required
+                              rows={2}
+                              value={summary}
+                              onChange={(e) => setSummary(e.target.value)}
+                              placeholder="Jelaskan mekanisme kerentanan secara teknis..."
+                              className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:ring-white/[0.25]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
+                              Security Impact
+                            </label>
+                            <input
+                              type="text"
+                              value={impact}
+                              onChange={(e) => setImpact(e.target.value)}
+                              placeholder="Dampak keamanan atau kebocoran data"
+                              className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
+                              Sanitized PoC Request
+                            </label>
+                            <textarea
+                              rows={3}
+                              value={pocRequest}
+                              onChange={(e) => setPocRequest(e.target.value)}
+                              className="w-full rounded-2xl bg-[#050505] ring-1 ring-white/[0.09] px-4 py-2.5 font-mono-code text-xs text-zinc-300 focus:outline-none"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
+                              Remediation Steps (1 step per line)
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={remediationText}
+                              onChange={(e) => setRemediationText(e.target.value)}
+                              className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 text-xs text-zinc-200 focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/[0.06]">
+                        <span className="font-mono-code text-[11px] text-zinc-500">
+                          Tersimpan ke PostgreSQL sebagai{' '}
+                          <strong className="text-zinc-200">{currentUser!.hunter}</strong> &amp;
+                          memicu animasi pada{' '}
+                          <strong className="text-zinc-200">{targetDomain}</strong>
+                        </span>
+
+                        <IslandButton
+                          type="submit"
+                          variant="primary"
+                          size="sm"
+                          icon={<PaperPlaneTilt size={14} weight="light" />}
+                        >
+                          Launch Report
+                        </IslandButton>
+                      </div>
+                    </>
+                  )}
+                </form>
+              )
             )}
 
             {consoleTab === 'scope' && (
               <div className="mt-6">
-                {!canManageScope ? (
-                  <div className="rounded-2xl bg-amber-500/10 ring-1 ring-amber-500/25 p-5 text-xs text-amber-200">
-                    Saat ini login sebagai <strong>{currentUser?.hunter}</strong>. Pengelolaan
-                    server scope dikendalikan penuh oleh <strong>GHZR (Leader)</strong>.
+                {!isLeader ? (
+                  <div className="rounded-2xl bg-amber-500/10 ring-1 ring-amber-500/25 p-5 flex items-start gap-3 text-xs text-amber-200">
+                    <LockKey size={18} weight="light" className="shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-semibold">GHZR Leader Privilege Required</p>
+                      <p className="mt-1 text-amber-200/80">
+                        {isAuthenticated
+                          ? `Saat ini login sebagai ${currentUser?.hunter} (${currentUser?.positionTier}). Penambahan dan penghapusan server scope hanya diizinkan untuk GHZR (Leader).`
+                          : 'Autentikasi sebagai GHZR (Leader) diperlukan untuk mengelola target server scope.'}
+                      </p>
+                    </div>
                   </div>
                 ) : (
                   <form onSubmit={handleScopeSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1132,20 +1134,22 @@ export function HuntersDashboardPage({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
-                          <select
-                            aria-label={`Ubah status ${f.id}`}
-                            value={f.status}
-                            onChange={(e) =>
-                              onUpdateStatus(f.id, e.target.value as FindingStatus)
-                            }
-                            className="rounded-full bg-[#0F0F13] ring-1 ring-white/[0.1] px-3 py-1.5 text-xs text-zinc-200 focus:outline-none cursor-pointer"
-                          >
-                            {STATUSES.map((st) => (
-                              <option key={st} value={st}>
-                                {st}
-                              </option>
-                            ))}
-                          </select>
+                          {isAuthenticated && (
+                            <select
+                              aria-label={`Ubah status ${f.id}`}
+                              value={f.status}
+                              onChange={(e) =>
+                                onUpdateStatus(f.id, e.target.value as FindingStatus)
+                              }
+                              className="rounded-full bg-[#0F0F13] ring-1 ring-white/[0.1] px-3 py-1.5 text-xs text-zinc-200 focus:outline-none cursor-pointer"
+                            >
+                              {STATUSES.map((st) => (
+                                <option key={st} value={st}>
+                                  {st}
+                                </option>
+                              ))}
+                            </select>
+                          )}
                           <button
                             type="button"
                             onClick={() => onInspectFinding(f.id)}
@@ -1155,6 +1159,49 @@ export function HuntersDashboardPage({
                             <span>Inspect PoC</span>
                           </button>
                         </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {consoleTab === 'audit' && isLeader && (
+              <div className="mt-6 space-y-3">
+                {auditLogs.length === 0 ? (
+                  <p className="py-12 text-center font-mono-code text-xs text-zinc-500">
+                    Belum ada entri audit log.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-white/[0.05]">
+                    {auditLogs.map((log) => (
+                      <div
+                        key={log.id}
+                        className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 font-mono-code text-[10px] ring-1 ${
+                                log.action.includes('FAIL') || log.action.includes('LOCK')
+                                  ? 'bg-rose-500/15 text-rose-300 ring-rose-500/30'
+                                  : 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/25'
+                              }`}
+                            >
+                              {log.action}
+                            </span>
+                            <span className="font-mono-code text-xs text-zinc-200">
+                              {log.actor}
+                            </span>
+                            <span className="font-mono-code text-[10px] text-zinc-500">
+                              IP: {log.ipAddress}
+                            </span>
+                          </div>
+                          <p className="text-xs text-zinc-400 mt-1">{log.detail}</p>
+                        </div>
+                        <span className="font-mono-code text-[10px] text-zinc-500 shrink-0">
+                          {log.timestamp}
+                        </span>
                       </div>
                     ))}
                   </div>

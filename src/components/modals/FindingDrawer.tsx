@@ -6,6 +6,7 @@ import { HunterBadge, SeverityBadge, StatusBadge } from '../ui/SeverityBadge';
 
 interface FindingDrawerProps {
   finding: Vulnerability | null;
+  canMutateStatus?: boolean;
   onClose: () => void;
   onUpdateStatus: (id: string, status: FindingStatus) => void;
   onNotify: (message: string) => void;
@@ -15,6 +16,7 @@ const ALL_STATUSES: FindingStatus[] = ['Open', 'In Remediation', 'Patched', 'Ver
 
 export function FindingDrawer({
   finding,
+  canMutateStatus = false,
   onClose,
   onUpdateStatus,
   onNotify,
@@ -147,27 +149,36 @@ export function FindingDrawer({
           {/* Status Mutator */}
           <div>
             <span className="font-mono-code text-[10px] uppercase tracking-[0.18em] text-zinc-500 block mb-2.5">
-              Update Remediation Status
+              Remediation Status
             </span>
-            <div className="flex flex-wrap gap-2">
-              {ALL_STATUSES.map((st) => {
-                const active = finding.status === st;
-                return (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => onUpdateStatus(finding.id, st)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-[background-color,color] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer ${
-                      active
-                        ? 'bg-[#F4F4F0] text-[#050505]'
-                        : 'bg-white/[0.04] ring-1 ring-white/[0.08] text-zinc-300 hover:bg-white/[0.09]'
-                    }`}
-                  >
-                    {st}
-                  </button>
-                );
-              })}
-            </div>
+            {canMutateStatus ? (
+              <div className="flex flex-wrap gap-2">
+                {ALL_STATUSES.map((st) => {
+                  const active = finding.status === st;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => onUpdateStatus(finding.id, st)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-[background-color,color] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer ${
+                        active
+                          ? 'bg-[#F4F4F0] text-[#050505]'
+                          : 'bg-white/[0.04] ring-1 ring-white/[0.08] text-zinc-300 hover:bg-white/[0.09]'
+                      }`}
+                    >
+                      {st}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="rounded-2xl bg-white/[0.025] ring-1 ring-white/[0.06] px-4 py-3 flex items-center justify-between gap-3">
+                <StatusBadge status={finding.status} />
+                <span className="font-mono-code text-[10px] text-zinc-500">
+                  Operator session required to update status
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Summary & Impact */}

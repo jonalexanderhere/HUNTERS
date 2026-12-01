@@ -5,6 +5,7 @@ import { BezelCard } from '../ui/BezelCard';
 interface FooterProps {
   meta: ReportMetadata;
   dbStatus?: 'connecting' | 'connected' | 'offline';
+  isLeader?: boolean;
   onExportMarkdown: () => void;
   onPrintReport: () => void;
   onResetDemoData: () => void;
@@ -13,6 +14,7 @@ interface FooterProps {
 export function Footer({
   meta,
   dbStatus = 'connected',
+  isLeader = false,
   onExportMarkdown,
   onPrintReport,
   onResetDemoData,
@@ -87,14 +89,16 @@ export function Footer({
                 <Printer size={14} weight="light" />
                 <span>Print PDF</span>
               </button>
-              <button
-                type="button"
-                onClick={onResetDemoData}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] ring-1 ring-white/[0.07] px-4 py-2 text-xs text-zinc-400 hover:text-zinc-200 transition-colors duration-300 cursor-pointer"
-              >
-                <ArrowsClockwise size={14} weight="light" />
-                <span>Clear All Data</span>
-              </button>
+              {isLeader && (
+                <button
+                  type="button"
+                  onClick={onResetDemoData}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] ring-1 ring-white/[0.07] px-4 py-2 text-xs text-zinc-400 hover:text-zinc-200 transition-colors duration-300 cursor-pointer"
+                >
+                  <ArrowsClockwise size={14} weight="light" />
+                  <span>Clear All Data</span>
+                </button>
+              )}
             </div>
           </div>
         </BezelCard>
