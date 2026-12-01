@@ -79,6 +79,19 @@ export function apiAddScopeServer(
   });
 }
 
+export function apiDetectTechStack(domain: string): Promise<{
+  domain: string;
+  techStack: string[];
+  ipOrNode: string;
+  serverHeader: string | null;
+  httpStatus: number | null;
+}> {
+  return requestJson('/api/scopes/detect-tech', {
+    method: 'POST',
+    body: JSON.stringify({ domain }),
+  });
+}
+
 export function apiRemoveScopeServer(domain: string): Promise<{ ok: boolean }> {
   return requestJson(`/api/scopes/${encodeURIComponent(domain)}`, {
     method: 'DELETE',

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
+  Cpu,
   Crown,
   Export,
   HardDrives,
@@ -14,6 +15,7 @@ import {
   SignOut,
   Terminal,
 } from '@phosphor-icons/react';
+import { apiDetectTechStack } from '../lib/api';
 import { BezelCard } from '../components/ui/BezelCard';
 import { Eyebrow } from '../components/ui/Eyebrow';
 import { IslandButton } from '../components/ui/IslandButton';
@@ -119,17 +121,19 @@ export function HuntersDashboardPage({
     'Terapkan validasi otorisasi ketat pada endpoint server.'
   );
 
-  // GHZR Scope form state
+  // GHZR Scope form state (Tech Stack & IP auto-detected)
   const [srvDomain, setSrvDomain] = useState('');
   const [srvDisplayName, setSrvDisplayName] = useState('');
-  const [srvIpOrNode, setSrvIpOrNode] = useState('EDGE-NODE-01');
+  const [srvIpOrNode, setSrvIpOrNode] = useState('AUTO-DETECT');
   const [srvEnvironment, setSrvEnvironment] =
     useState<ScopeServer['environment']>('Production');
   const [srvExposure, setSrvExposure] =
     useState<ScopeServer['exposure']>('Public Internet');
   const [srvCriticality, setSrvCriticality] =
     useState<ScopeServer['criticalityTier']>('Tier-0 Core');
-  const [srvTechInput, setSrvTechInput] = useState('Nginx, API Gateway, TLS 1.3');
+  const [srvTechInput, setSrvTechInput] = useState('');
+  const [isDetectingTech, setIsDetectingTech] = useState(false);
+  const [detectError, setDetectError] = useState<string | null>(null);
 
   // Triage search state
   const [triageSearch, setTriageSearch] = useState('');
@@ -211,6 +215,27 @@ export function HuntersDashboardPage({
     setImpact('');
   };
 
+  const handleAutoDetectTech = async () => {
+    const cleanDomain = srvDomain
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/\/.*$/, '');
+    if (!cleanDomain || isDetectingTech) return;
+
+    setDetectError(null);
+    setIsDetectingTech(true);
+    try {
+      const res = await apiDetectTechStack(cleanDomain);
+      setSrvTechInput(res.techStack.join(', '));
+      setSrvIpOrNode(res.ipOrNode);
+    } catch (err) {
+      setDetectError(err instanceof Error ? err.message : 'Gagal auto-detect tech stack');
+    } finally {
+      setIsDetectingTech(false);
+    }
+  };
+
   const handleScopeSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!isLeader) return;
@@ -225,7 +250,7 @@ export function HuntersDashboardPage({
       id: nextServerId,
       domain: cleanDomain,
       displayName: srvDisplayName.trim() || cleanDomain,
-      ipOrNode: srvIpOrNode.trim() || 'NODE-01',
+      ipOrNode: srvIpOrNode.trim() || 'AUTO-DETECT',
       environment: srvEnvironment,
       exposure: srvExposure,
       criticalityTier: srvCriticality,
@@ -238,6 +263,9 @@ export function HuntersDashboardPage({
     });
     setSrvDomain('');
     setSrvDisplayName('');
+    setSrvTechInput('');
+    setSrvIpOrNode('AUTO-DETECT');
+    setDetectError(null);
   };
 
   const tabs: Array<{ id: ConsoleTab; label: string }> = [
@@ -980,15 +1008,29 @@ export function HuntersDashboardPage({
                 ) : (
                   <form onSubmit={handleScopeSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                        Target Domain / Host *
-                      </label>
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <label className="block font-mono-code text-[11px] text-zinc-400">
+                          Target Domain / Host *
+                        </label>
+                        <button
+                          type="button"
+                          onClick={handleAutoDetectTech}
+                          disabled={!srvDomain.trim() || isDetectingTech}
+                          className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 hover:bg-sky-500/25 ring-1 ring-sky-500/30 px-2.5 py-0.5 font-mono-code text-[10px] text-sky-300 disabled:opacity-40 cursor-pointer transition-colors"
+                        >
+                          <Cpu size={11} weight="light" />
+                          <span>{isDetectingTech ? 'Detecting...' : 'Auto-Detect'}</span>
+                        </button>
+                      </div>
                       <input
                         required
                         type="text"
                         value={srvDomain}
-                        onChange={(e) => setSrvDomain(e.target.value)}
-                        placeholder="contoh: api.target.com"
+                        onChange={(e) => {
+                          setSrvDomain(e.target.value);
+                          setDetectError(null);
+                        }}
+                        placeholder="contoh: example.com"
                         className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 font-mono-code text-xs text-white placeholder:text-zinc-600 focus:outline-none"
                       />
                     </div>
@@ -1067,17 +1109,28 @@ export function HuntersDashboardPage({
 
                     <div>
                       <label className="block font-mono-code text-[11px] text-zinc-400 mb-1.5">
-                        Tech Stack
+                        Tech Stack (Kosongkan = Auto-Detect Server)
                       </label>
                       <input
                         type="text"
                         value={srvTechInput}
                         onChange={(e) => setSrvTechInput(e.target.value)}
-                        className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 font-mono-code text-xs text-white focus:outline-none"
+                        placeholder="Otomatis terdeteksi saat deploy..."
+                        className="w-full rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-2.5 font-mono-code text-xs text-white placeholder:text-zinc-600 focus:outline-none"
                       />
                     </div>
 
-                    <div className="md:col-span-3 flex justify-end pt-2">
+                    {detectError && (
+                      <div className="md:col-span-3 rounded-2xl bg-rose-500/10 ring-1 ring-rose-500/30 px-4 py-2.5 font-mono-code text-xs text-rose-200">
+                        {detectError}
+                      </div>
+                    )}
+
+                    <div className="md:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2">
+                      <span className="font-mono-code text-[11px] text-zinc-500">
+                        Server-side fingerprint otomatis mendeteksi header, CDN, framework &amp; IP
+                        (SSRF-protected).
+                      </span>
                       <IslandButton
                         type="submit"
                         variant="primary"

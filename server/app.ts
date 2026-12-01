@@ -22,6 +22,7 @@ import {
   sha256,
   verifyPassword,
 } from './security.js';
+import { detectTechStack } from './techDetect.js';
 
 export interface AuthenticatedOperator {
   id: string;
@@ -559,6 +560,37 @@ app.get('/api/state', async (_req: Request, res: Response) => {
   }
 });
 
+app.post('/api/scopes/detect-tech', requireLeader, async (req: AuthedRequest, res: Response) => {
+  try {
+    const body = req.body as { domain?: unknown };
+    const cleanDomain = clampText(body.domain, 180)
+      .toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/\/.*$/, '');
+
+    if (!isValidDomain(cleanDomain)) {
+      res.status(400).json({ error: 'Invalid domain hostname format' });
+      return;
+    }
+
+    const detected = await detectTechStack(cleanDomain);
+    res.json(detected);
+  } catch (err) {
+    if (err instanceof Error && err.message === 'SSRF_BLOCKED_TARGET') {
+      res.status(400).json({
+        error: 'Blocked target: domain resolves to private, loopback, or reserved IP space',
+      });
+      return;
+    }
+    if (err instanceof Error && err.message === 'INVALID_DOMAIN') {
+      res.status(400).json({ error: 'Invalid domain hostname format' });
+      return;
+    }
+    console.error('POST /api/scopes/detect-tech error:', err);
+    res.status(500).json({ error: 'Failed to detect target tech stack' });
+  }
+});
+
 app.post('/api/scopes', requireLeader, async (req: AuthedRequest, res: Response) => {
   const ip = getClientIp(req);
   try {
@@ -591,9 +623,37 @@ app.post('/api/scopes', requireLeader, async (req: AuthedRequest, res: Response)
       ? String(body.criticalityTier)
       : 'Tier-0 Core';
 
-    const techStack = Array.isArray(body.techStack)
+    let techStack = Array.isArray(body.techStack)
       ? body.techStack.map((t) => clampText(t, 40)).filter(Boolean).slice(0, 12)
       : [];
+
+    let ipOrNode = clampText(body.ipOrNode, 64, '');
+
+    if (techStack.length === 0 || !ipOrNode || ipOrNode === 'AUTO-DETECT') {
+      try {
+        const auto = await detectTechStack(cleanDomain);
+        if (techStack.length === 0) {
+          techStack = auto.techStack;
+        }
+        if (!ipOrNode || ipOrNode === 'AUTO-DETECT') {
+          ipOrNode = auto.ipOrNode;
+        }
+      } catch (err) {
+        if (err instanceof Error && err.message === 'SSRF_BLOCKED_TARGET') {
+          res.status(400).json({
+            error: 'Blocked target: domain resolves to private, loopback, or reserved IP space',
+          });
+          return;
+        }
+        if (techStack.length === 0) {
+          techStack = ['Public Host', 'HTTPS'];
+        }
+      }
+    }
+
+    if (!ipOrNode) {
+      ipOrNode = 'EDGE-NODE-01';
+    }
 
     const serverId = await generateNextServerId();
 
@@ -603,7 +663,7 @@ app.post('/api/scopes', requireLeader, async (req: AuthedRequest, res: Response)
           id: serverId,
           domain: cleanDomain,
           displayName: clampText(body.displayName, 120, cleanDomain),
-          ipOrNode: clampText(body.ipOrNode, 64, 'NODE-01'),
+          ipOrNode,
           environment,
           exposure,
           criticalityTier,
