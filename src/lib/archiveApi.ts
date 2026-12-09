@@ -12,6 +12,9 @@ import type {
   ProgramsBundle,
   ReportsIndexBundle,
   SavedBookmark,
+  VaultManifest,
+  VaultRecord,
+  VaultSourceId,
   VulnClassEntry,
 } from '../types/archive';
 
@@ -34,11 +37,35 @@ let programsCache: ProgramsBundle | null = null;
 let reportsIndexCache: ReportsIndexBundle | null = null;
 let labWriteupsIndexCache: LabWriteupsIndexBundle | null = null;
 let communityWriteupsCache: CommunityWriteupsBundle | null = null;
+let vaultManifestCache: VaultManifest | null = null;
 
+const vaultSourceCache = new Map<string, VaultRecord[]>();
 const topicCache = new Map<string, ArchiveTopicDetail>();
 const markdownCache = new Map<string, string>();
 const reportShardCache = new Map<number, Record<string, DisclosedReportDetail>>();
 const labShardCache = new Map<number, Record<string, LabWriteupDetail>>();
+
+export async function loadVaultManifest(): Promise<VaultManifest> {
+  if (vaultManifestCache) return vaultManifestCache;
+  const res = await fetch('/archive/vault/manifest.json');
+  if (!res.ok) throw new Error(`Gagal memuat manifest vault (${res.status})`);
+  const data = (await res.json()) as VaultManifest;
+  vaultManifestCache = data;
+  return data;
+}
+
+export async function loadVaultSource(
+  source: Exclude<VaultSourceId, 'all' | 'labs'>
+): Promise<VaultRecord[]> {
+  const cached = vaultSourceCache.get(source);
+  if (cached) return cached;
+  const filename = source === 'github' ? 'github-curated.json' : `${source}.json`;
+  const res = await fetch(`/archive/vault/${filename}`);
+  if (!res.ok) throw new Error(`Gagal memuat sumber "${source}" (${res.status})`);
+  const data = (await res.json()) as VaultRecord[];
+  vaultSourceCache.set(source, data);
+  return data;
+}
 
 export async function loadArchiveCatalog(): Promise<ArchiveCatalog> {
   if (catalogCache) return catalogCache;
@@ -103,7 +130,6 @@ export async function loadLabWriteupDetail(
     if (shard?.[slug]) return shard[slug];
   }
 
-  // Fallback: look up shard from index
   const idx = await loadLabWriteupsIndex().catch(() => null);
   const found = idx?.articles.find((a) => a.slug === slug);
   if (!found) return null;

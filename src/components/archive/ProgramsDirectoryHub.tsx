@@ -14,12 +14,14 @@ import { Eyebrow } from '../ui/Eyebrow';
 interface ProgramsDirectoryHubProps {
   bundle: ProgramsBundle | null;
   loading: boolean;
+  embedded?: boolean;
   onOpenReport: (reportId: number) => void;
 }
 
 export function ProgramsDirectoryHub({
   bundle,
   loading,
+  embedded = false,
   onOpenReport,
 }: ProgramsDirectoryHubProps) {
   const [query, setQuery] = useState('');
@@ -42,25 +44,27 @@ export function ProgramsDirectoryHub({
   }, [directory, query]);
 
   return (
-    <section className="pt-28 pb-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-      <div>
-        <div className="flex flex-wrap items-center gap-2.5 mb-4">
-          <Eyebrow tone="crimson">
-            <Buildings size={12} />
-            PROGRAMS &amp; ATTACK SURFACE
-          </Eyebrow>
-          <Eyebrow tone="emerald">
-            {bundle?.totalCount ?? 430} BUG BOUNTY PROGRAMS
-          </Eyebrow>
+    <div className={embedded ? 'space-y-8' : 'pt-28 pb-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10'}>
+      {!embedded && (
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5 mb-4">
+            <Eyebrow tone="crimson">
+              <Buildings size={12} />
+              PROGRAMS &amp; ATTACK SURFACE
+            </Eyebrow>
+            <Eyebrow tone="emerald">
+              {bundle?.totalCount ?? 430} BUG BOUNTY PROGRAMS
+            </Eyebrow>
+          </div>
+          <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-tight text-[#F4F4F0]">
+            Direktori 430 Program Bug Bounty &amp; Attack Surface
+          </h1>
+          <p className="mt-3 text-sm sm:text-base text-zinc-400 max-w-3xl leading-relaxed">
+            Profil riwayat laporan bug bounty, total pembayaran bounty publik, distribusi kelas
+            celah keamanan, serta sampel subdomain pada berbagai organisasi besar.
+          </p>
         </div>
-        <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-tight text-[#F4F4F0]">
-          Direktori 430 Program Bug Bounty &amp; Attack Surface
-        </h1>
-        <p className="mt-3 text-sm sm:text-base text-zinc-400 max-w-3xl leading-relaxed">
-          Profil riwayat laporan bug bounty, total pembayaran bounty publik, distribusi kelas
-          celah keamanan, serta sampel subdomain *attack surface* pada berbagai organisasi besar.
-        </p>
-      </div>
+      )}
 
       {/* Top Detailed Programs Strip */}
       {detailed.length > 0 && (
@@ -261,6 +265,6 @@ export function ProgramsDirectoryHub({
           </div>
         )}
       </BezelCard>
-    </section>
+    </div>
   );
 }

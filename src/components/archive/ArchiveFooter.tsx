@@ -1,15 +1,18 @@
 import { ArrowUp, DownloadSimple, MagnifyingGlass } from '@phosphor-icons/react';
-import type { ArchiveCatalog } from '../../types/archive';
+import type { ArchiveCatalog, VaultManifest } from '../../types/archive';
 import { BezelCard } from '../ui/BezelCard';
 
 interface ArchiveFooterProps {
   catalog: ArchiveCatalog | null;
+  manifest?: VaultManifest | null;
   onOpenSearch: () => void;
 }
 
-export function ArchiveFooter({ catalog, onOpenSearch }: ArchiveFooterProps) {
+export function ArchiveFooter({ catalog, manifest, onOpenSearch }: ArchiveFooterProps) {
+  const totalCount = manifest?.totalWriteups ?? 27486;
+
   return (
-    <footer className="pb-14 pt-10">
+    <footer className="pb-14 pt-6">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <BezelCard innerClassName="p-6 sm:p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -27,18 +30,17 @@ export function ArchiveFooter({ catalog, onOpenSearch }: ArchiveFooterProps) {
                 />
                 <span className="h-4 w-px bg-white/10" />
                 <span className="font-mono-code text-[11px] uppercase tracking-[0.2em] text-zinc-400">
-                  WRITE-UP ARCHIVE PORTAL
+                  WRITE-UP &amp; POC MASTER VAULT
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-500/25 px-2.5 py-0.5 font-mono-code text-[10px]">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  {catalog?.topicCount ?? 64} MODUL AKTIF
+                  {totalCount.toLocaleString('id-ID')} WRITE-UPS
                 </span>
               </div>
               <p className="mt-2.5 text-xs text-zinc-500 max-w-2xl leading-relaxed">
-                {catalog?.licenseNote ||
-                  'Koleksi referensi dokumentasi teknis berlisensi MIT (atribusi sumber: HexBrain Archive & PayloadsAllTheThings).'}{' '}
-                {catalog?.usageNote ||
-                  'Gunakan materi dokumentasi ini semata-mata untuk edukasi, riset defensif, dan pengujian resmi yang diizinkan.'}
+                Sumber terbuka gabungan: LampungCySec, HexBrain, PayloadsAllTheThings ({catalog?.topicCount ?? 64} modul),
+                PentesterLand, HackerOne Disclosed Reports, GitHub Curated Lists, serta artikel riset
+                Doyensec, watchTowr, GitHub SecLab, Project Zero, Trail of Bits &amp; Code White.
               </p>
             </div>
 
@@ -48,15 +50,15 @@ export function ArchiveFooter({ catalog, onOpenSearch }: ArchiveFooterProps) {
                 onClick={onOpenSearch}
                 className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] ring-1 ring-white/[0.1] px-4 py-2 text-xs text-zinc-200 transition-colors cursor-pointer"
               >
-                <MagnifyingGlass size={14} />
-                <span>Cari Write-Up</span>
+                <MagnifyingGlass size={14} weight="light" />
+                <span>Spotlight</span>
               </button>
               <a
                 href="/archive/archive-export.csv"
                 download="hunters-writeup-archive.csv"
                 className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] ring-1 ring-white/[0.1] px-4 py-2 text-xs text-zinc-200 transition-colors"
               >
-                <DownloadSimple size={14} />
+                <DownloadSimple size={14} weight="light" />
                 <span>Export CSV</span>
               </a>
               <button
@@ -65,7 +67,7 @@ export function ArchiveFooter({ catalog, onOpenSearch }: ArchiveFooterProps) {
                 className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] ring-1 ring-white/[0.1] px-3.5 py-2 text-xs text-zinc-200 transition-colors cursor-pointer"
                 title="Kembali ke atas"
               >
-                <ArrowUp size={14} />
+                <ArrowUp size={14} weight="light" />
               </button>
             </div>
           </div>

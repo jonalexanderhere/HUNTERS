@@ -1,10 +1,57 @@
-export type PortalTab =
+export type PortalTab = 'vault' | 'payloads' | 'bypasses' | 'intel';
+
+export type VaultSourceId =
+  | 'all'
+  | 'lampungcysec'
   | 'labs'
-  | 'payloads'
-  | 'reports'
-  | 'bypasses'
-  | 'cves'
-  | 'programs';
+  | 'hackerone'
+  | 'pentesterland'
+  | 'github';
+
+export interface VaultRecord {
+  id: string;
+  source: Exclude<VaultSourceId, 'all'>;
+  sourceLabel: string;
+  category: string;
+  title: string;
+  program: string;
+  authors: string;
+  bounty: string;
+  bountyNum: number;
+  url: string;
+  date: string;
+  year: number;
+  upvotes: number;
+  tags: string[];
+  details?: Record<string, string>;
+  reportId?: number;
+  hasLocalWriteup?: boolean;
+  labSlug?: string;
+  labShard?: number;
+  codeCount?: number;
+}
+
+export interface VaultSourceMeta {
+  id: Exclude<VaultSourceId, 'all'>;
+  label: string;
+  count: number;
+  bountyUsd: number;
+  description: string;
+}
+
+export interface VaultManifest {
+  totalWriteups: number;
+  totalVaultRows: number;
+  totalBountyUsd: number;
+  fullOfflineCount: number;
+  labArticleCount: number;
+  labPocBlocks: number;
+  localReportWriteupCount: number;
+  payloadPassageCount: number;
+  sources: VaultSourceMeta[];
+  lampungCategories: { name: string; count: number; bountyUsd: number }[];
+  globalCategories: { name: string; count: number }[];
+}
 
 export type ArchiveCategory =
   | 'All'

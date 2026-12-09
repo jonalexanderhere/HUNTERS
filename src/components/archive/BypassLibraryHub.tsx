@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   MagnifyingGlass,
   ShieldCheck,
@@ -16,6 +18,8 @@ interface BypassLibraryHubProps {
   onOpenReport: (reportId: number) => void;
 }
 
+const PAGE_SIZE = 40;
+
 export function BypassLibraryHub({
   bypasses,
   localWriteupIds,
@@ -24,13 +28,14 @@ export function BypassLibraryHub({
 }: BypassLibraryHubProps) {
   const [selectedSlug, setSelectedSlug] = useState<string>('all');
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
 
   const activeCategory = useMemo(
     () => bypasses.find((b) => b.slug === selectedSlug) ?? null,
     [bypasses, selectedSlug]
   );
 
-  const visibleReports = useMemo(() => {
+  const filteredReports = useMemo(() => {
     const pool = activeCategory
       ? activeCategory.reports.map((r) => ({ ...r, categoryTitle: activeCategory.title }))
       : bypasses.flatMap((b) =>
@@ -51,167 +56,231 @@ export function BypassLibraryHub({
     );
   }, [bypasses, activeCategory, query]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredReports.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const shown = filteredReports.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
   return (
-    <section className="pt-28 pb-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-      <div>
-        <div className="flex flex-wrap items-center gap-2.5 mb-4">
+    <section className="pt-28 pb-24 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="space-y-3 max-w-3xl">
+        <div className="flex flex-wrap items-center gap-2">
           <Eyebrow tone="crimson">THE BYPASS LIBRARY</Eyebrow>
           <Eyebrow tone="emerald">
-            {bypasses.length || 18} KATEGORI PROTEKSI · 2.194 KASUS NYATA
+            {bypasses.length || 18} PROTEKSI · 2.194 KASUS NYATA
           </Eyebrow>
         </div>
-        <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-tight text-[#F4F4F0]">
+        <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-metallic">
           Perpustakaan Bypass Proteksi &amp; Filter
         </h1>
-        <p className="mt-3 text-sm sm:text-base text-zinc-400 max-w-3xl leading-relaxed">
-          Kumpulan laporan nyata tempat peneliti keamanan berhasil melewati mekanisme
-          perlindungan (WAF, CSP, 2FA, CORS, SSO, filter sanitasi, hingga perbaikan patch
-          sebelumnya), dikelompokkan berdasarkan jenis proteksi yang dilewati.
+        <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
+          Studi kasus peneliti melewati WAF, CSP, 2FA, CORS, SSO, maupun patch perbaikan
+          sebelumnya, dikelompokkan per kategori proteksi dalam ruang kerja dua kolom.
         </p>
       </div>
 
-      {/* 18 Protection Categories */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <button
-          type="button"
-          onClick={() => setSelectedSlug('all')}
-          className={`rounded-2xl p-5 text-left ring-1 transition-all cursor-pointer ${
-            selectedSlug === 'all'
-              ? 'bg-rose-500/15 ring-rose-500/40 text-white'
-              : 'bg-[#0B0B0E] ring-white/[0.08] hover:ring-white/[0.18] text-zinc-300'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-mono-code text-[10px] uppercase tracking-wider text-rose-300">
-              SEMUA PROTEKSI
-            </span>
-            <ShieldCheck size={16} className="text-rose-400" />
-          </div>
-          <p className="font-display text-xl font-medium text-zinc-100 mt-1.5">
-            Seluruh Kasus Bypass
-          </p>
-          <p className="text-xs text-zinc-400 mt-1.5">
-            Gabungan seluruh teknik bypass dari 18 kategori proteksi keamanan.
-          </p>
-        </button>
+      {/* 2-Column Master-Detail Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24">
+          <BezelCard innerClassName="p-4 space-y-2">
+            <p className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-zinc-500 px-2 pb-1">
+              KATEGORI PROTEKSI
+            </p>
 
-        {bypasses.map((b) => {
-          const active = selectedSlug === b.slug;
-          return (
-            <button
-              key={b.slug}
-              type="button"
-              onClick={() => setSelectedSlug(active ? 'all' : b.slug)}
-              className={`rounded-2xl p-5 text-left ring-1 transition-all cursor-pointer ${
-                active
-                  ? 'bg-rose-500/15 ring-rose-500/40 text-white'
-                  : 'bg-[#0B0B0E] ring-white/[0.08] hover:ring-white/[0.18] text-zinc-300'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-500">
-                  /bypasses/{b.slug}
+            <div className="max-h-[70vh] overflow-y-auto space-y-1 pr-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSlug('all');
+                  setPage(1);
+                }}
+                className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs transition-colors cursor-pointer ${
+                  selectedSlug === 'all'
+                    ? 'bg-[#F4F4F0] text-[#050505] font-semibold'
+                    : 'text-zinc-300 hover:bg-white/[0.05]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <ShieldCheck size={14} weight="light" />
+                  <span>Semua Proteksi</span>
                 </span>
-                <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 font-mono-code text-[11px] text-emerald-300">
-                  {b.reportCount} WU
+                <span className="font-mono-code text-[10px] opacity-75">
+                  {bypasses.length || 18}
                 </span>
-              </div>
-              <p className="font-display text-lg sm:text-xl font-medium text-zinc-100 mt-1.5">
-                {b.title}
-              </p>
-              {b.description && (
-                <p className="text-xs text-zinc-400 mt-1.5 line-clamp-2 leading-relaxed">
-                  {b.description}
-                </p>
-              )}
-            </button>
-          );
-        })}
-      </div>
+              </button>
 
-      {/* Bypass Reports List */}
-      <BezelCard innerClassName="p-4 sm:p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.07]">
-          <div className="relative flex-1">
-            <MagnifyingGlass
-              size={16}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari studi kasus bypass, program, atau jenis proteksi..."
-              className="w-full rounded-xl bg-white/[0.03] ring-1 ring-white/[0.08] focus:ring-rose-500/40 pl-10 pr-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
-            />
-          </div>
-          <span className="font-mono-code text-xs text-zinc-400 shrink-0">
-            {visibleReports.length.toLocaleString('id-ID')} studi kasus bypass
-          </span>
-        </div>
-
-        {loading ? (
-          <p className="py-14 text-center font-mono-code text-xs text-zinc-400 animate-pulse">
-            MEMUAT BYPASS LIBRARY...
-          </p>
-        ) : (
-          <div className="divide-y divide-white/[0.05]">
-            {visibleReports.map((rep) => {
-              const hasFull = localWriteupIds.has(rep.id);
-              return (
-                <button
-                  key={rep.id}
-                  type="button"
-                  onClick={() => onOpenReport(rep.id)}
-                  className="w-full py-4 px-2 sm:px-3 hover:bg-white/[0.03] rounded-xl transition-colors text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 group cursor-pointer"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="rounded-md bg-rose-500/12 text-rose-300 ring-1 ring-rose-500/25 px-2 py-0.5 font-mono-code text-[10px]">
-                        {rep.categoryTitle}
-                      </span>
-                      {rep.program && (
-                        <span className="rounded-md bg-white/[0.06] text-zinc-200 px-2 py-0.5 font-mono-code text-[10px]">
-                          {rep.program}
-                        </span>
-                      )}
-                      <span className="font-mono-code text-[10px] uppercase text-zinc-400">
-                        {rep.severity}
-                      </span>
-                      {hasFull && (
-                        <span className="rounded-md bg-emerald-500/12 text-emerald-300 px-2 py-0.5 font-mono-code text-[10px]">
-                          Full WU
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="font-medium text-sm sm:text-base text-zinc-100 group-hover:text-rose-300 transition-colors">
-                      {rep.title}
-                    </h3>
-                    {rep.weakness && (
-                      <p className="mt-0.5 font-mono-code text-[11px] text-zinc-500">
-                        {rep.weakness} · Report #{rep.id}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-3 font-mono-code text-xs shrink-0">
-                    {rep.bounty && (
-                      <span className="rounded-lg bg-emerald-500/10 text-emerald-300 px-2.5 py-1 font-semibold">
-                        {rep.bounty}
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-1 text-zinc-400">
-                      <ThumbsUp size={13} className="text-sky-400" />
-                      {rep.votes}
+              {bypasses.map((b) => {
+                const active = selectedSlug === b.slug;
+                return (
+                  <button
+                    key={b.slug}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSlug(b.slug);
+                      setPage(1);
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-500/35 font-medium'
+                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    <span className="truncate">{b.title}</span>
+                    <span className="font-mono-code text-[10px] text-zinc-500 shrink-0">
+                      {b.reportCount}
                     </span>
-                    <ArrowUpRight size={15} className="text-zinc-400 group-hover:text-white" />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </BezelCard>
+                  </button>
+                );
+              })}
+            </div>
+          </BezelCard>
+        </aside>
+
+        <div className="lg:col-span-8 xl:col-span-9 min-w-0">
+          <BezelCard innerClassName="p-4 sm:p-6 space-y-5">
+            {activeCategory && (
+              <div className="pb-4 border-b border-white/[0.07] space-y-1">
+                <span className="font-mono-code text-[10px] uppercase tracking-wider text-rose-300">
+                  /bypasses/{activeCategory.slug}
+                </span>
+                <h2 className="font-display text-2xl font-medium text-zinc-100">
+                  {activeCategory.heading || activeCategory.title}
+                </h2>
+                {activeCategory.description && (
+                  <p className="text-xs sm:text-sm text-zinc-400">
+                    {activeCategory.description}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="relative flex-1">
+                <MagnifyingGlass
+                  size={15}
+                  weight="light"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Cari studi kasus bypass, program, atau jenis kelemahan..."
+                  className="w-full rounded-full bg-white/[0.035] ring-1 ring-white/[0.09] focus:ring-rose-500/40 pl-9.5 pr-4 py-2 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+                />
+              </div>
+              <span className="font-mono-code text-xs text-zinc-400 shrink-0">
+                {filteredReports.length.toLocaleString('id-ID')} studi kasus
+              </span>
+            </div>
+
+            {loading ? (
+              <p className="py-14 text-center font-mono-code text-xs text-zinc-400 animate-pulse">
+                MEMUAT BYPASS LIBRARY...
+              </p>
+            ) : shown.length === 0 ? (
+              <p className="py-14 text-center text-sm text-zinc-400">
+                Tidak ada studi kasus bypass yang cocok.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-white/[0.08] font-mono-code text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                      <th className="py-2.5 pr-3">Proteksi &amp; Program</th>
+                      <th className="py-2.5 px-3">Judul Laporan</th>
+                      <th className="py-2.5 px-3 text-right">Bounty / Votes</th>
+                      <th className="py-2.5 pl-3 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.05] text-sm">
+                    {shown.map((rep) => {
+                      const hasFull = localWriteupIds.has(rep.id);
+                      return (
+                        <tr
+                          key={rep.id}
+                          onClick={() => onOpenReport(rep.id)}
+                          className="hover:bg-white/[0.03] transition-colors cursor-pointer group align-top"
+                        >
+                          <td className="py-3.5 pr-3 min-w-[150px]">
+                            <span className="block text-xs font-medium text-zinc-200 truncate max-w-[180px]">
+                              {rep.program || 'Program'}
+                            </span>
+                            <span className="mt-1 inline-block rounded bg-rose-500/12 text-rose-300 px-1.5 py-0.5 font-mono-code text-[10px]">
+                              {rep.categoryTitle}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-3">
+                            <p className="font-medium text-zinc-100 group-hover:text-rose-300 transition-colors">
+                              {rep.title}
+                            </p>
+                            <div className="mt-1 flex flex-wrap items-center gap-2 font-mono-code text-[10px] text-zinc-500">
+                              <span className="uppercase">{rep.severity}</span>
+                              {rep.weakness && <span>· {rep.weakness}</span>}
+                              {hasFull && (
+                                <span className="rounded bg-emerald-500/12 text-emerald-300 px-1.5 py-0.2">
+                                  Full WU
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3 text-right font-mono-code text-xs whitespace-nowrap">
+                            {rep.bounty && (
+                              <span className="text-emerald-300 font-semibold block">
+                                {rep.bounty}
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1 text-zinc-400 text-[11px]">
+                              <ThumbsUp size={11} weight="light" className="text-sky-400" />
+                              {rep.votes}
+                            </span>
+                          </td>
+                          <td className="py-3.5 pl-3 text-right whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] group-hover:bg-[#F4F4F0] group-hover:text-[#050505] px-3 py-1 font-mono-code text-[11px] text-zinc-200 transition-colors">
+                              <span>Buka</span>
+                              <ArrowUpRight size={12} weight="light" />
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {totalPages > 1 && (
+              <div className="pt-4 border-t border-white/[0.07] flex items-center justify-between font-mono-code text-xs text-zinc-400">
+                <span>
+                  Halaman {safePage} dari {totalPages}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] disabled:opacity-35 px-3 py-1.5 text-zinc-200 cursor-pointer"
+                  >
+                    <ArrowLeft size={12} weight="light" />
+                    <span>Prev</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] disabled:opacity-35 px-3 py-1.5 text-zinc-200 cursor-pointer"
+                  >
+                    <span>Next</span>
+                    <ArrowRight size={12} weight="light" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </BezelCard>
+        </div>
+      </div>
     </section>
   );
 }

@@ -5,19 +5,16 @@ import { ArchiveNav } from './components/archive/ArchiveNav';
 import { BookmarksDrawer } from './components/archive/BookmarksDrawer';
 import { BypassLibraryHub } from './components/archive/BypassLibraryHub';
 import { CommandSearchModal } from './components/archive/CommandSearchModal';
-import { CveLibraryHub } from './components/archive/CveLibraryHub';
 import { DisclosedReportReaderView } from './components/archive/DisclosedReportReaderView';
-import { DisclosedReportsHub } from './components/archive/DisclosedReportsHub';
+import { IntelHub } from './components/archive/IntelHub';
 import { LabWriteupReaderView } from './components/archive/LabWriteupReaderView';
-import { LabWriteupsHub } from './components/archive/LabWriteupsHub';
 import { PassageExplorerSection } from './components/archive/PassageExplorerSection';
-import { ProgramsDirectoryHub } from './components/archive/ProgramsDirectoryHub';
 import { TopicDirectorySection } from './components/archive/TopicDirectorySection';
 import { WriteupReaderView } from './components/archive/WriteupReaderView';
+import { WriteupVaultHub } from './components/archive/WriteupVaultHub';
 import {
   loadArchiveCatalog,
   loadBypasses,
-  loadCommunityWriteups,
   loadCveLibrary,
   loadDisclosedReportDetail,
   loadLabWriteupDetail,
@@ -26,7 +23,7 @@ import {
   loadReportsIndex,
   loadSearchIndex,
   loadTopicDetail,
-  loadVulnClasses,
+  loadVaultManifest,
   readStoredBookmarks,
   writeStoredBookmarks,
 } from './lib/archiveApi';
@@ -38,7 +35,6 @@ import type {
   ArchiveTopicDetail,
   ArchiveTopicSummary,
   BypassCategoryEntry,
-  CommunityWriteupsBundle,
   CveLibraryBundle,
   DisclosedReportDetail,
   LabWriteupDetail,
@@ -47,11 +43,15 @@ import type {
   ProgramsBundle,
   ReportsIndexBundle,
   SavedBookmark,
-  VulnClassEntry,
+  VaultManifest,
+  VaultRecord,
+  VaultSourceId,
 } from './types/archive';
 
 interface RouteState {
   tab: PortalTab;
+  vaultSource: VaultSourceId;
+  intelSubTab: 'cves' | 'programs';
   topicSlug: string | null;
   passageNumber: number | null;
   reportId: number | null;
@@ -62,7 +62,9 @@ interface RouteState {
 function parseRouteFromLocation(): RouteState {
   if (typeof window === 'undefined') {
     return {
-      tab: 'payloads',
+      tab: 'vault',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'cves',
       topicSlug: null,
       passageNumber: null,
       reportId: null,
@@ -76,6 +78,8 @@ function parseRouteFromLocation(): RouteState {
     const hashMatch = window.location.hash.match(/^#p-(\d+)$/);
     return {
       tab: 'payloads',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'cves',
       topicSlug: decodeURIComponent(wuMatch[1]),
       passageNumber: hashMatch ? Number(hashMatch[1]) : null,
       reportId: null,
@@ -86,7 +90,9 @@ function parseRouteFromLocation(): RouteState {
   const labMatch = pathname.match(/^\/lab\/([^/]+)/);
   if (labMatch) {
     return {
-      tab: 'labs',
+      tab: 'vault',
+      vaultSource: 'labs',
+      intelSubTab: 'cves',
       topicSlug: null,
       passageNumber: null,
       reportId: null,
@@ -97,7 +103,9 @@ function parseRouteFromLocation(): RouteState {
   const repMatch = pathname.match(/^\/report\/(\d+)/);
   if (repMatch) {
     return {
-      tab: 'reports',
+      tab: 'vault',
+      vaultSource: 'hackerone',
+      intelSubTab: 'cves',
       topicSlug: null,
       passageNumber: null,
       reportId: Number(repMatch[1]),
@@ -105,36 +113,89 @@ function parseRouteFromLocation(): RouteState {
     };
   }
 
-  if (pathname.startsWith('/labs')) {
-    return { tab: 'labs', topicSlug: null, passageNumber: null, reportId: null, labSlug: null };
-  }
-  if (pathname.startsWith('/reports') || pathname.startsWith('/browse')) {
-    return { tab: 'reports', topicSlug: null, passageNumber: null, reportId: null, labSlug: null };
-  }
-  if (pathname.startsWith('/bypasses')) {
-    return { tab: 'bypasses', topicSlug: null, passageNumber: null, reportId: null, labSlug: null };
-  }
-  if (pathname.startsWith('/cves')) {
-    return { tab: 'cves', topicSlug: null, passageNumber: null, reportId: null, labSlug: null };
-  }
-  if (pathname.startsWith('/programs')) {
-    return { tab: 'programs', topicSlug: null, passageNumber: null, reportId: null, labSlug: null };
+  if (pathname.startsWith('/payloads')) {
+    return {
+      tab: 'payloads',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'cves',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+    };
   }
 
-  return { tab: 'payloads', topicSlug: null, passageNumber: null, reportId: null, labSlug: null };
+  if (pathname.startsWith('/bypasses')) {
+    return {
+      tab: 'bypasses',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'cves',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+    };
+  }
+
+  if (pathname.startsWith('/programs')) {
+    return {
+      tab: 'intel',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'programs',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+    };
+  }
+
+  if (pathname.startsWith('/cves') || pathname.startsWith('/intel')) {
+    return {
+      tab: 'intel',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'cves',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+    };
+  }
+
+  if (pathname.startsWith('/labs')) {
+    return {
+      tab: 'vault',
+      vaultSource: 'labs',
+      intelSubTab: 'cves',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+    };
+  }
+
+  return {
+    tab: 'vault',
+    vaultSource: 'lampungcysec',
+    intelSubTab: 'cves',
+    topicSlug: null,
+    passageNumber: null,
+    reportId: null,
+    labSlug: null,
+  };
 }
 
 export default function App() {
   const [route, setRoute] = useState<RouteState>(parseRouteFromLocation);
-  const [lastHubTab, setLastHubTab] = useState<PortalTab>('payloads');
+  const [lastHubTab, setLastHubTab] = useState<PortalTab>('vault');
+
+  const [vaultManifest, setVaultManifest] = useState<VaultManifest | null>(null);
+  const [loadedVaultMap, setLoadedVaultMap] = useState<Record<string, VaultRecord[]>>({});
 
   const [catalog, setCatalog] = useState<ArchiveCatalog | null>(null);
   const [searchEntries, setSearchEntries] = useState<ArchiveSearchEntry[]>([]);
   const [searchLoading, setSearchLoading] = useState(true);
 
   const [labBundle, setLabBundle] = useState<LabWriteupsIndexBundle | null>(null);
-  const [communityBundle, setCommunityBundle] = useState<CommunityWriteupsBundle | null>(null);
-  const [classes, setClasses] = useState<VulnClassEntry[]>([]);
   const [reportsBundle, setReportsBundle] = useState<ReportsIndexBundle | null>(null);
   const [bypasses, setBypasses] = useState<BypassCategoryEntry[]>([]);
   const [cveBundle, setCveBundle] = useState<CveLibraryBundle | null>(null);
@@ -171,9 +232,13 @@ export default function App() {
   }, [bookmarks]);
 
   useEffect(() => {
+    loadVaultManifest()
+      .then((m) => setVaultManifest(m))
+      .catch(() => {});
+
     loadArchiveCatalog()
       .then((data) => setCatalog(data))
-      .catch(() => showToast('Gagal memuat katalog write-up'));
+      .catch(() => showToast('Gagal memuat katalog payload'));
 
     loadSearchIndex()
       .then((entries) => setSearchEntries(entries))
@@ -182,17 +247,13 @@ export default function App() {
 
     Promise.all([
       loadLabWriteupsIndex().catch(() => null),
-      loadCommunityWriteups().catch(() => null),
-      loadVulnClasses().catch(() => []),
       loadReportsIndex().catch(() => null),
       loadBypasses().catch(() => []),
       loadCveLibrary().catch(() => null),
       loadPrograms().catch(() => null),
     ])
-      .then(([labs, comm, cls, reps, byp, cve, prog]) => {
+      .then(([labs, reps, byp, cve, prog]) => {
         setLabBundle(labs);
-        setCommunityBundle(comm);
-        setClasses(cls);
         setReportsBundle(reps);
         setBypasses(byp);
         setCveBundle(cve);
@@ -299,19 +360,21 @@ export default function App() {
   }, [route.reportId]);
 
   const selectTab = useCallback((tab: PortalTab) => {
-    const path = tab === 'payloads' ? '/' : `/${tab}`;
+    const path = tab === 'vault' ? '/' : `/${tab}`;
     if (window.location.pathname !== path || window.location.hash) {
       window.history.pushState(null, '', path);
     }
     setLastHubTab(tab);
     setRoute({
       tab,
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'cves',
       topicSlug: null,
       passageNumber: null,
       reportId: null,
       labSlug: null,
     });
-    document.title = 'HUNTERS // Arsip Write-Up & Eksploit PoC';
+    document.title = 'HUNTERS // Pustaka Write-Up & PoC Terpadu';
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
@@ -321,13 +384,15 @@ export default function App() {
     if (window.location.pathname + window.location.hash !== nextUrl) {
       window.history.pushState(null, '', nextUrl);
     }
-    setRoute({
+    setLastHubTab('payloads');
+    setRoute((prev) => ({
+      ...prev,
       tab: 'payloads',
       topicSlug: slug,
       passageNumber: passageNumber ?? null,
       reportId: null,
       labSlug: null,
-    });
+    }));
     if (!passageNumber) {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
@@ -338,15 +403,17 @@ export default function App() {
     if (window.location.pathname !== nextUrl) {
       window.history.pushState(null, '', nextUrl);
     }
-    setLastHubTab('labs');
-    setRoute({
-      tab: 'labs',
+    setLastHubTab('vault');
+    setRoute((prev) => ({
+      ...prev,
+      tab: 'vault',
+      vaultSource: 'labs',
       topicSlug: null,
       passageNumber: null,
       reportId: null,
       labSlug: slug,
       labShard: shard,
-    });
+    }));
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
@@ -359,13 +426,13 @@ export default function App() {
       if (!route.topicSlug && !route.reportId && !route.labSlug) {
         setLastHubTab(route.tab);
       }
-      setRoute({
-        tab: 'reports',
+      setRoute((prev) => ({
+        ...prev,
         topicSlug: null,
         passageNumber: null,
         reportId,
         labSlug: null,
-      });
+      }));
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     },
     [route.tab, route.topicSlug, route.reportId, route.labSlug]
@@ -373,9 +440,16 @@ export default function App() {
 
   const handleBackFromReader = useCallback(() => {
     if (route.labSlug) {
-      selectTab('labs');
+      window.history.pushState(null, '', '/labs');
+      setRoute((prev) => ({
+        ...prev,
+        tab: 'vault',
+        vaultSource: 'labs',
+        labSlug: null,
+      }));
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     } else if (route.reportId) {
-      selectTab(lastHubTab === 'payloads' ? 'reports' : lastHubTab);
+      selectTab(lastHubTab);
     } else {
       selectTab('payloads');
     }
@@ -387,32 +461,46 @@ export default function App() {
   }, []);
 
   const openRandomWriteup = useCallback(() => {
+    if (route.tab === 'payloads') {
+      const list = catalog?.topics ?? [];
+      if (list.length > 0) {
+        const picked = list[Math.floor(Math.random() * list.length)];
+        navigateToTopic(picked.slug);
+        return;
+      }
+    }
     const labArts = (labBundle?.articles ?? []).filter((a) => a.hasPoc);
-    if (route.tab === 'labs' && labArts.length > 0) {
+    if (labArts.length > 0) {
       const picked = labArts[Math.floor(Math.random() * labArts.length)];
       navigateToLabArticle(picked.slug, picked.shard);
       return;
     }
     const localReports = (reportsBundle?.reports ?? []).filter((r) => r.hasLocalWriteup);
-    if ((route.tab === 'reports' || route.tab === 'bypasses') && localReports.length > 0) {
+    if (localReports.length > 0) {
       const picked = localReports[Math.floor(Math.random() * localReports.length)];
       navigateToReport(picked.id);
-      return;
-    }
-    const list = catalog?.topics ?? [];
-    if (list.length > 0) {
-      const picked = list[Math.floor(Math.random() * list.length)];
-      navigateToTopic(picked.slug);
     }
   }, [
-    labBundle,
-    catalog,
-    reportsBundle,
     route.tab,
-    navigateToLabArticle,
+    catalog,
+    labBundle,
+    reportsBundle,
     navigateToTopic,
+    navigateToLabArticle,
     navigateToReport,
   ]);
+
+  const handleVaultSourceLoaded = useCallback(
+    (source: Exclude<VaultSourceId, 'all' | 'labs'>, rows: VaultRecord[]) => {
+      setLoadedVaultMap((prev) => (prev[source] ? prev : { ...prev, [source]: rows }));
+    },
+    []
+  );
+
+  const allLoadedVaultRecords = useMemo(
+    () => Object.values(loadedVaultMap).flat(),
+    [loadedVaultMap]
+  );
 
   const bookmarkedIds = useMemo(
     () => new Set(bookmarks.map((b) => b.id)),
@@ -585,7 +673,6 @@ export default function App() {
 
   return (
     <div className="relative min-h-[100dvh] bg-[#040406] text-[#F5F5F2]">
-      {/* Fixed Film Grain & Ethereal Ambient Mesh Layers (GPU-safe) */}
       <div
         aria-hidden="true"
         className="noise-overlay pointer-events-none fixed inset-0 z-30 opacity-[0.026]"
@@ -652,47 +739,10 @@ export default function App() {
             onToggleBookmark={toggleReportBookmark}
             onNotify={showToast}
           />
-        ) : route.tab === 'labs' ? (
-          <LabWriteupsHub
-            labBundle={labBundle}
-            communityBundle={communityBundle}
-            loading={hubsLoading}
-            onOpenLabArticle={navigateToLabArticle}
-          />
-        ) : route.tab === 'reports' ? (
-          <DisclosedReportsHub
-            classes={classes}
-            reportsBundle={reportsBundle}
-            loading={hubsLoading}
-            onOpenReport={navigateToReport}
-          />
-        ) : route.tab === 'bypasses' ? (
-          <BypassLibraryHub
-            bypasses={bypasses}
-            localWriteupIds={localWriteupIds}
-            loading={hubsLoading}
-            onOpenReport={navigateToReport}
-          />
-        ) : route.tab === 'cves' ? (
-          <CveLibraryHub
-            bundle={cveBundle}
-            loading={hubsLoading}
-            onNotify={showToast}
-          />
-        ) : route.tab === 'programs' ? (
-          <ProgramsDirectoryHub
-            bundle={programsBundle}
-            loading={hubsLoading}
-            onOpenReport={navigateToReport}
-          />
-        ) : (
+        ) : route.tab === 'payloads' ? (
           <>
             <ArchiveHero
               catalog={catalog}
-              labArticleCount={labBundle?.totalArticles ?? 214}
-              labPocCount={labBundle?.totalPocBlocks ?? 1196}
-              communityCount={communityBundle?.totalCount ?? 6421}
-              disclosedFullCount={reportsBundle?.fullLocalWriteupCount ?? 431}
               selectedCategory={selectedCategory}
               searchQuery={searchQuery}
               onSelectCategory={setSelectedCategory}
@@ -700,7 +750,6 @@ export default function App() {
               onOpenCommandSearch={() => setCommandSearchOpen(true)}
               onExploreTopics={() => scrollToSection('topics')}
               onOpenRandomTopic={openRandomWriteup}
-              onSelectTab={selectTab}
             />
 
             <TopicDirectorySection
@@ -721,11 +770,37 @@ export default function App() {
               onOpenPassage={navigateToTopic}
             />
           </>
+        ) : route.tab === 'bypasses' ? (
+          <BypassLibraryHub
+            bypasses={bypasses}
+            localWriteupIds={localWriteupIds}
+            loading={hubsLoading}
+            onOpenReport={navigateToReport}
+          />
+        ) : route.tab === 'intel' ? (
+          <IntelHub
+            cveBundle={cveBundle}
+            programsBundle={programsBundle}
+            loading={hubsLoading}
+            initialSubTab={route.intelSubTab}
+            onOpenReport={navigateToReport}
+            onNotify={showToast}
+          />
+        ) : (
+          <WriteupVaultHub
+            manifest={vaultManifest}
+            labArticles={labArticles}
+            initialSource={route.vaultSource}
+            onSourceLoaded={handleVaultSourceLoaded}
+            onOpenReport={navigateToReport}
+            onOpenLabArticle={navigateToLabArticle}
+          />
         )}
       </main>
 
       <ArchiveFooter
         catalog={catalog}
+        manifest={vaultManifest}
         onOpenSearch={() => setCommandSearchOpen(true)}
       />
 
@@ -734,13 +809,14 @@ export default function App() {
         topics={topics}
         entries={searchEntries}
         labArticles={labArticles}
+        vaultRecords={allLoadedVaultRecords}
         reports={reportsBundle?.reports ?? []}
         cves={cveBundle?.cves ?? []}
         onClose={() => setCommandSearchOpen(false)}
         onSelectTopic={navigateToTopic}
         onSelectLabArticle={navigateToLabArticle}
         onSelectReport={navigateToReport}
-        onSelectCveTab={() => selectTab('cves')}
+        onSelectCveTab={() => selectTab('intel')}
       />
 
       <BookmarksDrawer

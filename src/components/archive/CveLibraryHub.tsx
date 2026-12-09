@@ -15,6 +15,7 @@ import { Eyebrow } from '../ui/Eyebrow';
 interface CveLibraryHubProps {
   bundle: CveLibraryBundle | null;
   loading: boolean;
+  embedded?: boolean;
   onNotify: (msg: string) => void;
 }
 
@@ -41,7 +42,12 @@ function CopyCheckBtn({ code, onCopied }: { code: string; onCopied: () => void }
   );
 }
 
-export function CveLibraryHub({ bundle, loading, onNotify }: CveLibraryHubProps) {
+export function CveLibraryHub({
+  bundle,
+  loading,
+  embedded = false,
+  onNotify,
+}: CveLibraryHubProps) {
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -64,25 +70,26 @@ export function CveLibraryHub({ bundle, loading, onNotify }: CveLibraryHubProps)
   }, [cves, filteredCves, selectedId]);
 
   return (
-    <section className="pt-28 pb-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-      <div>
-        <div className="flex flex-wrap items-center gap-2.5 mb-4">
-          <Eyebrow tone="crimson">
-            <Fire size={12} className="text-rose-400" />
-            THE CVE LIBRARY &amp; DETECTION CHECKS
-          </Eyebrow>
-          <Eyebrow tone="emerald">CISA KEV · EPSS · NUCLEI CHECKS</Eyebrow>
+    <div className={embedded ? 'space-y-8' : 'pt-28 pb-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10'}>
+      {!embedded && (
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5 mb-4">
+            <Eyebrow tone="crimson">
+              <Fire size={12} className="text-rose-400" />
+              THE CVE LIBRARY &amp; DETECTION CHECKS
+            </Eyebrow>
+            <Eyebrow tone="emerald">CISA KEV · EPSS · NUCLEI CHECKS</Eyebrow>
+          </div>
+          <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-tight text-[#F4F4F0]">
+            Perpustakaan CVE, Request Verifikasi &amp; Eksploit Publik
+          </h1>
+          <p className="mt-3 text-sm sm:text-base text-zinc-400 max-w-3xl leading-relaxed">
+            Kerentanan CVE pada produk nyata yang aktif dieksploitasi di lapangan, dilengkapi
+            skor CVSS, probabilitas eksploitasi EPSS 30 hari, dampak, langkah mitigasi,
+            request verifikasi, serta indeks PoC publik (Metasploit, Exploit-DB, GitHub).
+          </p>
         </div>
-        <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-tight text-[#F4F4F0]">
-          Perpustakaan CVE, Request Verifikasi &amp; Eksploit Publik
-        </h1>
-        <p className="mt-3 text-sm sm:text-base text-zinc-400 max-w-3xl leading-relaxed">
-          Kerentanan CVE pada produk nyata yang aktif dieksploitasi di lapangan, dilengkapi
-          skor CVSS, probabilitas eksploitasi EPSS 30 hari, dampak, langkah mitigasi,
-          request verifikasi (*detection check*), serta indeks PoC publik (Metasploit,
-          Exploit-DB, GitHub).
-        </p>
-      </div>
+      )}
 
       {/* Global CVE Telemetry */}
       {bundle && bundle.facts.length > 0 && (
@@ -321,6 +328,6 @@ export function CveLibraryHub({ bundle, loading, onNotify }: CveLibraryHubProps)
           )}
         </div>
       </div>
-    </section>
+    </div>
   );
 }

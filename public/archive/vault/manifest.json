@@ -1,0 +1,160 @@
+{
+  "totalWriteups": 27486,
+  "totalVaultRows": 27272,
+  "totalBountyUsd": 25369904.83,
+  "fullOfflineCount": 1768,
+  "labArticleCount": 214,
+  "labPocBlocks": 1196,
+  "localReportWriteupCount": 431,
+  "payloadPassageCount": 1123,
+  "sources": [
+    {
+      "id": "lampungcysec",
+      "label": "LampungCySec",
+      "count": 4723,
+      "bountyUsd": 9507389.75,
+      "description": "4.723 write-up terkurasi dalam 9 kategori dengan metadata payload, attack vector & bypass."
+    },
+    {
+      "id": "labs",
+      "label": "Lab Full PoC",
+      "count": 214,
+      "bountyUsd": 0,
+      "description": "214 artikel riset deep-dive & 1,196 blok PoC penuh tersimpan lokal."
+    },
+    {
+      "id": "hackerone",
+      "label": "HackerOne",
+      "count": 15316,
+      "bountyUsd": 4948114.52,
+      "description": "15.316 laporan publik HackerOne (431 disertai full write-up lokal)."
+    },
+    {
+      "id": "pentesterland",
+      "label": "PentesterLand",
+      "count": 6421,
+      "bountyUsd": 10909727.56,
+      "description": "6.421 arsip write-up bug bounty komunitas lintas program & peneliti."
+    },
+    {
+      "id": "github",
+      "label": "GitHub Curated",
+      "count": 812,
+      "bountyUsd": 4673.0,
+      "description": "Koleksi kurasi Awesome-Bugbounty-Writeups, Bug-Bounty-Reference & Awesome-BB."
+    }
+  ],
+  "lampungCategories": [
+    {
+      "name": "XSS",
+      "count": 1245,
+      "bountyUsd": 2122281.3
+    },
+    {
+      "name": "SQL Injection",
+      "count": 344,
+      "bountyUsd": 759787.0
+    },
+    {
+      "name": "Account Takeover",
+      "count": 610,
+      "bountyUsd": 1829404.7
+    },
+    {
+      "name": "IDOR",
+      "count": 551,
+      "bountyUsd": 1205881.8
+    },
+    {
+      "name": "CSRF",
+      "count": 297,
+      "bountyUsd": 510482.1
+    },
+    {
+      "name": "Denial of Service",
+      "count": 284,
+      "bountyUsd": 385434.7
+    },
+    {
+      "name": "File Disclosure",
+      "count": 402,
+      "bountyUsd": 764421.4
+    },
+    {
+      "name": "GraphQL",
+      "count": 115,
+      "bountyUsd": 201166.2
+    },
+    {
+      "name": "Privilege Escalation",
+      "count": 875,
+      "bountyUsd": 1728530.55
+    }
+  ],
+  "globalCategories": [
+    {
+      "name": "Other",
+      "count": 6145
+    },
+    {
+      "name": "XSS",
+      "count": 5039
+    },
+    {
+      "name": "Auth Bypass",
+      "count": 2922
+    },
+    {
+      "name": "Info Disclosure",
+      "count": 2090
+    },
+    {
+      "name": "RCE",
+      "count": 1922
+    },
+    {
+      "name": "Privilege Escalation",
+      "count": 1576
+    },
+    {
+      "name": "IDOR",
+      "count": 1321
+    },
+    {
+      "name": "CSRF",
+      "count": 1005
+    },
+    {
+      "name": "Account Takeover",
+      "count": 1003
+    },
+    {
+      "name": "File Disclosure",
+      "count": 969
+    },
+    {
+      "name": "SQL Injection",
+      "count": 907
+    },
+    {
+      "name": "Business Logic",
+      "count": 726
+    },
+    {
+      "name": "SSRF",
+      "count": 587
+    },
+    {
+      "name": "Open Redirect",
+      "count": 480
+    },
+    {
+      "name": "Denial of Service",
+      "count": 444
+    },
+    {
+      "name": "GraphQL",
+      "count": 136
+    }
+  ]
+}

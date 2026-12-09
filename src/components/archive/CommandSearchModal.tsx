@@ -3,6 +3,7 @@ import {
   ArrowElbowDownLeft,
   Books,
   Code,
+  Database,
   FileText,
   Fire,
   Flask,
@@ -16,6 +17,7 @@ import type {
   CveDetailEntry,
   LabWriteupSummary,
   ReportSummaryItem,
+  VaultRecord,
 } from '../../types/archive';
 
 interface CommandSearchModalProps {
@@ -23,6 +25,7 @@ interface CommandSearchModalProps {
   topics: ArchiveTopicSummary[];
   entries: ArchiveSearchEntry[];
   labArticles: LabWriteupSummary[];
+  vaultRecords: VaultRecord[];
   reports: ReportSummaryItem[];
   cves: CveDetailEntry[];
   onClose: () => void;
@@ -34,7 +37,7 @@ interface CommandSearchModalProps {
 
 interface SearchHit {
   key: string;
-  kind: 'lab' | 'topic' | 'passage' | 'report' | 'cve';
+  kind: 'vault' | 'lab' | 'topic' | 'passage' | 'report' | 'cve';
   title: string;
   subtitle: string;
   topicSlug?: string;
@@ -42,6 +45,7 @@ interface SearchHit {
   labSlug?: string;
   labShard?: number;
   reportId?: number;
+  externalUrl?: string;
   codeCount?: number;
 }
 
@@ -50,6 +54,7 @@ export function CommandSearchModal({
   topics,
   entries,
   labArticles,
+  vaultRecords,
   reports,
   cves,
   onClose,
@@ -72,7 +77,17 @@ export function CommandSearchModal({
   const hits = useMemo<SearchHit[]>(() => {
     const q = query.trim().toLowerCase();
     if (!q) {
-      const topLabs: SearchHit[] = labArticles.slice(0, 6).map((a) => ({
+      const topVault: SearchHit[] = vaultRecords.slice(0, 5).map((v) => ({
+        key: `v-${v.id}`,
+        kind: 'vault',
+        title: v.title,
+        subtitle: `${v.sourceLabel} · ${v.category}${v.program ? ` · ${v.program}` : ''}${v.bounty ? ` · ${v.bounty}` : ''}`,
+        reportId: v.hasLocalWriteup ? v.reportId : undefined,
+        labSlug: v.labSlug,
+        labShard: v.labShard,
+        externalUrl: v.url,
+      }));
+      const topLabs: SearchHit[] = labArticles.slice(0, 5).map((a) => ({
         key: `lab-${a.slug}`,
         kind: 'lab',
         labSlug: a.slug,
@@ -81,7 +96,7 @@ export function CommandSearchModal({
         subtitle: `Lab Research · ${a.sourceBadge} · ${a.publishedAt}`,
         codeCount: a.codeCount,
       }));
-      const topTopics: SearchHit[] = topics.slice(0, 6).map((t) => ({
+      const topTopics: SearchHit[] = topics.slice(0, 5).map((t) => ({
         key: `topic-${t.slug}`,
         kind: 'topic',
         topicSlug: t.slug,
@@ -89,14 +104,25 @@ export function CommandSearchModal({
         subtitle: `Modul Payload · ${t.passageCount} bab write-up`,
         codeCount: t.codeBlockCount,
       }));
-      const topReps: SearchHit[] = reports.slice(0, 5).map((r) => ({
-        key: `rep-${r.id}`,
-        kind: 'report',
-        reportId: r.id,
-        title: r.title,
-        subtitle: `Bug Bounty WU #${r.id} · ${r.program} · ${r.severity.toUpperCase()}`,
-      }));
-      return [...topLabs, ...topTopics, ...topReps];
+      return [...topVault, ...topLabs, ...topTopics];
+    }
+
+    const vaultMatches: SearchHit[] = [];
+    for (const v of vaultRecords) {
+      if (vaultMatches.length >= 12) break;
+      const hay = `${v.title} ${v.program} ${v.category} ${v.authors} ${v.tags.join(' ')}`.toLowerCase();
+      if (hay.includes(q)) {
+        vaultMatches.push({
+          key: `v-${v.id}`,
+          kind: 'vault',
+          title: v.title,
+          subtitle: `${v.sourceLabel} · ${v.category}${v.program ? ` · ${v.program}` : ''}${v.bounty ? ` · ${v.bounty}` : ''}`,
+          reportId: v.hasLocalWriteup ? v.reportId : undefined,
+          labSlug: v.labSlug,
+          labShard: v.labShard,
+          externalUrl: v.url,
+        });
+      }
     }
 
     const labMatches: SearchHit[] = labArticles
@@ -105,7 +131,7 @@ export function CommandSearchModal({
           .toLowerCase()
           .includes(q)
       )
-      .slice(0, 10)
+      .slice(0, 8)
       .map((a) => ({
         key: `lab-${a.slug}`,
         kind: 'lab',
@@ -130,7 +156,7 @@ export function CommandSearchModal({
 
     const reportMatches: SearchHit[] = [];
     for (const r of reports) {
-      if (reportMatches.length >= 10) break;
+      if (reportMatches.length >= 8) break;
       if (`${r.id} ${r.title} ${r.program} ${r.weakness}`.toLowerCase().includes(q)) {
         reportMatches.push({
           key: `rep-${r.id}`,
@@ -144,7 +170,7 @@ export function CommandSearchModal({
 
     const cveMatches: SearchHit[] = cves
       .filter((c) => `${c.id} ${c.title} ${c.meta}`.toLowerCase().includes(q))
-      .slice(0, 5)
+      .slice(0, 4)
       .map((c) => ({
         key: `cve-${c.id}`,
         kind: 'cve',
@@ -154,7 +180,7 @@ export function CommandSearchModal({
 
     const passageMatches: SearchHit[] = [];
     for (const e of entries) {
-      if (passageMatches.length >= 16) break;
+      if (passageMatches.length >= 12) break;
       const hay = `${e.title} ${e.topic} ${e.preview} ${e.codePreview}`.toLowerCase();
       if (hay.includes(q)) {
         passageMatches.push({
@@ -169,22 +195,31 @@ export function CommandSearchModal({
       }
     }
 
-    return [...labMatches, ...topicMatches, ...reportMatches, ...cveMatches, ...passageMatches];
-  }, [query, labArticles, topics, entries, reports, cves]);
+    return [
+      ...vaultMatches,
+      ...labMatches,
+      ...topicMatches,
+      ...reportMatches,
+      ...cveMatches,
+      ...passageMatches,
+    ];
+  }, [query, vaultRecords, labArticles, topics, entries, reports, cves]);
 
   useEffect(() => {
     setActiveIndex(0);
   }, [query]);
 
   const executeHit = (hit: SearchHit) => {
-    if (hit.kind === 'lab' && hit.labSlug) {
-      onSelectLabArticle(hit.labSlug, hit.labShard);
-    } else if (hit.kind === 'report' && hit.reportId) {
+    if (hit.kind === 'lab' || hit.labSlug) {
+      if (hit.labSlug) onSelectLabArticle(hit.labSlug, hit.labShard);
+    } else if (hit.reportId) {
       onSelectReport(hit.reportId);
     } else if (hit.kind === 'cve') {
       onSelectCveTab();
     } else if (hit.topicSlug) {
       onSelectTopic(hit.topicSlug, hit.passageNumber);
+    } else if (hit.externalUrl) {
+      window.open(hit.externalUrl, '_blank', 'noopener,noreferrer');
     }
     onClose();
   };
@@ -232,7 +267,7 @@ export function CommandSearchModal({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari di Lab Write-Ups, PoC, Payloads, Bug Bounty, atau CVE..."
+              placeholder="Cari di Vault, LampungCySec, Lab PoC, Payloads, atau CVE..."
               className="w-full bg-transparent text-sm sm:text-base text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
             />
             <button
@@ -265,18 +300,22 @@ export function CommandSearchModal({
                     <div className="flex items-start gap-3 min-w-0">
                       <span
                         className={`mt-0.5 w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ring-1 ${
-                          hit.kind === 'lab'
-                            ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30'
-                            : hit.kind === 'topic'
-                              ? 'bg-rose-500/15 text-rose-300 ring-rose-500/30'
-                              : hit.kind === 'report'
-                                ? 'bg-amber-500/15 text-amber-300 ring-amber-500/30'
-                                : hit.kind === 'cve'
-                                  ? 'bg-violet-500/15 text-violet-300 ring-violet-500/30'
-                                  : 'bg-sky-500/12 text-sky-300 ring-sky-500/25'
+                          hit.kind === 'vault'
+                            ? 'bg-rose-500/15 text-rose-300 ring-rose-500/30'
+                            : hit.kind === 'lab'
+                              ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30'
+                              : hit.kind === 'topic'
+                                ? 'bg-sky-500/15 text-sky-300 ring-sky-500/30'
+                                : hit.kind === 'report'
+                                  ? 'bg-amber-500/15 text-amber-300 ring-amber-500/30'
+                                  : hit.kind === 'cve'
+                                    ? 'bg-violet-500/15 text-violet-300 ring-violet-500/30'
+                                    : 'bg-white/[0.08] text-zinc-300 ring-white/[0.15]'
                         }`}
                       >
-                        {hit.kind === 'lab' ? (
+                        {hit.kind === 'vault' ? (
+                          <Database size={16} weight="light" />
+                        ) : hit.kind === 'lab' ? (
                           <Flask size={16} weight="light" />
                         ) : hit.kind === 'topic' ? (
                           <Books size={16} weight="light" />
@@ -316,8 +355,8 @@ export function CommandSearchModal({
           <div className="px-4 py-2.5 bg-black/40 border-t border-white/[0.06] flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
             <span>↑↓ Navigasi · Enter Buka · Esc Tutup</span>
             <span>
-              {labArticles.length} Lab PoC · {entries.length.toLocaleString('id-ID')} Payloads ·{' '}
-              {reports.length.toLocaleString('id-ID')} Reports
+              {vaultRecords.length.toLocaleString('id-ID')} Vault · {labArticles.length} Lab PoC ·{' '}
+              {entries.length.toLocaleString('id-ID')} Payloads
             </span>
           </div>
         </div>
