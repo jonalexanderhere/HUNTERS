@@ -1,49 +1,38 @@
 # Mass Assignment
 
-Source page: https://hexbrainai.com/payloads/Mass%20Assignment
+---
 
-## Overview
+> Kategori: **Auth & Access Logic** · Total Bab: **2** · Sumber: https://hexbrainai.com/payloads/Mass%20Assignment
+
+---
+
+## 1. Overview
 
 > A mass assignment attack is a security vulnerability that occurs when a web application automatically assigns user-supplied input values to properties or variables of a program object. This can become an issue if a user is able to modify attributes they should not have access to, like a user's permissions or an admin flag.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Mass%20Assignment/README.md#mass-assignment
 
-## Methodology
+---
+
+## 2. Methodology
 
 Mass assignment vulnerabilities are most common in web applications that use Object-Relational Mapping (ORM) techniques or functions to map user input to object properties, where properties can be updated all at once instead of individually. Many popular web development frameworks such as Ruby on Rails, Django, and Laravel (PHP) offer this functionality.
 
-For instance, consider a web application that uses an ORM and has a user object with the attributes
-username
-,
-email
-,
-password
-, and
-isAdmin
-. In a normal scenario, a user might be able to update their own username, email, and password through a form, which the server then assigns to the user object.
+For instance, consider a web application that uses an ORM and has a user object with the attributes `username`, `email`, `password`, and `isAdmin`. In a normal scenario, a user might be able to update their own username, email, and password through a form, which the server then assigns to the user object.
 
-However, an attacker may attempt to add an
-isAdmin
-parameter to the incoming data like so:
+However, an attacker may attempt to add an `isAdmin` parameter to the incoming data like so:
 
-json
-6 lines
-Copy
-
-```
+```json
 {
     "username": "attacker",
-    "email": "[email protected]",
+    "email": "attacker@email.com",
     "password": "unsafe_password",
     "isAdmin": true
 }
 ```
 
-If the web application is not checking which parameters are allowed to be updated in this way, it might set the
-isAdmin
-attribute based on the user-supplied input, giving the attacker admin privileges
+If the web application is not checking which parameters are allowed to be updated in this way, it might set the `isAdmin` attribute based on the user-supplied input, giving the attacker admin privileges
 
-Sources:
-- https://hexbrainai.com/cdn-cgi/l/email-protection
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Mass%20Assignment/README.md#methodology

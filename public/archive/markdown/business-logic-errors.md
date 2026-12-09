@@ -1,24 +1,32 @@
 # Business Logic Errors
 
-Source page: https://hexbrainai.com/payloads/Business%20Logic%20Errors
+---
 
-## Overview
+> Kategori: **Auth & Access Logic** · Total Bab: **11** · Sumber: https://hexbrainai.com/payloads/Business%20Logic%20Errors
+
+---
+
+## 1. Overview
 
 > Business logic errors, also known as business logic flaws, are a type of application vulnerability that stems from the application's business logic, which is the part of the program that deals with real-world business rules and processes. These rules could include things like pricing models, transaction limits, or the sequences of operations that need to be followed in a multi-step process.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Business%20Logic%20Errors/README.md#business-logic-errors
 
-## Methodology
+---
+
+## 2. Methodology
 
 Unlike other types of security vulnerabilities like SQL injection or cross-site scripting (XSS), business logic errors do not rely on problems in the code itself (like unfiltered user input). Instead, they take advantage of the normal, intended functionality of the application, but use it in ways that the developer did not anticipate and that have undesired consequences.
 
 Common examples of Business Logic Errors.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Business%20Logic%20Errors/README.md#methodology
 
-## Methodology > Review Feature Testing
+---
+
+## 3. Methodology > Review Feature Testing
 
 - Assess if you can post a product review as a verified reviewer without having purchased the item.
 - Attempt to provide a rating outside of the standard scale, for instance, a 0, 6 or negative number in a 1 to 5 scale system.
@@ -27,10 +35,12 @@ Sources:
 - Investigate the possibility of posting reviews impersonating other users.
 - Attempt Cross-Site Request Forgery (CSRF) on this feature, as it's frequently unprotected by tokens.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Business%20Logic%20Errors/README.md#review-feature-testing
 
-## Methodology > Discount Code Feature Testing
+---
+
+## 4. Methodology > Discount Code Feature Testing
 
 - Try to apply the same discount code multiple times to assess if it's reusable.
 - If the discount code is unique, evaluate for race conditions by applying the same code for two accounts simultaneously.
@@ -38,67 +48,79 @@ Sources:
 - Test for vulnerabilities from missing input sanitization such as XSS, SQL Injection on this feature.
 - Attempt to apply discount codes to non-discounted items by manipulating the server-side request.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Business%20Logic%20Errors/README.md#discount-code-feature-testing
 
-## Methodology > Delivery Fee Manipulation
+---
+
+## 5. Methodology > Delivery Fee Manipulation
 
 - Experiment with negative values for delivery charges to see if it reduces the final amount.
 - Evaluate if free delivery can be activated by modifying parameters.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Business%20Logic%20Errors/README.md#delivery-fee-manipulation
 
-## Methodology > Currency Arbitrage
+---
+
+## 6. Methodology > Currency Arbitrage
 
 - Attempt to pay in one currency, for example, USD, and request a refund in another, like EUR. The difference in conversion rates could result in a profit.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Business%20Logic%20Errors/README.md#currency-arbitrage
 
-## Methodology > Premium Feature Exploitation
+---
+
+## 7. Methodology > Premium Feature Exploitation
 
 - Explore the possibility of accessing premium account-only sections or endpoints without a valid subscription.
 - Purchase a premium feature, cancel it, and see if you can still use it after a refund.
 - Look for true/false values in requests/responses that validate premium access. Use tools like Burp's Match & Replace to alter these values for unauthorized premium access.
 - Review cookies or local storage for variables validating premium access.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Business%20Logic%20Errors/README.md#premium-feature-exploitation
 
-## Methodology > Refund Feature Exploitation
+---
+
+## 8. Methodology > Refund Feature Exploitation
 
 - Purchase a product, ask for a refund, and see if the product remains accessible.
 - Look for opportunities for currency arbitrage.
 - Submit multiple cancellation requests for a subscription to check the possibility of multiple refunds.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Business%20Logic%20Errors/README.md#refund-feature-exploitation
 
-## Methodology > Cart/Wishlist Exploitation
+---
+
+## 9. Methodology > Cart/Wishlist Exploitation
 
 - Test the system by adding products in negative quantities, along with other products, to balance the total.
 - Try to add more of a product than is available.
 - Check if a product in your wishlist or cart can be moved to another user's cart or removed from it.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Business%20Logic%20Errors/README.md#cartwishlist-exploitation
 
-## Methodology > Thread Comment Testing
+---
+
+## 10. Methodology > Thread Comment Testing
 
 - Check if there's a limit to the number of comments on a thread.
 - If a user can only comment once, use race conditions to see if multiple comments can be posted.
 - If the system allows comments by verified or privileged users, try to mimic these parameters and see if you can comment as well.
 - Attempt to post comments impersonating other users.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Business%20Logic%20Errors/README.md#thread-comment-testing
 
-## Methodology > Rounding Error
+---
 
-The report
-hackerone #176461
-describes a business logic flaw in a cryptocurrency platform (using XBT/Bitcoin), where an attacker exploits a rounding error in the internal transfer system to generate money out of nothing.
+## 11. Methodology > Rounding Error
+
+The report [hackerone #176461](https://web.archive.org/web/20170303191338/https://hackerone.com/reports/176461) describes a business logic flaw in a cryptocurrency platform (using XBT/Bitcoin), where an attacker exploits a rounding error in the internal transfer system to generate money out of nothing.
 
 The attacker initiate a transfer of 0.000000005 XBT (0.5 satoshi), this is below the system's minimum precision which is 1 satoshi minimum.
 
@@ -109,6 +131,6 @@ The attacker generated 0.00000001 XBT from nothing, since there's no rate limit,
 
 In this example, instead of rounding and rejecting or enforcing a minimum transfer, it ignores the deduction from the sender and credits the receiver.
 
-Sources:
+**Referensi:**
 - https://web.archive.org/web/20170303191338/https://hackerone.com/reports/176461
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Business%20Logic%20Errors/README.md#rounding-error

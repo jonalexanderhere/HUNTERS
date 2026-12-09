@@ -3,6 +3,7 @@ import {
   Code,
   DownloadSimple,
   FileText,
+  LinkSimple,
   MagnifyingGlass,
   Shuffle,
   Table,
@@ -39,6 +40,7 @@ export function ArchiveHero({
   const passageCount = catalog?.passageCount ?? 1123;
   const codeBlockCount = catalog?.codeBlockCount ?? 1218;
   const tableCount = catalog?.tableCount ?? 109;
+  const referenceCount = catalog?.referenceCount ?? 2366;
 
   return (
     <section
@@ -74,7 +76,7 @@ export function ArchiveHero({
             <Eyebrow tone="emerald">
               {topicCount} MODUL · {passageCount.toLocaleString('id-ID')} WRITE-UP
             </Eyebrow>
-            <Eyebrow>MIT OPEN COLLECTION</Eyebrow>
+            <Eyebrow>{referenceCount.toLocaleString('id-ID')} REFERENSI RISET</Eyebrow>
           </div>
         </Reveal>
 
@@ -89,12 +91,15 @@ export function ArchiveHero({
           <p className="mt-6 max-w-3xl text-base sm:text-lg leading-relaxed text-zinc-400">
             Portal dokumentasi terpusat berisi{' '}
             <span className="text-zinc-100 font-medium">
-              {passageCount.toLocaleString('id-ID')} pembahasan teknis
+              {passageCount.toLocaleString('id-ID')} bab pembahasan teknis
             </span>{' '}
             dalam{' '}
             <span className="text-zinc-100 font-medium">{topicCount} modul topik</span>{' '}
-            lengkap dengan blok kode referensi, tabel metodologi, tautan sumber riset,
-            serta dokumen Markdown siap unduh untuk pembelajaran dan pengujian resmi.
+            lengkap dengan blok kode berformat bersih, tabel metodologi,{' '}
+            <span className="text-zinc-100 font-medium">
+              {referenceCount.toLocaleString('id-ID')} tautan sumber riset
+            </span>
+            , serta paket ekspor lengkap (`.md`, `.json`, `.jsonl`, `.csv`).
           </p>
         </Reveal>
 
@@ -111,7 +116,7 @@ export function ArchiveHero({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Filter cepat modul atau kata kunci write-up (mis. GraphQL, OAuth, JWT, Cache, Methodology)..."
+                placeholder="Filter cepat modul atau kata kunci write-up (mis. IDOR, GraphQL, OAuth, JWT, Cache)..."
                 className="w-full bg-transparent px-3.5 py-4 text-sm sm:text-base text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
               />
               {searchQuery ? (
@@ -159,7 +164,7 @@ export function ArchiveHero({
         </Reveal>
 
         <Reveal delayMs={210}>
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <IslandButton variant="primary" onClick={onExploreTopics}>
               Jelajahi 64 Modul WU
             </IslandButton>
@@ -170,21 +175,41 @@ export function ArchiveHero({
             >
               Baca Modul Acak
             </IslandButton>
-            <a
-              href="/archive/archive-export.csv"
-              download="hunters-writeup-archive.csv"
-              className="inline-flex items-center gap-2 rounded-full bg-transparent text-zinc-300 ring-1 ring-white/[0.1] hover:text-white hover:bg-white/[0.05] px-5 py-2.5 text-sm font-medium transition-colors"
-            >
-              <DownloadSimple size={16} weight="regular" />
-              <span>Unduh Dataset (.csv)</span>
-            </a>
+
+            {/* Full Dataset Formats */}
+            <div className="flex flex-wrap items-center gap-2 pl-1">
+              <a
+                href="/archive/writeups-full.json"
+                download="hunters-writeups-full.json"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] ring-1 ring-white/[0.1] px-3.5 py-2 font-mono-code text-xs text-zinc-300 hover:text-white transition-colors"
+              >
+                <DownloadSimple size={14} />
+                <span>.JSON</span>
+              </a>
+              <a
+                href="/archive/writeups-full.jsonl"
+                download="hunters-writeups-full.jsonl"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] ring-1 ring-white/[0.1] px-3.5 py-2 font-mono-code text-xs text-zinc-300 hover:text-white transition-colors"
+              >
+                <DownloadSimple size={14} />
+                <span>.JSONL</span>
+              </a>
+              <a
+                href="/archive/archive-export.csv"
+                download="hunters-writeups-full.csv"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] ring-1 ring-white/[0.1] px-3.5 py-2 font-mono-code text-xs text-zinc-300 hover:text-white transition-colors"
+              >
+                <DownloadSimple size={14} />
+                <span>.CSV</span>
+              </a>
+            </div>
           </div>
         </Reveal>
 
         {/* Archive Telemetry Strip */}
         <Reveal delayMs={260}>
           <BezelCard className="mt-14" innerClassName="p-5 sm:p-7">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-7">
               <div className="flex flex-col justify-between gap-1.5">
                 <span className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-zinc-500">
                   Modul Topik
@@ -196,11 +221,11 @@ export function ArchiveHero({
                   </p>
                 </div>
                 <span className="font-mono-code text-xs text-zinc-500">
-                  Dokumen Markdown penuh per topik
+                  64 file .md bersih
                 </span>
               </div>
 
-              <div className="flex flex-col justify-between gap-1.5 lg:border-l lg:border-white/[0.06] lg:pl-8">
+              <div className="flex flex-col justify-between gap-1.5 lg:border-l lg:border-white/[0.06] lg:pl-7">
                 <span className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-zinc-500">
                   Total Bab Write-Up
                 </span>
@@ -211,13 +236,13 @@ export function ArchiveHero({
                   </p>
                 </div>
                 <span className="font-mono-code text-xs text-zinc-500">
-                  Terindeks untuk pencarian instan
+                  100% terindeks penuh
                 </span>
               </div>
 
-              <div className="flex flex-col justify-between gap-1.5 lg:border-l lg:border-white/[0.06] lg:pl-8">
+              <div className="flex flex-col justify-between gap-1.5 lg:border-l lg:border-white/[0.06] lg:pl-7">
                 <span className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-                  Blok Kode &amp; Snippet
+                  Blok Kode
                 </span>
                 <div className="flex items-center gap-2.5">
                   <Code size={20} weight="light" className="text-emerald-400" />
@@ -226,11 +251,11 @@ export function ArchiveHero({
                   </p>
                 </div>
                 <span className="font-mono-code text-xs text-zinc-500">
-                  Siap salin 1-klik di setiap bab
+                  Nomor baris + salin 1-klik
                 </span>
               </div>
 
-              <div className="flex flex-col justify-between gap-1.5 lg:border-l lg:border-white/[0.06] lg:pl-8">
+              <div className="flex flex-col justify-between gap-1.5 lg:border-l lg:border-white/[0.06] lg:pl-7">
                 <span className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-zinc-500">
                   Tabel Referensi
                 </span>
@@ -241,7 +266,22 @@ export function ArchiveHero({
                   </p>
                 </div>
                 <span className="font-mono-code text-xs text-zinc-500">
-                  Matriks perbandingan &amp; parameter
+                  Format kode inline utuh
+                </span>
+              </div>
+
+              <div className="flex flex-col justify-between gap-1.5 lg:border-l lg:border-white/[0.06] lg:pl-7 col-span-2 lg:col-span-1">
+                <span className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-zinc-500">
+                  Sumber Eksternal
+                </span>
+                <div className="flex items-center gap-2.5">
+                  <LinkSimple size={20} weight="light" className="text-violet-300" />
+                  <p className="font-display text-2xl sm:text-3xl font-semibold text-zinc-100 tabular-nums">
+                    {referenceCount.toLocaleString('id-ID')}
+                  </p>
+                </div>
+                <span className="font-mono-code text-xs text-zinc-500">
+                  Semua tautan disertakan
                 </span>
               </div>
             </div>

@@ -1,124 +1,149 @@
 # Web Cache Deception
 
-Source page: https://hexbrainai.com/payloads/Web%20Cache%20Deception
+---
 
-## Overview
+> Kategori: **Network & Infrastructure** · Total Bab: **8** · Sumber: https://hexbrainai.com/payloads/Web%20Cache%20Deception
+
+---
+
+## 1. Overview
 
 > Web Cache Deception (WCD) is a security vulnerability that occurs when a web server or caching proxy misinterprets a client's request for a web resource and subsequently serves a different resource, which may often be more sensitive or private, after caching it.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Web%20Cache%20Deception/README.md#web-cache-deception
 
-## Tools
+---
 
-- PortSwigger/param-miner - Web Cache Poisoning Burp Extension
+## 2. Tools
 
-Sources:
+- [PortSwigger/param-miner](https://github.com/PortSwigger/param-miner) - Web Cache Poisoning Burp Extension
+
+**Referensi:**
 - https://github.com/PortSwigger/param-miner
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Web%20Cache%20Deception/README.md#tools
 
-## Methodology
+---
+
+## 3. Methodology
 
 Example of Web Cache Deception:
 
-Imagine an attacker lures a logged-in victim into accessing
-http://www.example.com/home.php/non-existent.css
+Imagine an attacker lures a logged-in victim into accessing `http://www.example.com/home.php/non-existent.css`
 
-1. The victim's browser requests the resource http://www.example.com/home.php/non-existent.css
+1. The victim's browser requests the resource `http://www.example.com/home.php/non-existent.css`
 2. The requested resource is searched for in the cache server, but it's not found (resource not in cache).
 3. The request is then forwarded to the main server.
-4. The main server returns the content of http://www.example.com/home.php , most probably with HTTP caching headers that instruct not to cache this page.
+4. The main server returns the content of `http://www.example.com/home.php`, most probably with HTTP caching headers that instruct not to cache this page.
 5. The response passes through the cache server.
 6. The cache server identifies that the file has a CSS extension.
 7. Under the cache directory, the cache server creates a directory named home.php and caches the imposter "CSS" file (non-existent.css) inside it.
-8. When the attacker requests http://www.example.com/home.php/non-existent.css , the request is sent to the cache server, and the cache server returns the cached file with the victim's sensitive home.php data.
+8. When the attacker requests `http://www.example.com/home.php/non-existent.css`, the request is sent to the cache server, and the cache server returns the cached file with the victim's sensitive `home.php` data.
 
-[image
-: WCD Demonstration
-]
+[image : WCD Demonstration ]
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Web%20Cache%20Deception/README.md#methodology
 
-## Methodology > Caching Sensitive Data
+---
 
-Example 1
-- Web Cache Deception on PayPal Home Page
+## 4. Methodology > Caching Sensitive Data
 
-1. Normal browsing, visit home : https://www.example.com/myaccount/home/
-2. Open the malicious link : https://www.example.com/myaccount/home/malicious.css
+**Example 1** - Web Cache Deception on PayPal Home Page
+
+1. Normal browsing, visit home : `https://www.example.com/myaccount/home/`
+2. Open the malicious link : `https://www.example.com/myaccount/home/malicious.css`
 3. The page is displayed as /home and the cache is saving the page
-4. Open a private tab with the previous URL : https://www.example.com/myaccount/home/malicious.css
+4. Open a private tab with the previous URL : `https://www.example.com/myaccount/home/malicious.css`
 5. The content of the cache is displayed
 
-Video of the attack by Omer Gil - Web Cache Deception Attack in PayPal Home Page
-[image
-: DEMO
-]
+Video of the attack by Omer Gil - Web Cache Deception Attack in PayPal Home Page [[[image : DEMO ]](https://i.vimeocdn.com/video/674856618-f9bac811a4c7bcf635c4eff51f68a50e3d5532ca5cade3db784c6d178b94d09a-d)](https://vimeo.com/249130093)
 
-Example 2
-- Web Cache Deception on OpenAI
+**Example 2** - Web Cache Deception on OpenAI
 
-1. Attacker crafts a dedicated .css path of the /api/auth/session endpoint.
+1. Attacker crafts a dedicated .css path of the `/api/auth/session` endpoint.
 2. Attacker distributes the link
 3. Victims visit the legitimate link.
 4. Response is cached.
 5. Attacker harvests JWT Credentials.
 
-Sources:
+**Referensi:**
 - https://vimeo.com/249130093
 - https://i.vimeocdn.com/video/674856618-f9bac811a4c7bcf635c4eff51f68a50e3d5532ca5cade3db784c6d178b94d09a-d
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Web%20Cache%20Deception/README.md#caching-sensitive-data
 
-## Methodology > Caching Custom JavaScript
+---
 
-1. Find an un-keyed input for a Cache Poisoning javascript 8 lines Copy 1 2 3 4 5 6 7 8 Values : User - Agent Values : Cookie Header : X- Forwarded - Host Header : X- Host Header : X- Forwarded - Server Header : X- Forwarded - Scheme (header; also in combination with X- Forwarded - Host ) Header : X- Original - URL ( Symfony ) Header : X- Rewrite - URL ( Symfony )
-2. Cache poisoning attack - Example for X-Forwarded-Host un-keyed input (remember to use a buster to only cache this webpage instead of the main page of the website) javascript 8 lines Copy 1 2 3 4 5 6 7 8 GET /test?buster= 123 HTTP / 1.1 Host : target. com X- Forwarded - Host : test "><script>alert(1)</script> HTTP/1.1 200 OK Cache-Control: public, no-cache [..] <meta property=" og :image " content=" https : //test"><script>alert(1)</script>">
+## 5. Methodology > Caching Custom JavaScript
 
-Sources:
+1. Find an un-keyed input for a Cache Poisoning
+   ```javascript
+   Values: User-Agent
+   Values: Cookie
+   Header: X-Forwarded-Host
+   Header: X-Host
+   Header: X-Forwarded-Server
+   Header: X-Forwarded-Scheme (header; also in combination with X-Forwarded-Host)
+   Header: X-Original-URL (Symfony)
+   Header: X-Rewrite-URL (Symfony)
+   ```
+2. Cache poisoning attack - Example for `X-Forwarded-Host` un-keyed input (remember to use a buster to only cache this webpage instead of the main page of the website)
+   ```javascript
+   GET /test?buster=123 HTTP/1.1
+   Host: target.com
+   X-Forwarded-Host: test"><script>alert(1)</script>
+   
+   HTTP/1.1 200 OK
+   Cache-Control: public, no-cache
+   [..]
+   <meta property="og:image" content="https://test"><script>alert(1)</script>">
+   ```
+
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Web%20Cache%20Deception/README.md#caching-custom-javascript
 
-## Tricks
+---
+
+## 6. Tricks
 
 The following URL format are a good starting point to check for "cache" feature.
 
-- https://example.com/app/conversation/.js?test
-- https://example.com/app/conversation/;.js
-- https://example.com/home.php/non-existent.css
+- `https://example.com/app/conversation/.js?test`
+- `https://example.com/app/conversation/;.js`
+- `https://example.com/home.php/non-existent.css`
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Web%20Cache%20Deception/README.md#tricks
 
-## Detecting Web Cache Deception
+---
 
-1. Detecting delimiter discrepancies: /path/<dynamic-resource>;<static-resource> For example: /settings/profile;script.js If the origin server uses ; as a delimiter but the cache isn't The cache interprets the path as: /settings/profile;script.js The origin server interprets the path as: /settings/profile For more delimiter characters: see Web cache deception lab delimiter list
-2. Detecting normalization: /wcd/..%2fprofile If the origin server resolved the path traversal sequence but the cache isn't The cache interprets the path as: /wcd/..%2fprofile The origin server interprets the path as: /profile
+## 7. Detecting Web Cache Deception
 
-Sources:
+1. Detecting delimiter discrepancies: `/path/<dynamic-resource>;<static-resource>`
+   - For example: `/settings/profile;script.js`
+   - If the origin server uses `;` as a delimiter but the cache isn't
+   - The cache interprets the path as: `/settings/profile;script.js`
+   - The origin server interprets the path as: `/settings/profile`
+   - For more delimiter characters: see [Web cache deception lab delimiter list](https://portswigger.net/web-security/web-cache-deception/wcd-lab-delimiter-list)
+2. Detecting normalization: `/wcd/..%2fprofile`
+   - If the origin server resolved the path traversal sequence but the cache isn't
+   - The cache interprets the path as: `/wcd/..%2fprofile`
+   - The origin server interprets the path as: `/profile`
+
+**Referensi:**
 - https://portswigger.net/web-security/web-cache-deception/wcd-lab-delimiter-list
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Web%20Cache%20Deception/README.md#detecting-web-cache-deception
 
-## CloudFlare Caching
+---
 
-CloudFlare caches the resource when the
-Cache-Control
-header is set to
-public
-and
-max-age
-is greater than 0.
+## 8. CloudFlare Caching
+
+CloudFlare caches the resource when the `Cache-Control` header is set to `public` and `max-age` is greater than 0.
 
 - The Cloudflare CDN does not cache HTML by default
-- Cloudflare only caches based on file extension and not by MIME type: cloudflare/default-cache-behavior
+- Cloudflare only caches based on file extension and not by MIME type: [cloudflare/default-cache-behavior](https://developers.cloudflare.com/cache/about/default-cache-behavior/)
 
-In Cloudflare CDN, one can implement a
-Cache Deception Armor
-, it is not enabled by default.
-When the
-Cache Deception Armor
-is enabled, the rule will verify a URL's extension matches the returned
-Content-Type
-.
+In Cloudflare CDN, one can implement a `Cache Deception Armor`, it is not enabled by default. When the `Cache Deception Armor` is enabled, the rule will verify a URL's extension matches the returned `Content-Type`.
 
 CloudFlare has a list of default extensions that gets cached behind their Load Balancers.
 
@@ -137,9 +162,9 @@ Exceptions and bypasses:
 
 - If the returned Content-Type is application/octet-stream, the extension does not matter because that is typically a signal to instruct the browser to save the asset instead of to display it.
 - Cloudflare allows .jpg to be served as image/webp or .gif as video/webm and other cases that we think are unlikely to be attacks.
-- Bypassing Cache Deception Armor using .avif extension file - fixed
+- [Bypassing Cache Deception Armor using .avif extension file - fixed](https://hackerone.com/reports/1391635)
 
-Sources:
+**Referensi:**
 - https://developers.cloudflare.com/cache/about/default-cache-behavior/
 - https://hackerone.com/reports/1391635
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Web%20Cache%20Deception/README.md#cloudflare-caching

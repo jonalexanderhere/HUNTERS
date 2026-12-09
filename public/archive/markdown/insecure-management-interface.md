@@ -1,29 +1,43 @@
 # Insecure Management Interface
 
-Source page: https://hexbrainai.com/payloads/Insecure%20Management%20Interface
+---
 
-## Overview
+> Kategori: **Network & Infrastructure** · Total Bab: **2** · Sumber: https://hexbrainai.com/payloads/Insecure%20Management%20Interface
 
-> Insecure Management Interface refers to vulnerabilities in administrative interfaces used for managing servers, applications, databases, or network devices. These interfaces often control sensitive settings and can have powerful access to system configurations, making them prime targets for attackers.
-> Insecure Management Interfaces may lack proper security measures, such as strong authentication, encryption, or IP restrictions, allowing unauthorized users to potentially gain control over critical systems. Common issues include using default credentials, unencrypted communications, or exposing the interface to the public internet.
+---
 
-Sources:
+## 1. Overview
+
+> Insecure Management Interface refers to vulnerabilities in administrative interfaces used for managing servers, applications, databases, or network devices. These interfaces often control sensitive settings and can have powerful access to system configurations, making them prime targets for attackers. Insecure Management Interfaces may lack proper security measures, such as strong authentication, encryption, or IP restrictions, allowing unauthorized users to potentially gain control over critical systems. Common issues include using default credentials, unencrypted communications, or exposing the interface to the public internet.
+
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Insecure%20Management%20Interface/README.md#insecure-management-interface
 
-## Methodology
+---
+
+## 2. Methodology
 
 Insecure Management Interface vulnerabilities arise when administrative interfaces of systems or applications are improperly secured, allowing unauthorized or malicious users to gain access, modify configurations, or exploit sensitive operations. These interfaces are often critical for maintaining, monitoring, and controlling systems and must be secured rigorously.
 
-- Lack of Authentication or Weak Authentication: Interfaces accessible without requiring credentials. Use of default or weak credentials (e.g., admin/admin). ps1 Copy nuclei -t http/default-logins -u https://example.com
-- Exposure to the Public Internet ps1 2 lines Copy 1 2 nuclei -t http/exposed-panels -u https://example.com nuclei -t http/exposures -u https://example.com
+- Lack of Authentication or Weak Authentication:
+  - Interfaces accessible without requiring credentials.
+  - Use of default or weak credentials (e.g., admin/admin).
+
+  ```shell
+  nuclei -t http/default-logins -u https://example.com
+  ```
+- Exposure to the Public Internet
+  ```shell
+  nuclei -t http/exposed-panels -u https://example.com
+  nuclei -t http/exposures -u https://example.com
+  ```
 - Sensitive data transmitted over plain HTTP or other unencrypted protocols
 
-Examples
-:
+**Examples**:
 
-- Network Devices : Routers, switches, or firewalls with default credentials or unpatched vulnerabilities.
-- Web Applications : Admin panels without authentication or exposed via predictable URLs (e.g., /admin).
-- Cloud Services : API endpoints without proper authentication or overly permissive roles.
+- **Network Devices**: Routers, switches, or firewalls with default credentials or unpatched vulnerabilities.
+- **Web Applications**: Admin panels without authentication or exposed via predictable URLs (e.g., /admin).
+- **Cloud Services**: API endpoints without proper authentication or overly permissive roles.
 
-Sources:
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Insecure%20Management%20Interface/README.md#methodology

@@ -45,6 +45,16 @@ export function TopicDirectorySection({
   onToggleTopicBookmark,
 }: TopicDirectorySectionProps) {
   const [sortMode, setSortMode] = useState<SortMode>('passages');
+  const [expandedTopicSlugs, setExpandedTopicSlugs] = useState<Set<string>>(new Set());
+
+  const toggleExpandChapters = (slug: string) => {
+    setExpandedTopicSlugs((prev) => {
+      const next = new Set(prev);
+      if (next.has(slug)) next.delete(slug);
+      else next.add(slug);
+      return next;
+    });
+  };
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { All: topics.length };
@@ -60,7 +70,7 @@ export function TopicDirectorySection({
       .filter((t) => {
         if (selectedCategory !== 'All' && t.category !== selectedCategory) return false;
         if (!q) return true;
-        const hay = `${t.topic} ${t.category} ${t.preview} ${t.sampleTitles.join(' ')}`.toLowerCase();
+        const hay = `${t.topic} ${t.category} ${t.preview} ${t.allTitles.join(' ')}`.toLowerCase();
         return hay.includes(q);
       })
       .sort((a, b) => {
@@ -80,14 +90,14 @@ export function TopicDirectorySection({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div>
             <Eyebrow tone="crimson" className="mb-3">
-              01 // KATALOG MODUL WRITE-UP
+              01 // KATALOG LENGKAP 64 MODUL WRITE-UP
             </Eyebrow>
             <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-[#F4F4F0]">
-              Direktori Topik &amp; Modul Bahasan
+              Direktori Semua Topik &amp; Sub-Bab
             </h2>
             <p className="mt-2 text-sm sm:text-base text-zinc-400 max-w-2xl">
-              Pilih modul untuk membaca rangkaian bab write-up lengkap, menyalin blok kode,
-              atau mengunduh dokumentasi Markdown asli.
+              Seluruh 64 modul topik beserta daftar lengkap bab di dalamnya. Klik judul modul
+              atau nomor bab mana pun untuk langsung membuka pembahasannya.
             </p>
           </div>
 
@@ -157,7 +167,11 @@ export function TopicDirectorySection({
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {filteredTopics.map((item) => {
               const isSaved = bookmarkedTopicSlugs.has(item.slug);
+              const isExpanded = expandedTopicSlugs.has(item.slug);
               const badgeStyle = CATEGORY_BADGE_STYLES[item.category];
+              const displayedTitles = isExpanded
+                ? item.allTitles
+                : item.allTitles.slice(0, 4);
 
               return (
                 <BezelCard
@@ -217,23 +231,29 @@ export function TopicDirectorySection({
                       </p>
                     )}
 
-                    {item.sampleTitles.length > 0 && (
+                    {item.allTitles.length > 0 && (
                       <div className="mt-4 flex flex-wrap gap-1.5">
-                        {item.sampleTitles.slice(0, 3).map((sub, idx) => (
+                        {displayedTitles.map((sub, idx) => (
                           <button
                             key={`${item.slug}-sub-${idx}`}
                             type="button"
                             onClick={() => onOpenTopic(item.slug, idx + 1)}
                             className="max-w-full truncate rounded-lg bg-white/[0.035] hover:bg-white/[0.08] ring-1 ring-white/[0.07] px-2.5 py-1 font-mono-code text-[11px] text-zinc-300 hover:text-white transition-colors cursor-pointer"
-                            title={`Buka bab: ${sub}`}
+                            title={`Buka bab #${idx + 1}: ${sub}`}
                           >
                             #{idx + 1} {sub}
                           </button>
                         ))}
-                        {item.passageCount > 3 && (
-                          <span className="rounded-lg bg-white/[0.02] px-2 py-1 font-mono-code text-[11px] text-zinc-500">
-                            +{item.passageCount - 3} bab lainnya
-                          </span>
+                        {item.allTitles.length > 4 && (
+                          <button
+                            type="button"
+                            onClick={() => toggleExpandChapters(item.slug)}
+                            className="rounded-lg bg-rose-500/10 hover:bg-rose-500/20 ring-1 ring-rose-500/25 px-2.5 py-1 font-mono-code text-[11px] text-rose-300 transition-colors cursor-pointer"
+                          >
+                            {isExpanded
+                              ? 'Ringkas daftar bab'
+                              : `+${item.allTitles.length - 4} bab lainnya (Lihat semua)`}
+                          </button>
                         )}
                       </div>
                     )}

@@ -49,7 +49,7 @@ export function CommandSearchModal({
   const hits = useMemo<SearchHit[]>(() => {
     const q = query.trim().toLowerCase();
     if (!q) {
-      return topics.slice(0, 12).map((t) => ({
+      return topics.slice(0, 16).map((t) => ({
         key: `topic-${t.slug}`,
         kind: 'topic',
         topicSlug: t.slug,
@@ -61,8 +61,8 @@ export function CommandSearchModal({
     }
 
     const topicMatches: SearchHit[] = topics
-      .filter((t) => `${t.topic} ${t.category}`.toLowerCase().includes(q))
-      .slice(0, 6)
+      .filter((t) => `${t.topic} ${t.category} ${t.allTitles.join(' ')}`.toLowerCase().includes(q))
+      .slice(0, 8)
       .map((t) => ({
         key: `topic-${t.slug}`,
         kind: 'topic',
@@ -75,8 +75,8 @@ export function CommandSearchModal({
 
     const passageMatches: SearchHit[] = [];
     for (const e of entries) {
-      if (passageMatches.length >= 24) break;
-      const hay = `${e.title} ${e.topic} ${e.preview}`.toLowerCase();
+      if (passageMatches.length >= 35) break;
+      const hay = `${e.title} ${e.topic} ${e.preview} ${e.codePreview}`.toLowerCase();
       if (hay.includes(q)) {
         passageMatches.push({
           key: `p-${e.id}`,
@@ -142,7 +142,7 @@ export function CommandSearchModal({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ketik judul modul, bab write-up, protokol, atau teknik..."
+            placeholder="Ketik judul modul, bab write-up, sintaks kode, atau protokol..."
             className="w-full bg-transparent text-sm sm:text-base text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
           />
           <button

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,9 +18,11 @@ import {
 } from '@phosphor-icons/react';
 import { loadTopicMarkdown } from '../../lib/archiveApi';
 import type {
+  ArchiveContentBlock,
   ArchivePassage,
   ArchiveTopicDetail,
   ArchiveTopicSummary,
+  InlineNode,
 } from '../../types/archive';
 import { BezelCard } from '../ui/BezelCard';
 import { Eyebrow } from '../ui/Eyebrow';
@@ -77,39 +79,236 @@ function CopyCodeButton({
   );
 }
 
-function renderFormattedText(rawText: string) {
-  const blocks = rawText
-    .split(/\n{2,}/)
-    .map((b) => b.trim())
-    .filter(Boolean);
+function RenderInlines({ nodes }: { nodes: InlineNode[] }) {
+  return (
+    <>
+      {nodes.map((node, idx) => {
+        switch (node.t) {
+          case 'text':
+            return <Fragment key={idx}>{node.v}</Fragment>;
+          case 'br':
+            return <br key={idx} />;
+          case 'code':
+            return (
+              <code
+                key={idx}
+                className="inline rounded-md bg-white/[0.07] ring-1 ring-white/[0.11] px-1.5 py-0.5 font-mono-code text-[12.5px] text-rose-200 break-all"
+              >
+                {node.v}
+              </code>
+            );
+          case 'strong':
+            return (
+              <strong key={idx} className="font-semibold text-zinc-100">
+                <RenderInlines nodes={node.c} />
+              </strong>
+            );
+          case 'em':
+            return (
+              <em key={idx} className="italic text-zinc-200">
+                <RenderInlines nodes={node.c} />
+              </em>
+            );
+          case 'link':
+            return (
+              <a
+                key={idx}
+                href={node.href}
+                target="_blank"
+                rel="noreferrer"
+                className="text-sky-300 hover:text-sky-200 underline decoration-sky-400/40 underline-offset-4 break-words"
+              >
+                <RenderInlines nodes={node.c} />
+              </a>
+            );
+          default:
+            return null;
+        }
+      })}
+    </>
+  );
+}
 
-  if (blocks.length === 0) return null;
+function CodeBlockCard({
+  language,
+  code,
+  onNotify,
+}: {
+  language: string;
+  code: string;
+  onNotify: (msg: string) => void;
+}) {
+  const lines = code.split('\n');
+  const displayLang = (language || 'code').toUpperCase();
 
   return (
-    <div className="space-y-3 text-sm sm:text-[15px] leading-relaxed text-zinc-300">
+    <div className="rounded-2xl bg-[#060609] ring-1 ring-white/[0.11] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+      <div className="flex items-center justify-between px-3.5 py-2 bg-white/[0.035] border-b border-white/[0.07]">
+        <div className="flex items-center gap-2 font-mono-code text-[11px]">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/12 text-emerald-300 ring-1 ring-emerald-500/25 px-2 py-0.5 text-[10px] font-semibold">
+            <Code size={12} />
+            {displayLang}
+          </span>
+          <span className="text-zinc-500">
+            {lines.length} {lines.length === 1 ? 'baris' : 'baris'}
+          </span>
+        </div>
+        <CopyCodeButton
+          content={code}
+          label="Salin Kode"
+          onCopied={() => onNotify(`Kode (${displayLang}) disalin ke clipboard`)}
+        />
+      </div>
+
+      <div className="overflow-x-auto">
+        <div className="flex min-w-full py-3.5 px-3 font-mono-code text-xs sm:text-[13px] leading-6">
+          <div
+            aria-hidden="true"
+            className="select-none pr-3.5 mr-3.5 text-right text-zinc-600 border-r border-white/[0.06] shrink-0"
+          >
+            {lines.map((_, i) => (
+              <div key={i}>{i + 1}</div>
+            ))}
+          </div>
+          <pre className="flex-1 text-zinc-100 whitespace-pre">
+            <code>{code}</code>
+          </pre>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RenderBlocks({
+  blocks,
+  onNotify,
+  nested = false,
+}: {
+  blocks: ArchiveContentBlock[];
+  onNotify: (msg: string) => void;
+  nested?: boolean;
+}) {
+  return (
+    <div className={nested ? 'space-y-2.5' : 'space-y-4'}>
       {blocks.map((block, idx) => {
-        const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
-        const isBulletList =
-          lines.length > 1 && lines.every((l) => /^[-*•]\s+/.test(l));
+        switch (block.type) {
+          case 'paragraph':
+            return (
+              <p
+                key={idx}
+                className="text-sm sm:text-[15px] leading-7 text-zinc-300 break-words"
+              >
+                <RenderInlines nodes={block.inlines} />
+              </p>
+            );
 
-        if (isBulletList) {
-          return (
-            <ul key={idx} className="list-disc pl-5 space-y-1.5 text-zinc-300">
-              {lines.map((line, lIdx) => (
-                <li key={lIdx}>{line.replace(/^[-*•]\s+/, '')}</li>
-              ))}
-            </ul>
-          );
+          case 'hr':
+            return <hr key={idx} className="border-white/[0.08] my-3" />;
+
+          case 'blockquote':
+            return (
+              <blockquote
+                key={idx}
+                className="border-l-2 border-rose-400/75 bg-white/[0.025] rounded-r-2xl pl-4 pr-4 py-3 text-zinc-300"
+              >
+                <RenderBlocks blocks={block.blocks} onNotify={onNotify} nested />
+              </blockquote>
+            );
+
+          case 'list':
+            if (block.ordered) {
+              return (
+                <ol key={idx} className="space-y-3">
+                  {block.items.map((itemBlocks, itemIdx) => (
+                    <li key={itemIdx} className="flex items-start gap-3">
+                      <span className="mt-1 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-rose-500/15 ring-1 ring-rose-500/30 px-1.5 font-mono-code text-[11px] font-semibold text-rose-300 shrink-0">
+                        {itemIdx + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <RenderBlocks blocks={itemBlocks} onNotify={onNotify} nested />
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              );
+            }
+            return (
+              <ul key={idx} className="space-y-2.5">
+                {block.items.map((itemBlocks, itemIdx) => (
+                  <li key={itemIdx} className="flex items-start gap-3">
+                    <span className="mt-2.5 h-1.5 w-1.5 rounded-full bg-rose-400/80 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <RenderBlocks blocks={itemBlocks} onNotify={onNotify} nested />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            );
+
+          case 'code':
+            return (
+              <CodeBlockCard
+                key={idx}
+                language={block.language}
+                code={block.code}
+                onNotify={onNotify}
+              />
+            );
+
+          case 'table':
+            return (
+              <div
+                key={idx}
+                className="overflow-x-auto rounded-2xl ring-1 ring-white/[0.1] bg-[#07070A]"
+              >
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  {block.headers.length > 0 && (
+                    <thead>
+                      <tr className="border-b border-white/[0.1] bg-white/[0.04]">
+                        {block.headers.map((hdr, hIdx) => (
+                          <th
+                            key={hIdx}
+                            className="px-4 py-3 font-mono-code text-[11px] uppercase tracking-wider text-zinc-200 font-semibold"
+                          >
+                            <RenderInlines nodes={hdr} />
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                  )}
+                  <tbody className="divide-y divide-white/[0.06]">
+                    {block.rows.map((row, rIdx) => (
+                      <tr
+                        key={rIdx}
+                        className="hover:bg-white/[0.025] transition-colors"
+                      >
+                        {row.map((cell, cIdx) => (
+                          <td
+                            key={cIdx}
+                            className="px-4 py-2.5 text-zinc-300 text-xs sm:text-[13.5px] leading-relaxed break-words align-top"
+                          >
+                            <RenderInlines nodes={cell} />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
+
+          default:
+            return null;
         }
-
-        return (
-          <p key={idx} className="whitespace-pre-line break-words">
-            {block}
-          </p>
-        );
       })}
     </div>
   );
+}
+
+function passageMatchesQuery(passage: ArchivePassage, q: string): boolean {
+  if (passage.title.toLowerCase().includes(q)) return true;
+  const serialized = JSON.stringify(passage.blocks).toLowerCase();
+  return serialized.includes(q);
 }
 
 export function WriteupReaderView({
@@ -159,7 +358,7 @@ export function WriteupReaderView({
         if (!cancelled) setRawMarkdown(txt);
       })
       .catch(() => {
-        if (!cancelled) setRawMarkdown('Dokumen Markdown mentah tidak ditemukan.');
+        if (!cancelled) setRawMarkdown('Dokumen Markdown tidak ditemukan.');
       })
       .finally(() => {
         if (!cancelled) setMdLoading(false);
@@ -173,10 +372,7 @@ export function WriteupReaderView({
     if (!topic) return [];
     const q = chapterFilter.trim().toLowerCase();
     if (!q) return topic.passages;
-    return topic.passages.filter((p) => {
-      const hay = `${p.title} ${p.text} ${p.codeBlocks.join(' ')}`.toLowerCase();
-      return hay.includes(q);
-    });
+    return topic.passages.filter((p) => passageMatchesQuery(p, q));
   }, [topic, chapterFilter]);
 
   const { prevTopic, nextTopic } = useMemo(() => {
@@ -485,7 +681,7 @@ export function WriteupReaderView({
                 <div className="flex items-center gap-2">
                   <FileMd size={18} className="text-rose-400" />
                   <span className="font-mono-code text-xs text-zinc-200">
-                    {topic.slug}.md
+                    {topic.slug}.md (Clean Formatted)
                   </span>
                 </div>
                 {rawMarkdown && (
@@ -586,113 +782,30 @@ export function WriteupReaderView({
                       </div>
                     </div>
 
-                    {/* Prose Text */}
-                    {passage.text && renderFormattedText(passage.text)}
-
-                    {/* Reference Tables */}
-                    {passage.tables.length > 0 && (
-                      <div className="space-y-4">
-                        {passage.tables.map((tbl, tIdx) => {
-                          if (!tbl || tbl.length === 0) return null;
-                          const headerRow = tbl[0];
-                          const bodyRows = tbl.slice(1);
-                          return (
-                            <div
-                              key={tIdx}
-                              className="overflow-x-auto rounded-2xl ring-1 ring-white/[0.1] bg-[#07070A]"
-                            >
-                              <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                                <thead>
-                                  <tr className="border-b border-white/[0.1] bg-white/[0.04]">
-                                    {headerRow.map((cell, cIdx) => (
-                                      <th
-                                        key={cIdx}
-                                        className="px-4 py-3 font-mono-code text-[11px] uppercase tracking-wider text-zinc-200 font-semibold"
-                                      >
-                                        {cell}
-                                      </th>
-                                    ))}
-                                  </tr>
-                                </thead>
-                                <tbody className="divide-y divide-white/[0.06]">
-                                  {bodyRows.map((row, rIdx) => (
-                                    <tr
-                                      key={rIdx}
-                                      className="hover:bg-white/[0.025] transition-colors"
-                                    >
-                                      {row.map((cell, cIdx) => (
-                                        <td
-                                          key={cIdx}
-                                          className="px-4 py-2.5 text-zinc-300 font-mono-code text-xs break-words"
-                                        >
-                                          {cell}
-                                        </td>
-                                      ))}
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                          );
-                        })}
-                      </div>
+                    {/* Semantic Content Stream (Lists, Paragraphs, Inline Code, Code Blocks, Tables, Quotes) */}
+                    {passage.blocks.length > 0 && (
+                      <RenderBlocks blocks={passage.blocks} onNotify={onNotify} />
                     )}
 
-                    {/* Code Blocks */}
-                    {passage.codeBlocks.length > 0 && (
-                      <div className="space-y-3.5">
-                        {passage.codeBlocks.map((code, cIdx) => {
-                          const lineCount = code.split('\n').length;
-                          return (
-                            <div
-                              key={cIdx}
-                              className="rounded-2xl bg-[#060609] ring-1 ring-white/[0.1] overflow-hidden"
-                            >
-                              <div className="flex items-center justify-between px-3.5 py-2 bg-white/[0.03] border-b border-white/[0.07]">
-                                <span className="inline-flex items-center gap-2 font-mono-code text-[11px] text-zinc-400">
-                                  <Code size={13} className="text-emerald-400" />
-                                  <span>
-                                    Snippet #{cIdx + 1} · {lineCount} baris
-                                  </span>
-                                </span>
-                                <CopyCodeButton
-                                  content={code}
-                                  label="Salin Kode"
-                                  onCopied={() =>
-                                    onNotify(
-                                      `Snippet #${cIdx + 1} pada Bab #${passage.passageNumber} disalin`
-                                    )
-                                  }
-                                />
-                              </div>
-                              <pre className="p-4 overflow-x-auto font-mono-code text-xs sm:text-[13px] leading-relaxed text-zinc-100">
-                                <code>{code}</code>
-                              </pre>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    {/* External Reference Links */}
+                    {/* All External Reference Links (no truncation) */}
                     {passage.sourceUrls.length > 0 && (
-                      <div className="pt-3 border-t border-white/[0.06]">
-                        <p className="font-mono-code text-[10px] uppercase tracking-[0.18em] text-zinc-500 mb-2">
+                      <div className="pt-3.5 border-t border-white/[0.06]">
+                        <p className="font-mono-code text-[10px] uppercase tracking-[0.18em] text-zinc-500 mb-2.5">
                           Referensi &amp; Sumber Terkait ({passage.sourceUrls.length})
                         </p>
                         <div className="flex flex-wrap gap-2">
-                          {passage.sourceUrls.slice(0, 8).map((url, uIdx) => {
+                          {passage.sourceUrls.map((url, uIdx) => {
                             let label = url;
                             try {
                               const parsed = new URL(url);
                               label =
                                 parsed.hostname.replace(/^www\./, '') +
                                 (parsed.pathname !== '/'
-                                  ? parsed.pathname.slice(0, 28) +
-                                    (parsed.pathname.length > 28 ? '…' : '')
+                                  ? decodeURIComponent(parsed.pathname).slice(0, 36) +
+                                    (parsed.pathname.length > 36 ? '…' : '')
                                   : '');
                             } catch {
-                              label = url.slice(0, 42);
+                              label = url.slice(0, 48);
                             }
                             return (
                               <a
@@ -703,7 +816,7 @@ export function WriteupReaderView({
                                 className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.035] hover:bg-white/[0.08] ring-1 ring-white/[0.08] px-2.5 py-1 font-mono-code text-[11px] text-zinc-300 hover:text-white transition-colors"
                                 title={url}
                               >
-                                <span className="truncate max-w-[230px]">{label}</span>
+                                <span className="truncate max-w-[280px]">{label}</span>
                                 <ArrowSquareOut size={12} className="text-zinc-500 shrink-0" />
                               </a>
                             );

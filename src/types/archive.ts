@@ -7,6 +7,22 @@ export type ArchiveCategory =
   | 'Runtime & File Handling'
   | 'Methodology & Reference';
 
+export type InlineNode =
+  | { t: 'text'; v: string }
+  | { t: 'code'; v: string }
+  | { t: 'br' }
+  | { t: 'strong'; c: InlineNode[] }
+  | { t: 'em'; c: InlineNode[] }
+  | { t: 'link'; href: string; c: InlineNode[] };
+
+export type ArchiveContentBlock =
+  | { type: 'paragraph'; inlines: InlineNode[] }
+  | { type: 'blockquote'; blocks: ArchiveContentBlock[] }
+  | { type: 'list'; ordered: boolean; items: ArchiveContentBlock[][] }
+  | { type: 'code'; language: string; code: string }
+  | { type: 'table'; headers: InlineNode[][]; rows: InlineNode[][][] }
+  | { type: 'hr' };
+
 export interface ArchiveTopicSummary {
   topic: string;
   slug: string;
@@ -16,7 +32,7 @@ export interface ArchiveTopicSummary {
   codeBlockCount: number;
   tableCount: number;
   referenceCount: number;
-  sampleTitles: string[];
+  allTitles: string[];
   preview: string;
   markdownPath: string | null;
 }
@@ -27,9 +43,9 @@ export interface ArchivePassage {
   topicSlug: string;
   passageNumber: number;
   title: string;
-  text: string;
-  codeBlocks: string[];
-  tables: string[][][];
+  blocks: ArchiveContentBlock[];
+  codeCount: number;
+  tableCount: number;
   sourceUrls: string[];
 }
 
@@ -46,6 +62,7 @@ export interface ArchiveCatalog {
   passageCount: number;
   codeBlockCount: number;
   tableCount: number;
+  referenceCount: number;
   topics: ArchiveTopicSummary[];
 }
 
@@ -57,8 +74,10 @@ export interface ArchiveSearchEntry {
   passageNumber: number;
   title: string;
   preview: string;
+  codePreview: string;
   codeCount: number;
   tableCount: number;
+  refCount: number;
 }
 
 export interface SavedBookmark {

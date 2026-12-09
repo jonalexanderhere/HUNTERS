@@ -1,47 +1,52 @@
 # Client Side Path Traversal
 
-Source page: https://hexbrainai.com/payloads/Client%20Side%20Path%20Traversal
+---
 
-## Overview
+> Kategori: **Client-Side & Browser** · Total Bab: **4** · Sumber: https://hexbrainai.com/payloads/Client%20Side%20Path%20Traversal
 
-> Client-Side Path Traversal (CSPT), sometimes also referred to as "On-site Request Forgery," is a vulnerability that can be exploited as a tool for CSRF or XSS attacks.
-> It takes advantage of the client side's ability to make requests using fetch to a URL, where multiple "../" characters can be injected. After normalization, these characters redirect the request to a different URL, potentially leading to security breaches.
-> Since every request is initiated from within the frontend of the application, the browser automatically includes cookies and other authentication mechanisms, making them available for exploitation in these attacks.
+---
 
-Sources:
+## 1. Overview
+
+> Client-Side Path Traversal (CSPT), sometimes also referred to as "On-site Request Forgery," is a vulnerability that can be exploited as a tool for CSRF or XSS attacks.  
+>   It takes advantage of the client side's ability to make requests using fetch to a URL, where multiple "../" characters can be injected. After normalization, these characters redirect the request to a different URL, potentially leading to security breaches.  
+>   Since every request is initiated from within the frontend of the application, the browser automatically includes cookies and other authentication mechanisms, making them available for exploitation in these attacks.
+
+**Referensi:**
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Client%20Side%20Path%20Traversal/README.md#client-side-path-traversal
 
-## Tools
+---
 
-- doyensec/CSPTBurpExtension - CSPT is an open-source Burp Suite extension to find and exploit Client-Side Path Traversal.
+## 2. Tools
 
-Sources:
+- [doyensec/CSPTBurpExtension](https://github.com/doyensec/CSPTBurpExtension) - CSPT is an open-source Burp Suite extension to find and exploit Client-Side Path Traversal.
+
+**Referensi:**
 - https://github.com/doyensec/CSPTBurpExtension
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Client%20Side%20Path%20Traversal/README.md#tools
 
-## Methodology > CSPT to XSS
+---
 
-[image
-: cspt-query-param
-]
+## 3. Methodology > CSPT to XSS
 
-A post-serving page calls the fetch function, sending a request to a URL with attacker-controlled input which is not properly encoded in its path, allowing the attacker to inject
-../
-sequences to the path and make the request get sent to an arbitrary endpoint. This behavior is referred to as a CSPT vulnerability.
+[[image : cspt-query-param ]](https://matanber.com/images/blog/cspt-query-param.png)
 
-Example
-:
+A post-serving page calls the fetch function, sending a request to a URL with attacker-controlled input which is not properly encoded in its path, allowing the attacker to inject `../` sequences to the path and make the request get sent to an arbitrary endpoint. This behavior is referred to as a CSPT vulnerability.
 
-- The page https://example.com/static/cms/news.html takes a newsitemid as parameter
-- Then fetch the content of https://example.com/newitems/<newsitemid>
-- A text injection was also discovered in https://example.com/pricing/default.js via the cb parameter
-- Final payload is https://example.com/static/cms/news.html?newsitemid=../pricing/default.js?cb=alert(document.domain)//
+**Example**:
 
-Sources:
+- The page `https://example.com/static/cms/news.html` takes a `newsitemid` as parameter
+- Then fetch the content of `https://example.com/newitems/<newsitemid>`
+- A text injection was also discovered in `https://example.com/pricing/default.js` via the `cb` parameter
+- Final payload is `https://example.com/static/cms/news.html?newsitemid=../pricing/default.js?cb=alert(document.domain)//`
+
+**Referensi:**
 - https://matanber.com/images/blog/cspt-query-param.png
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Client%20Side%20Path%20Traversal/README.md#cspt-to-xss
 
-## Methodology > CSPT to CSRF
+---
+
+## 4. Methodology > CSPT to CSRF
 
 A CSPT is redirecting legitimate HTTP requests, allowing the front end to add necessary tokens for API calls, such as authentication or CSRF tokens. This capability can potentially be exploited to circumvent existing CSRF protection measures.
 
@@ -58,12 +63,12 @@ A CSPT is redirecting legitimate HTTP requests, allowing the front end to add ne
 Real-World Scenarios:
 
 - 1-click CSPT2CSRF in Rocket.Chat
-- CVE-2023-45316: CSPT2CSRF with a POST sink in Mattermost : /<team>/channels/channelname?telem_action=under_control&forceRHSOpen&telem_run_id=../../../../../../api/v4/caches/invalidate
+- CVE-2023-45316: CSPT2CSRF with a POST sink in Mattermost : `/<team>/channels/channelname?telem_action=under_control&forceRHSOpen&telem_run_id=../../../../../../api/v4/caches/invalidate`
 - CVE-2023-6458: CSPT2CSRF with a GET sink in Mattermost
-- Client Side Path Manipulation - erasec.be : CSPT2CSRF https://example.com/signup/invite?email=foo%40bar.com&inviteCode=123456789/../../../cards/123e4567-e89b-42d3-a456-556642440000/cancel?a=
-- CVE-2023-5123 : CSPT2CSRF in Grafana’s JSON API Plugin
+- [Client Side Path Manipulation - erasec.be](https://www.erasec.be/blog/client-side-path-manipulation/): CSPT2CSRF `https://example.com/signup/invite?email=foo%40bar.com&inviteCode=123456789/../../../cards/123e4567-e89b-42d3-a456-556642440000/cancel?a=`
+- [CVE-2023-5123 : CSPT2CSRF in Grafana’s JSON API Plugin](https://medium.com/@maxime.escourbiac/grafana-cve-2023-5123-write-up-74e1be7ef652)
 
-Sources:
+**Referensi:**
 - https://www.erasec.be/blog/client-side-path-manipulation/
 - https://medium.com/@maxime.escourbiac/grafana-cve-2023-5123-write-up-74e1be7ef652
 - https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Client%20Side%20Path%20Traversal/README.md#cspt-to-csrf
