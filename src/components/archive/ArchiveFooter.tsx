@@ -1,4 +1,5 @@
-import { ArrowUp, DownloadSimple, MagnifyingGlass } from '@phosphor-icons/react';
+import { ArrowUp, DownloadSimple, GithubLogo, MagnifyingGlass } from '@phosphor-icons/react';
+import { GITHUB_REPO_URL } from '../../lib/archiveApi';
 import type { ArchiveCatalog, VaultManifest } from '../../types/archive';
 
 interface ArchiveFooterProps {
@@ -48,6 +49,15 @@ export function ArchiveFooter({
         </div>
 
         <div className="no-print flex flex-wrap items-center gap-2 shrink-0">
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.1] px-3 py-1.5 text-xs text-zinc-200 transition-colors"
+          >
+            <GithubLogo size={14} weight="light" />
+            <span>GitHub</span>
+          </a>
           <button
             type="button"
             onClick={onOpenSearch}

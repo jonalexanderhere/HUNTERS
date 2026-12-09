@@ -1,6 +1,7 @@
 export type PortalTab =
   | 'home'
   | 'vault'
+  | 'breach-news'
   | 'tools'
   | 'payloads'
   | 'bypasses'
@@ -436,6 +437,14 @@ export interface BountyPlatformSource {
   paidCount: number;
 }
 
+export interface BountyScopeItem {
+  target: string;
+  assetType: string;
+  eligibleForBounty: boolean;
+  maxSeverity?: string;
+  instruction?: string;
+}
+
 export interface BountyDirectoryProgram {
   id: string;
   name: string;
@@ -449,11 +458,21 @@ export interface BountyDirectoryProgram {
   offersSwag: boolean;
   rewardType: string;
   safeHarbor: boolean;
+  managed?: boolean;
+  allowsSplitting?: boolean;
+  minBounty?: number;
   maxBounty: number;
   rewardTiers: Record<string, string>;
   scopes: string[];
+  inScopeDetailed?: BountyScopeItem[];
+  outOfScope?: string[];
   scopeCount: number;
   policyExcerpt: string;
+  avgResponseHours?: number | null;
+  avgBountyHours?: number | null;
+  avgResolveHours?: number | null;
+  responseEfficiency?: number | null;
+  submissionState?: string;
 }
 
 export interface BountyDirectoryBundle {
@@ -490,4 +509,62 @@ export interface ToolsDirectoryBundle {
   categories: { name: string; count: number }[];
   sources?: { name: string; count: number }[];
   tools: ToolDirectoryEntry[];
+}
+
+/* === Live Breach & Cyber Incident News (Global + Indonesia) === */
+
+export interface BreachNewsItem {
+  id: string;
+  title: string;
+  url: string;
+  source: string;
+  region: 'global' | 'indonesia';
+  kind: 'breach-news' | 'ransomware-watch' | 'advisory';
+  publishedAt: string;
+  summary: string;
+  tags: string[];
+  victim?: string;
+  group?: string;
+  country?: string;
+  sector?: string;
+}
+
+export interface BreachNewsBundle {
+  updatedAt: string;
+  totalItems: number;
+  globalCount: number;
+  indonesiaCount: number;
+  ransomwareCount: number;
+  advisoryCount: number;
+  items: BreachNewsItem[];
+}
+
+/* === CSIRT Indonesia Directory (Emails, PGP & Certificates) === */
+
+export interface CsirtIndonesiaEntry {
+  id: string;
+  domain: string;
+  name: string;
+  sector: string;
+  csirtUrl: string;
+  email: string;
+  emails: string[];
+  phone: string;
+  pgpKeyUrl: string;
+  rfc2350Url: string;
+  reportFormUrl: string;
+  appreciation: string;
+  hasCertificate: boolean;
+  notes: string;
+  sources: string[];
+}
+
+export interface CsirtIndonesiaBundle {
+  updatedAt: string;
+  totalCsirts: number;
+  withEmailCount: number;
+  withCertificateCount: number;
+  withPgpCount: number;
+  sectors: { name: string; count: number }[];
+  items: CsirtIndonesiaEntry[];
 }

@@ -4,10 +4,12 @@ import {
   Cpu,
   Database,
   FlagBanner,
+  GithubLogo,
   ShieldCheck,
   TerminalWindow,
   Wrench,
 } from '@phosphor-icons/react';
+import { GITHUB_REPO_URL } from '../../lib/archiveApi';
 import type {
   BountyDirectoryBundle,
   CveLibraryBundle,
@@ -160,6 +162,16 @@ export function CreatorProfileView({
                 <span>Sumber Bug Bounty</span>
                 <ArrowUpRight size={14} />
               </button>
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.05] hover:bg-white/[0.12] px-3.5 py-2 text-xs text-zinc-100 transition-colors"
+              >
+                <GithubLogo size={14} />
+                <span>GitHub Repo</span>
+                <ArrowUpRight size={13} />
+              </a>
             </div>
           </div>
         </div>

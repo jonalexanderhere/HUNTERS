@@ -189,7 +189,26 @@ def _parse_bbd_page(slug: str, html: str) -> dict | None:
             break
         if capture_policy and len(ln) > 35 and "Please visit the official" not in ln:
             policy_lines.append(ln)
-    policy_excerpt = " ".join(policy_lines)[:650]
+    policy_excerpt = " ".join(policy_lines)[:1800]
+    out_of_scope: list[str] = []
+    if "Out of Scope" in filtered_lines:
+        oos_i = filtered_lines.index("Out of Scope")
+        for ln in filtered_lines[oos_i + 1 : oos_i + 20]:
+            if ln.lower() in {"low", "medium", "high", "critical", "rewards"}:
+                break
+            if len(ln) > 4:
+                out_of_scope.append(ln[:160])
+
+    in_scope_detailed = [
+        {
+            "target": sc,
+            "assetType": "MOBILE" if any(m in sc.lower() for m in ("ios", "android", "apps.apple", "play.google")) else "URL",
+            "eligibleForBounty": offers_bounty,
+            "maxSeverity": "critical" if "critical" in reward_tiers else "",
+            "instruction": "",
+        }
+        for sc in scopes[:25]
+    ]
 
     return {
         "id": f"bbd-{slug}",
@@ -204,11 +223,21 @@ def _parse_bbd_page(slug: str, html: str) -> dict | None:
         "offersSwag": offers_swag,
         "rewardType": reward_type,
         "safeHarbor": False,
+        "managed": False,
+        "allowsSplitting": False,
+        "minBounty": 0,
         "maxBounty": round(max_bounty, 2),
         "rewardTiers": reward_tiers,
         "scopes": scopes[:25],
+        "inScopeDetailed": in_scope_detailed,
+        "outOfScope": out_of_scope[:15],
         "scopeCount": len(scopes),
         "policyExcerpt": policy_excerpt,
+        "avgResponseHours": None,
+        "avgBountyHours": None,
+        "avgResolveHours": None,
+        "responseEfficiency": None,
+        "submissionState": "open",
     }
 
 
@@ -230,9 +259,12 @@ def _parse_arkadiyt(platform: str, raw_json: str) -> list[dict]:
             url = f"https://yeswehack.com/programs/{r['id']}"
 
         scopes: list[str] = []
+        in_scope_detailed: list[dict] = []
+        out_of_scope: list[str] = []
         cats: set[str] = set()
         t_obj = r.get("targets") or {}
         in_scope = t_obj.get("in_scope") or []
+        oos_raw = t_obj.get("out_of_scope") or []
         for tgt in in_scope:
             ident = (
                 tgt.get("asset_identifier")
@@ -240,9 +272,17 @@ def _parse_arkadiyt(platform: str, raw_json: str) -> list[dict]:
                 or tgt.get("endpoint")
                 or ""
             ).strip()
-            atype = (tgt.get("asset_type") or tgt.get("type") or "").upper()
+            atype = (tgt.get("asset_type") or tgt.get("type") or "WEB").upper()
             if ident and len(ident) <= 180 and ident not in scopes:
                 scopes.append(ident)
+                if len(in_scope_detailed) < 25:
+                    in_scope_detailed.append({
+                        "target": ident,
+                        "assetType": atype[:24],
+                        "eligibleForBounty": bool(tgt.get("eligible_for_bounty", True)),
+                        "maxSeverity": str(tgt.get("max_severity") or "").lower(),
+                        "instruction": re.sub(r"\s+", " ", str(tgt.get("instruction") or "")).strip()[:160],
+                    })
             if any(x in atype for x in ("ANDROID", "IOS", "APPLE", "GOOGLE_PLAY", "MOBILE")):
                 cats.add("Mobile")
             elif "SMART" in atype or "BLOCKCHAIN" in atype:
@@ -252,32 +292,60 @@ def _parse_arkadiyt(platform: str, raw_json: str) -> list[dict]:
             else:
                 cats.add("Web2")
 
+        for ot in oos_raw[:15]:
+            oident = (ot.get("asset_identifier") or ot.get("target") or ot.get("endpoint") or "").strip()
+            if oident and oident not in out_of_scope:
+                out_of_scope.append(oident[:160])
+
+        min_bounty = 0.0
+        managed = False
+        allows_splitting = False
+        avg_resp = None
+        avg_bounty = None
+        avg_resolve = None
+        resp_eff = None
+        sub_state = "open"
+
         if platform == "HackerOne":
             offers_bounty = bool(r.get("offers_bounties"))
             offers_swag = bool(r.get("offers_swag"))
             max_bounty = 0.0
             safe_harbor = False
+            managed = bool(r.get("managed_program"))
+            allows_splitting = bool(r.get("allows_bounty_splitting"))
+            avg_resp = r.get("average_time_to_first_program_response")
+            avg_bounty = r.get("average_time_to_bounty_awarded")
+            avg_resolve = r.get("average_time_to_report_resolved")
+            resp_eff = r.get("response_efficiency_percentage")
+            sub_state = str(r.get("submission_state") or "open")
         elif platform == "Bugcrowd":
             max_bounty = float(r.get("max_payout") or 0)
             offers_bounty = max_bounty > 0
             offers_swag = False
             safe_harbor = bool(r.get("safe_harbor"))
+            managed = bool(r.get("managed_by_bugcrowd"))
         elif platform == "Intigriti":
             mx = (r.get("max_bounty") or {}).get("value") if isinstance(r.get("max_bounty"), dict) else r.get("max_bounty")
+            mn = (r.get("min_bounty") or {}).get("value") if isinstance(r.get("min_bounty"), dict) else r.get("min_bounty")
             max_bounty = float(mx or 0)
+            min_bounty = float(mn or 0)
             offers_bounty = max_bounty > 0
             offers_swag = False
             safe_harbor = False
         else:  # YesWeHack
             max_bounty = float(r.get("max_bounty") or 0)
+            min_bounty = float(r.get("min_bounty") or 0)
             offers_bounty = max_bounty > 0
             offers_swag = False
             safe_harbor = False
+            managed = bool(r.get("managed"))
 
         reward_type = "Paid Bounty" if offers_bounty else ("Swag" if offers_swag else "VDP")
-        desc = f"Program resmi di {platform} dengan {len(in_scope)} target in-scope terverifikasi."
+        desc = f"Program resmi di {platform} dengan {len(in_scope)} target in-scope & {len(oos_raw)} out-of-scope terverifikasi."
         if safe_harbor:
             desc += " Mendukung Safe Harbor."
+        if managed:
+            desc += f" Dikelola langsung oleh tim triage {platform}."
 
         parsed.append({
             "id": f"{platform.lower()}-{slug}",
@@ -292,11 +360,21 @@ def _parse_arkadiyt(platform: str, raw_json: str) -> list[dict]:
             "offersSwag": offers_swag,
             "rewardType": reward_type,
             "safeHarbor": safe_harbor,
+            "managed": managed,
+            "allowsSplitting": allows_splitting,
+            "minBounty": round(min_bounty, 2),
             "maxBounty": round(max_bounty, 2),
             "rewardTiers": {},
             "scopes": scopes[:20],
+            "inScopeDetailed": in_scope_detailed,
+            "outOfScope": out_of_scope,
             "scopeCount": len(in_scope),
             "policyExcerpt": "",
+            "avgResponseHours": avg_resp,
+            "avgBountyHours": avg_bounty,
+            "avgResolveHours": avg_resolve,
+            "responseEfficiency": resp_eff,
+            "submissionState": sub_state,
         })
     return parsed
 
@@ -356,9 +434,19 @@ def main():
                     existing["rewardType"] = "Paid Bounty"
                 if item["maxBounty"] > existing["maxBounty"]:
                     existing["maxBounty"] = item["maxBounty"]
-                # Enrich scopes if Arkadiyt has more concrete domain targets
+                if item.get("minBounty") and not existing.get("minBounty"):
+                    existing["minBounty"] = item["minBounty"]
+                existing["managed"] = existing.get("managed") or item.get("managed", False)
+                existing["allowsSplitting"] = existing.get("allowsSplitting") or item.get("allowsSplitting", False)
+                for sla_f in ("avgResponseHours", "avgBountyHours", "avgResolveHours", "responseEfficiency"):
+                    if item.get(sla_f) is not None and existing.get(sla_f) is None:
+                        existing[sla_f] = item[sla_f]
+                # Enrich structured scopes & out-of-scope
                 merged_scopes = list(dict.fromkeys(existing["scopes"] + item["scopes"]))[:20]
                 existing["scopes"] = merged_scopes
+                if len(item.get("inScopeDetailed") or []) > len(existing.get("inScopeDetailed") or []):
+                    existing["inScopeDetailed"] = item["inScopeDetailed"]
+                existing["outOfScope"] = list(dict.fromkeys((existing.get("outOfScope") or []) + (item.get("outOfScope") or [])))[:15]
                 existing["scopeCount"] = max(existing["scopeCount"], item["scopeCount"])
                 existing["categories"] = sorted(set(existing["categories"]) | set(item["categories"]))
             else:

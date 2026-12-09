@@ -1,0 +1,5861 @@
+{
+  "updatedAt": "2026-12-09",
+  "totalCsirts": 279,
+  "withEmailCount": 228,
+  "withCertificateCount": 26,
+  "withPgpCount": 143,
+  "sectors": [
+    {
+      "name": "Pemerintah Kabupaten",
+      "count": 98
+    },
+    {
+      "name": "Pemerintah (.go.id)",
+      "count": 47
+    },
+    {
+      "name": "Universitas & Akademik",
+      "count": 40
+    },
+    {
+      "name": "Pemerintah Kota",
+      "count": 33
+    },
+    {
+      "name": "Pemerintah Provinsi",
+      "count": 23
+    },
+    {
+      "name": "Badan & Lembaga",
+      "count": 12
+    },
+    {
+      "name": "Kementerian",
+      "count": 12
+    },
+    {
+      "name": "TNI / Polri & Pertahanan",
+      "count": 7
+    },
+    {
+      "name": "BUMN & Swasta",
+      "count": 7
+    }
+  ],
+  "items": [
+    {
+      "id": "csirt-baliprov-go-id",
+      "domain": "baliprov.go.id",
+      "name": "BaliProv-CSIRT (Pemerintah Provinsi Bali)",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.baliprov.go.id/",
+      "emails": [
+        "csirt@baliprov.go.id"
+      ],
+      "phone": "(0361) 225859",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.baliprov.go.id/RFC2350/rfc2350-id-v3.pdf",
+      "reportFormUrl": "https://aduancsirt.baliprov.go.id/",
+      "appreciation": "Sertifikat Apresiasi Resmi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Menerbitkan piagam/e-Sertifikat Apresiasi bagi peneliti keamanan yang melaporkan celah valid sesuai disclosure policy.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@baliprov.go.id"
+    },
+    {
+      "id": "csirt-bpk-go-id",
+      "domain": "bpk.go.id",
+      "name": "BPK-CSIRT (Badan Pemeriksa Keuangan RI)",
+      "sector": "Badan & Lembaga",
+      "csirtUrl": "https://csirt.bpk.go.id/",
+      "emails": [
+        "csirt@bpk.go.id"
+      ],
+      "phone": "+62212554900",
+      "pgpKeyUrl": "https://csirt.bpk.go.id/storage/public-key/csirt_2026.pub",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Menyediakan kanal pelaporan celah keamanan dan sertifikat apresiasi resmi.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bpk.go.id"
+    },
+    {
+      "id": "csirt-bogorkab-go-id",
+      "domain": "bogorkab.go.id",
+      "name": "CSIRT Kabupaten Bogor",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.bogorkab.go.id/",
+      "emails": [
+        "csirt@bogorkab.go.id"
+      ],
+      "phone": "(+62) 21 8758605",
+      "pgpKeyUrl": "https://csirt.bogorkab.go.id/storage/public-key/BogorKab-CSIRT_csirt@bogorkab.go.id-0x7CF8DE482A752025-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi",
+      "hasCertificate": true,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bogorkab.go.id"
+    },
+    {
+      "id": "csirt-itb-ac-id",
+      "domain": "itb.ac.id",
+      "name": "ITB-CSIRT (Institut Teknologi Bandung)",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.itb.ac.id/",
+      "emails": [
+        "csirt@itb.ac.id"
+      ],
+      "phone": "(022) 86010037",
+      "pgpKeyUrl": "https://csirt.itb.ac.id/RFC2350.pdf",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "https://www.linkedin.com/posts/alfath-mcc_alhamdulillah-terimakasih-csirtitbacid-activity-7239167927080349696-4pYO?utm_source=share&utm_medium=member_android",
+      "hasCertificate": true,
+      "notes": "CSIRT resmi ITB menerima laporan kerentanan pada infrastruktur akademik *.itb.ac.id.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@itb.ac.id"
+    },
+    {
+      "id": "csirt-jabarprov-go-id",
+      "domain": "jabarprov.go.id",
+      "name": "JabarProv-CSIRT (Pemerintah Provinsi Jawa Barat)",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.jabarprov.go.id/",
+      "emails": [
+        "csirt@jabarprov.go.id"
+      ],
+      "phone": "(022) 7202898",
+      "pgpKeyUrl": "https://csirt.jabarprov.go.id/assets/Publik-Key-Bantuan70-pub.asc",
+      "rfc2350Url": "https://csirt.jabarprov.go.id/assets/rfc2350/RFC2350-JabarProv-CSIRT-v_1_3.pdf",
+      "reportFormUrl": "",
+      "appreciation": "e-Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Program VDP Pemprov Jabar untuk subdomain *.jabarprov.go.id dengan apresiasi sertifikat resmi.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@jabarprov.go.id"
+    },
+    {
+      "id": "csirt-jakarta-go-id",
+      "domain": "jakarta.go.id",
+      "name": "Jakarta-CSIRT (Pemerintah Provinsi DKI Jakarta)",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.jakarta.go.id/",
+      "emails": [
+        "csirt@jakarta.go.id"
+      ],
+      "phone": "81388870152",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://csirt.jakarta.go.id/cyber-report",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Memiliki portal cyber-report resmi serta apresiasi sertifikat bagi temuan celah keamanan valid.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@jakarta.go.id"
+    },
+    {
+      "id": "csirt-jatengprov-go-id",
+      "domain": "jatengprov.go.id",
+      "name": "JatengProv-CSIRT (Pemerintah Provinsi Jawa Tengah)",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.jatengprov.go.id/",
+      "emails": [
+        "csirt@jatengprov.go.id"
+      ],
+      "phone": "Telepon+628112607752",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://csirt.jatengprov.go.id/bug-report-di-website-pemerintah-provinsi-jawa-tengah/",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Menerima laporan kerentanan responsible disclosure pada layanan digital Pemprov Jawa Tengah.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@jatengprov.go.id"
+    },
+    {
+      "id": "csirt-jatimprov-go-id",
+      "domain": "jatimprov.go.id",
+      "name": "JatimProv-CSIRT (Pemerintah Provinsi Jawa Timur)",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.jatimprov.go.id/",
+      "emails": [
+        "csirt@jatimprov.go.id"
+      ],
+      "phone": "(031) 8294608",
+      "pgpKeyUrl": "https://csirt.jatimprov.go.id/storage/public-key/csirt_jatimprov.go.id_0x62A312A8_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Menyediakan kanal Lapor Celah & menerbitkan Sertifikat Apresiasi untuk laporan kerentanan valid pada aset *.jatimprov.go.id.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@jatimprov.go.id"
+    },
+    {
+      "id": "csirt-makassarkota-go-id",
+      "domain": "makassarkota.go.id",
+      "name": "MakassarKota-CSIRT (Pemerintah Kota Makassar)",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.makassarkota.go.id/",
+      "emails": [
+        "csirt@makassarkota.go.id"
+      ],
+      "phone": "(0411) 4671729",
+      "pgpKeyUrl": "https://csirt.makassarkota.go.id/storage/public-key/csirt-makassarkota-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://helpdesk.makassarkota.go.id/index.php?a=add",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Aktif menerbitkan sertifikat apresiasi bagi bug hunter yang melaporkan temuan valid.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@makassarkota.go.id"
+    },
+    {
+      "id": "csirt-ub-ac-id",
+      "domain": "ub.ac.id",
+      "name": "UB-CSIRT (Universitas Brawijaya)",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.ub.ac.id/",
+      "emails": [
+        "csirt@ub.ac.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://helpdesk-tik.ub.ac.id/",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Program VDP resmi Universitas Brawijaya dengan apresiasi sertifikat.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@ub.ac.id"
+    },
+    {
+      "id": "csirt-ugm-ac-id",
+      "domain": "ugm.ac.id",
+      "name": "UGM-CSIRT (Universitas Gadjah Mada)",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.ugm.ac.id/",
+      "emails": [
+        "csirt@ugm.ac.id"
+      ],
+      "phone": "6.28113E+11",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://csirt.ugm.ac.id/pengaduan/",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Tim tanggap insiden siber UGM untuk pelaporan celah keamanan domain *.ugm.ac.id.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@ugm.ac.id"
+    },
+    {
+      "id": "csirt-bandung-go-id",
+      "domain": "bandung.go.id",
+      "name": "Bandung-CSIRT (Pemerintah Kota Bandung)",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.bandung.go.id/",
+      "emails": [
+        "csirt@bandung.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.bandung.go.id/./assets/panduan/Panduan-Pelaporan-Insiden.pdf",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Menerbitkan sertifikat apresiasi untuk laporan kerentanan pada layanan digital Pemkot Bandung.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bandung.go.id"
+    },
+    {
+      "id": "csirt-bi-go-id",
+      "domain": "bi.go.id",
+      "name": "BI-CSIRT (Bank Indonesia)",
+      "sector": "Badan & Lembaga",
+      "csirtUrl": "https://www.bi.go.id/",
+      "emails": [
+        "csirt@bi.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi",
+      "hasCertificate": true,
+      "notes": "Tim tanggap insiden siber Bank Indonesia.",
+      "sources": [
+        "Verified Gov/Edu CSIRT"
+      ],
+      "email": "csirt@bi.go.id"
+    },
+    {
+      "id": "csirt-kemendikdasmen-go-id",
+      "domain": "kemendikdasmen.go.id",
+      "name": "Edu-CSIRT (Kemendikdasmen / Kemendikbudristek)",
+      "sector": "Kementerian",
+      "csirtUrl": "https://csirt.kemdikbud.go.id/",
+      "emails": [
+        "csirt@kemdikbud.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "e-Sertifikat Apresiasi & Bug Bounty Pendidikan",
+      "hasCertificate": true,
+      "notes": "Aktif menerbitkan sertifikat apresiasi & menyelenggarakan program Bug Bounty sektor pendidikan nasional.",
+      "sources": [
+        "Verified Gov/Edu CSIRT"
+      ],
+      "email": "csirt@kemdikbud.go.id"
+    },
+    {
+      "id": "csirt-bssn-go-id",
+      "domain": "bssn.go.id",
+      "name": "Gov-CSIRT Indonesia / BSSN (VVIP Program)",
+      "sector": "Badan & Lembaga",
+      "csirtUrl": "https://gov-csirt.bssn.go.id/",
+      "emails": [
+        "bantuan70@bssn.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi Resmi BSSN (VVIP)",
+      "hasCertificate": true,
+      "notes": "Koordinator CSIRT nasional Indonesia dan penyelenggara Voluntary Vulnerability Identification & Protection (VVIP).",
+      "sources": [
+        "Verified Gov/Edu CSIRT"
+      ],
+      "email": "bantuan70@bssn.go.id"
+    },
+    {
+      "id": "csirt-its-ac-id",
+      "domain": "its.ac.id",
+      "name": "ITS-CSIRT (Institut Teknologi Sepuluh Nopember)",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.its.ac.id/",
+      "emails": [
+        "csirt@its.ac.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi Resmi DPTSI ITS",
+      "hasCertificate": true,
+      "notes": "DPTSI ITS aktif memberikan Certificate of Appreciation resmi bagi peneliti yang melaporkan kerentanan valid di *.its.ac.id.",
+      "sources": [
+        "Verified Gov/Edu CSIRT"
+      ],
+      "email": "csirt@its.ac.id"
+    },
+    {
+      "id": "csirt-jogjaprov-go-id",
+      "domain": "jogjaprov.go.id",
+      "name": "JogjaProv-CSIRT (Pemda DIY)",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.jogjaprov.go.id/",
+      "emails": [
+        "csirt@jogjaprov.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Menerbitkan sertifikat apresiasi kepada peneliti keamanan yang melaporkan kerentanan valid di domain *.jogjaprov.go.id.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@jogjaprov.go.id"
+    },
+    {
+      "id": "csirt-kemenkeu-go-id",
+      "domain": "kemenkeu.go.id",
+      "name": "Kemenkeu-CSIRT (Kementerian Keuangan RI)",
+      "sector": "Kementerian",
+      "csirtUrl": "https://csirt.kemenkeu.go.id/",
+      "emails": [
+        "csirt@kemenkeu.go.id",
+        "servicedesk@kemenkeu.go.id"
+      ],
+      "phone": "(021) 3449230",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Menerima responsible disclosure untuk aset elektronik Kementerian Keuangan RI.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@kemenkeu.go.id"
+    },
+    {
+      "id": "csirt-kemlu-go-id",
+      "domain": "kemlu.go.id",
+      "name": "Kemlu-CSIRT (Kementerian Luar Negeri RI)",
+      "sector": "Kementerian",
+      "csirtUrl": "https://csirt.kemlu.go.id/",
+      "emails": [
+        "csirt@kemlu.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi",
+      "hasCertificate": true,
+      "notes": "Dilengkapi RFC 2350 & Public PGP Key resmi untuk pelaporan kerentanan.",
+      "sources": [
+        "Verified Gov/Edu CSIRT"
+      ],
+      "email": "csirt@kemlu.go.id"
+    },
+    {
+      "id": "csirt-komdigi-go-id",
+      "domain": "komdigi.go.id",
+      "name": "KOMDIGI-CSIRT (Kementerian Komunikasi dan Digital)",
+      "sector": "Kementerian",
+      "csirtUrl": "https://csirt.komdigi.go.id/",
+      "emails": [
+        "csirt@komdigi.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame (Poin & Elite Tier)",
+      "hasCertificate": true,
+      "notes": "Menyelenggarakan VDP resmi dengan halaman Hall of Fame dan Sertifikat Apresiasi bagi pelapor kerentanan valid.",
+      "sources": [
+        "Verified Gov/Edu CSIRT"
+      ],
+      "email": "csirt@komdigi.go.id"
+    },
+    {
+      "id": "csirt-ojk-go-id",
+      "domain": "ojk.go.id",
+      "name": "OJK-CSIRT (Otoritas Jasa Keuangan)",
+      "sector": "Badan & Lembaga",
+      "csirtUrl": "https://csirt.ojk.go.id/",
+      "emails": [
+        "csirt@ojk.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi",
+      "hasCertificate": true,
+      "notes": "CSIRT sektor jasa keuangan di bawah koordinasi OJK & BSSN.",
+      "sources": [
+        "Verified Gov/Edu CSIRT"
+      ],
+      "email": "csirt@ojk.go.id"
+    },
+    {
+      "id": "csirt-semarangkota-go-id",
+      "domain": "semarangkota.go.id",
+      "name": "SemarangKota-CSIRT (Pemerintah Kota Semarang)",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.semarangkota.go.id/",
+      "emails": [
+        "csirt@semarangkota.go.id"
+      ],
+      "phone": "+62211222095009, +62250528095142",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Aktif menerbitkan sertifikat apresiasi VDP untuk aset *.semarangkota.go.id.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@semarangkota.go.id"
+    },
+    {
+      "id": "csirt-surabaya-go-id",
+      "domain": "surabaya.go.id",
+      "name": "Surabaya-CSIRT (Pemerintah Kota Surabaya)",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.surabaya.go.id/",
+      "emails": [
+        "csirt@surabaya.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Program pelaporan kerentanan resmi Pemkot Surabaya dengan apresiasi sertifikat.",
+      "sources": [
+        "Verified Gov/Edu CSIRT"
+      ],
+      "email": "csirt@surabaya.go.id"
+    },
+    {
+      "id": "csirt-ui-ac-id",
+      "domain": "ui.ac.id",
+      "name": "UI-CSIRT (Universitas Indonesia)",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.ui.ac.id/",
+      "emails": [
+        "csirt@ui.ac.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Kanal pelaporan kerentanan resmi Universitas Indonesia dengan sertifikat apresiasi.",
+      "sources": [
+        "Verified Gov/Edu CSIRT"
+      ],
+      "email": "csirt@ui.ac.id"
+    },
+    {
+      "id": "csirt-unair-ac-id",
+      "domain": "unair.ac.id",
+      "name": "UNAIR-CSIRT (Universitas Airlangga)",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.unair.ac.id/",
+      "emails": [
+        "csirt@unair.ac.id"
+      ],
+      "phone": "(031) 5924081",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi Resmi UNAIR",
+      "hasCertificate": true,
+      "notes": "Memberikan piagam/e-Sertifikat Apresiasi untuk pelaporan kerentanan sistem informasi Universitas Airlangga.",
+      "sources": [
+        "Verified Gov/Edu CSIRT",
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@unair.ac.id"
+    },
+    {
+      "id": "csirt-undip-ac-id",
+      "domain": "undip.ac.id",
+      "name": "UNDIP-CSIRT (Universitas Diponegoro)",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.undip.ac.id/",
+      "emails": [
+        "csirt@undip.ac.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "Sertifikat Apresiasi & Hall of Fame",
+      "hasCertificate": true,
+      "notes": "Menerbitkan sertifikat apresiasi bagi pelapor temuan valid pada domain *.undip.ac.id.",
+      "sources": [
+        "Verified Gov/Edu CSIRT"
+      ],
+      "email": "csirt@undip.ac.id"
+    },
+    {
+      "id": "csirt-atrbpn-go-id",
+      "domain": "atrbpn.go.id",
+      "name": "CSIRT atrbpn.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.atrbpn.go.id/",
+      "emails": [
+        "csirt@atrbpn.go.id"
+      ],
+      "phone": "+62517166838, +6281119310000",
+      "pgpKeyUrl": "https://csirt.atrbpn.go.id/storage/public-key/BPN-CSIRT_0x84AC53F3_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@atrbpn.go.id"
+    },
+    {
+      "id": "csirt-bawaslu-go-id",
+      "domain": "bawaslu.go.id",
+      "name": "CSIRT Badan Pengawas Pemilihan Umum (Bawaslu)",
+      "sector": "Badan & Lembaga",
+      "csirtUrl": "https://csirt.bawaslu.go.id/",
+      "emails": [
+        "csirt@bawaslu.go.id"
+      ],
+      "phone": "08176000014",
+      "pgpKeyUrl": "https://csirt.bawaslu.go.id/publickey.asc",
+      "rfc2350Url": "https://csirt.bawaslu.go.id/rfc2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bawaslu.go.id"
+    },
+    {
+      "id": "csirt-bsn-go-id",
+      "domain": "bsn.go.id",
+      "name": "CSIRT Badan Standardisasi Nasional (BSN)",
+      "sector": "Badan & Lembaga",
+      "csirtUrl": "https://csirt.bsn.go.id/",
+      "emails": [
+        "bsn.csirt@bsn.go.id"
+      ],
+      "phone": "(021) 3927422",
+      "pgpKeyUrl": "https://csirt.bsn.go.id/assets/Publik-Key-Bantuan70-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "bsn.csirt@bsn.go.id"
+    },
+    {
+      "id": "csirt-badanpangan-go-id",
+      "domain": "badanpangan.go.id",
+      "name": "CSIRT badanpangan.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.badanpangan.go.id/",
+      "emails": [
+        "csirt@badanpangan.go.id"
+      ],
+      "phone": "+623132605423, +6285186867734",
+      "pgpKeyUrl": "https://csirt.badanpangan.go.id/storage/public-key/BadanPangan_CSIRT_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@badanpangan.go.id"
+    },
+    {
+      "id": "csirt-balangankab-go-id",
+      "domain": "balangankab.go.id",
+      "name": "CSIRT balangankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.balangankab.go.id/",
+      "emails": [
+        "csirt@balangankab.go.id"
+      ],
+      "phone": "+625262028434",
+      "pgpKeyUrl": "https://csirt.balangankab.go.id/storage/public-key/balangan csirt@balangankab.go.id-(0x6F04C7E332818409)-public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@balangankab.go.id"
+    },
+    {
+      "id": "csirt-bandungbaratkab-go-id",
+      "domain": "bandungbaratkab.go.id",
+      "name": "CSIRT bandungbaratkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.bandungbaratkab.go.id/",
+      "emails": [
+        "bantuan70@bssn.go.id"
+      ],
+      "phone": "+622178833610, +622178833610987",
+      "pgpKeyUrl": "https://csirt.bandungbaratkab.go.id/storage/public-key/BandungBaratKab-CSIRT_0x220C85A6_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "bantuan70@bssn.go.id"
+    },
+    {
+      "id": "csirt-banggaikab-go-id",
+      "domain": "banggaikab.go.id",
+      "name": "CSIRT banggaikab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.banggaikab.go.id/",
+      "emails": [
+        "bantuan70@bssn.go.id"
+      ],
+      "phone": "+622178833610, +622178833610987",
+      "pgpKeyUrl": "https://csirt.banggaikab.go.id/storage/public-key/Persandian Kominfo Banggai_csirt@diskominfo.banggaikab.go.id-0xF3497C6051726654-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "bantuan70@bssn.go.id"
+    },
+    {
+      "id": "csirt-bangkalankab-go-id",
+      "domain": "bangkalankab.go.id",
+      "name": "CSIRT bangkalankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.bangkalankab.go.id/",
+      "emails": [
+        "csirt@bangkalankab.go.id"
+      ],
+      "phone": "+624717899295, +62313094179",
+      "pgpKeyUrl": "https://csirt.bangkalankab.go.id/storage/public-key/BangkalanKab-CSIRT_0x749ED5F9_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bangkalankab.go.id"
+    },
+    {
+      "id": "csirt-banjarkab-go-id",
+      "domain": "banjarkab.go.id",
+      "name": "CSIRT banjarkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.banjarkab.go.id/",
+      "emails": [
+        "kominfo@banjarkab.go.id"
+      ],
+      "phone": "+625114723108",
+      "pgpKeyUrl": "https://csirt.banjarkab.go.id/storage/public-key/csirt banjarkab_0x3BC60888_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "kominfo@banjarkab.go.id"
+    },
+    {
+      "id": "csirt-banjarmasinkota-go-id",
+      "domain": "banjarmasinkota.go.id",
+      "name": "CSIRT banjarmasinkota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.banjarmasinkota.go.id/",
+      "emails": [
+        "csirt@banjarmasinkota.go.id"
+      ],
+      "phone": "+6285161338112",
+      "pgpKeyUrl": "https://csirt.banjarmasinkota.go.id/storage/public-key/Banjarmasin-CSIRT_0x018F11E8_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@banjarmasinkota.go.id"
+    },
+    {
+      "id": "csirt-baritokualakab-go-id",
+      "domain": "baritokualakab.go.id",
+      "name": "CSIRT baritokualakab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.baritokualakab.go.id/",
+      "emails": [
+        "batolacsirtcsirt@baritokualakab.go.id"
+      ],
+      "phone": "+625116701255, +62534359424470",
+      "pgpKeyUrl": "https://csirt.baritokualakab.go.id/storage/public-key/BATOLACSIRTcsirt@baritokualakab.go.id-(0x4376C4FE5A87E661)-public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "batolacsirtcsirt@baritokualakab.go.id"
+    },
+    {
+      "id": "csirt-baritoselatankab-go-id",
+      "domain": "baritoselatankab.go.id",
+      "name": "CSIRT baritoselatankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.baritoselatankab.go.id/",
+      "emails": [
+        "diskominfo@baritoselatankab.go.id"
+      ],
+      "phone": "+624167259137, +6282221301616",
+      "pgpKeyUrl": "https://csirt.baritoselatankab.go.id/storage/uploads/CSIRT Admin_barselkabcsirt@baritoselatankab.go.id-0x7FD7A19C5E68709B-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "diskominfo@baritoselatankab.go.id"
+    },
+    {
+      "id": "csirt-baubaukota-go-id",
+      "domain": "baubaukota.go.id",
+      "name": "CSIRT baubaukota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.baubaukota.go.id/",
+      "emails": [
+        "csirt@baubaukota.go.id"
+      ],
+      "phone": "+62000000000",
+      "pgpKeyUrl": "https://csirt.baubaukota.go.id/storage/public-key/PubkeyBaubauKota-CSIRT2024.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@baubaukota.go.id"
+    },
+    {
+      "id": "csirt-bekasikota-go-id",
+      "domain": "bekasikota.go.id",
+      "name": "CSIRT bekasikota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.bekasikota.go.id/",
+      "emails": [
+        "csirt@bekasikota.go.id"
+      ],
+      "phone": "+622188959980",
+      "pgpKeyUrl": "https://csirt.bekasikota.go.id/storage/public-key/BekasiKota-CSIRT_0x41D838C7_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bekasikota.go.id"
+    },
+    {
+      "id": "csirt-beltim-go-id",
+      "domain": "beltim.go.id",
+      "name": "CSIRT beltim.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.beltim.go.id/",
+      "emails": [
+        "csirt@beltim.go.id"
+      ],
+      "phone": "+627199220007, +6235032992",
+      "pgpKeyUrl": "https://csirt.beltim.go.id/storage/public-key/BELTIMKAB-CSIRT_0x21B285A6_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@beltim.go.id"
+    },
+    {
+      "id": "csirt-bengkulukota-go-id",
+      "domain": "bengkulukota.go.id",
+      "name": "CSIRT bengkulukota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.bengkulukota.go.id/",
+      "emails": [
+        "bengkulu_csirt@bengkulukota.go.id-0x7603078bbed9a88e-pub.asc"
+      ],
+      "phone": "+6273621003, +624873575633",
+      "pgpKeyUrl": "https://csirt.bengkulukota.go.id/storage/public-key/Kota Bengkulu_csirt@bengkulukota.go.id-0x7603078BBED9A88E-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "bengkulu_csirt@bengkulukota.go.id-0x7603078bbed9a88e-pub.asc"
+    },
+    {
+      "id": "csirt-bimakota-go-id",
+      "domain": "bimakota.go.id",
+      "name": "CSIRT bimakota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.bimakota.go.id/",
+      "emails": [
+        "csirt@bimakota.go.id"
+      ],
+      "phone": "+628534567890, +6265773468",
+      "pgpKeyUrl": "https://csirt.bimakota.go.id/storage/public-key/publickey-bimakota.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bimakota.go.id"
+    },
+    {
+      "id": "csirt-bin-go-id",
+      "domain": "bin.go.id",
+      "name": "CSIRT bin.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bin.go.id/",
+      "emails": [
+        "csirt@bin.go.id"
+      ],
+      "phone": "+880123456789",
+      "pgpKeyUrl": "https://csirt.bin.go.id/assets/asc/publickey.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bin.go.id"
+    },
+    {
+      "id": "csirt-bugbounty-apps-binus-edu",
+      "domain": "bugbounty.apps.binus.edu",
+      "name": "CSIRT Bina Nusantara",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://bugbounty.apps.binus.edu/",
+      "emails": [
+        "binuscyb@gmail.com"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://bugbounty.apps.binus.edu/submit/",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "binuscyb@gmail.com"
+    },
+    {
+      "id": "csirt-blitarkota-go-id",
+      "domain": "blitarkota.go.id",
+      "name": "CSIRT blitarkota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.blitarkota.go.id/",
+      "emails": [
+        "csirt@blitarkota.go.id"
+      ],
+      "phone": "+62342807805",
+      "pgpKeyUrl": "https://csirt.blitarkota.go.id/storage/public-key/publickey.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@blitarkota.go.id"
+    },
+    {
+      "id": "csirt-bp2mi-go-id",
+      "domain": "bp2mi.go.id",
+      "name": "CSIRT bp2mi.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bp2mi.go.id/",
+      "emails": [
+        "csirt@bp2mi.go.id"
+      ],
+      "phone": "+629691687421, +62218001000",
+      "pgpKeyUrl": "https://csirt.bp2mi.go.id/storage/public-key/bp2mi-publickey.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bp2mi.go.id"
+    },
+    {
+      "id": "csirt-bpip-go-id",
+      "domain": "bpip.go.id",
+      "name": "CSIRT bpip.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bpip.go.id/",
+      "emails": [
+        "csirt@bpip.go.id"
+      ],
+      "phone": "+6228125856, +62213505200",
+      "pgpKeyUrl": "https://csirt.bpip.go.id/storage/public-key/BPIP-CSIRT_0xD723D5EC_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bpip.go.id"
+    },
+    {
+      "id": "csirt-bpkp-go-id",
+      "domain": "bpkp.go.id",
+      "name": "CSIRT bpkp.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bpkp.go.id/",
+      "emails": [
+        "csirt@bpkp.go.id"
+      ],
+      "phone": "+622185910031",
+      "pgpKeyUrl": "https://csirt.bpkp.go.id/storage/public-key/csirt csirt@bpkp.go.id-(0xC90272608CC1A16A)-public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bpkp.go.id"
+    },
+    {
+      "id": "csirt-brebeskab-go-id",
+      "domain": "brebeskab.go.id",
+      "name": "CSIRT brebeskab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.brebeskab.go.id/",
+      "emails": [
+        "csirt@brebeskab.go.id"
+      ],
+      "phone": "+624513845312, +62283672907",
+      "pgpKeyUrl": "https://csirt.brebeskab.go.id/storage/public-key/pgp_public_key.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@brebeskab.go.id"
+    },
+    {
+      "id": "csirt-buolkab-go-id",
+      "domain": "buolkab.go.id",
+      "name": "CSIRT buolkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.buolkab.go.id/",
+      "emails": [
+        "bantuan70@bssn.go.id"
+      ],
+      "phone": "+622178833610, +622178833610987",
+      "pgpKeyUrl": "https://csirt.buolkab.go.id/storage/public-key/pgcsirt@jogjaprov.go_.id-0xC824AF44-rev.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "bantuan70@bssn.go.id"
+    },
+    {
+      "id": "csirt-cirebonkota-go-id",
+      "domain": "cirebonkota.go.id",
+      "name": "CSIRT cirebonkota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.cirebonkota.go.id/",
+      "emails": [
+        "csirt@cirebonkota.go.id"
+      ],
+      "phone": "+6235467587, +6285147728686",
+      "pgpKeyUrl": "https://csirt.cirebonkota.go.id/storage/public-key/pgp_key_csirt_cirebonkota.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@cirebonkota.go.id"
+    },
+    {
+      "id": "csirt-demakkab-go-id",
+      "domain": "demakkab.go.id",
+      "name": "CSIRT demakkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.demakkab.go.id/",
+      "emails": [
+        "csirt@demakkab.go.id"
+      ],
+      "phone": "+62108560089, +6285600895689",
+      "pgpKeyUrl": "https://csirt.demakkab.go.id/storage/public-key/DemakKab-CSIRT_0xFC0B3947_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@demakkab.go.id"
+    },
+    {
+      "id": "csirt-depok-go-id",
+      "domain": "depok.go.id",
+      "name": "CSIRT depok.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.depok.go.id/",
+      "emails": [
+        "csirt@depok.go.id"
+      ],
+      "phone": "+6289515957800, +6229645545",
+      "pgpKeyUrl": "https://csirt.depok.go.id/storage/public-key/csirt@depok.go.id_0x1F1FC96D4F97960B.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@depok.go.id"
+    },
+    {
+      "id": "csirt-dkpp-go-id",
+      "domain": "dkpp.go.id",
+      "name": "CSIRT Dewan Kehormatan Penyelenggara Pemilihan Umum (DKPP RI)",
+      "sector": "Badan & Lembaga",
+      "csirtUrl": "https://dkpp.go.id/dkpp-csirt/",
+      "emails": [
+        "csirt@dkpp.go.id"
+      ],
+      "phone": "1500101",
+      "pgpKeyUrl": "https://dkpp.go.id/wp-content/uploads/2023/12/publickey.7z",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@dkpp.go.id"
+    },
+    {
+      "id": "csirt-dpd-go-id",
+      "domain": "dpd.go.id",
+      "name": "CSIRT Dewan Perwakilan Daerah",
+      "sector": "Badan & Lembaga",
+      "csirtUrl": "http://csirt.dpd.go.id/",
+      "emails": [
+        "csirt@dpd.go.id"
+      ],
+      "phone": "81316601745",
+      "pgpKeyUrl": "http://csirt.dpd.go.id/assets/Publik-Key-Bantuan70-pub.asc",
+      "rfc2350Url": "https://csirt.dpd.go.id/./assets/rfc2350/RFC2350-DPDRI-CSIRT-2025.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@dpd.go.id"
+    },
+    {
+      "id": "csirt-dpr-go-id",
+      "domain": "dpr.go.id",
+      "name": "CSIRT Dewan Perwakilan Rakyat",
+      "sector": "Badan & Lembaga",
+      "csirtUrl": "https://csirt.dpr.go.id/",
+      "emails": [
+        "csirt@dpr.go.id"
+      ],
+      "phone": "81275756100",
+      "pgpKeyUrl": "https://berkas.dpr.go.id/setjen/dokumen/-Kunci-Publik-Kunci-Publik-DPRRI-CSIRT-1644990809.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@dpr.go.id"
+    },
+    {
+      "id": "csirt-gorontaloprov-go-id",
+      "domain": "gorontaloprov.go.id",
+      "name": "CSIRT gorontaloprov.go.id",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.gorontaloprov.go.id/",
+      "emails": [
+        "csirt@gorontaloprov.go.id"
+      ],
+      "phone": "+62008045319, +62575830003",
+      "pgpKeyUrl": "https://csirt.gorontaloprov.go.id/storage/public-key/PublicKey-CSIRT-GorontaloProv.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@gorontaloprov.go.id"
+    },
+    {
+      "id": "csirt-grobogan-go-id",
+      "domain": "grobogan.go.id",
+      "name": "CSIRT grobogan.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.grobogan.go.id/",
+      "emails": [
+        "csirt@grobogan.go.id"
+      ],
+      "phone": "+62292421059, +628735569488",
+      "pgpKeyUrl": "https://csirt.grobogan.go.id/storage/public-key/GroboganKab-CSIRT.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@grobogan.go.id"
+    },
+    {
+      "id": "csirt-gunungkidulkab-go-id",
+      "domain": "gunungkidulkab.go.id",
+      "name": "CSIRT gunungkidulkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.gunungkidulkab.go.id/",
+      "emails": [
+        "csirt@gunungkidulkab.go.id"
+      ],
+      "phone": "+62274391006, +629861531610",
+      "pgpKeyUrl": "https://csirt.gunungkidulkab.go.id/storage/public-key/publickey.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@gunungkidulkab.go.id"
+    },
+    {
+      "id": "csirt-hstkab-go-id",
+      "domain": "hstkab.go.id",
+      "name": "CSIRT hstkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.hstkab.go.id/",
+      "emails": [
+        "csirt@hulusungaitengahkab.go.id"
+      ],
+      "phone": "+625173791750, +6221684514",
+      "pgpKeyUrl": "https://csirt.hstkab.go.id/storage/public-key/CSIRT HST_csirt@hulusungaitengahkab.go.id-0x07C9085F02D44618-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@hulusungaitengahkab.go.id"
+    },
+    {
+      "id": "csirt-hsu-go-id",
+      "domain": "hsu.go.id",
+      "name": "CSIRT hsu.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.hsu.go.id/",
+      "emails": [
+        "agunggov-csirt_csirt@hsu.go.id-0xf1edabbf65e4e1e6-pub.asc"
+      ],
+      "phone": "+625276061127",
+      "pgpKeyUrl": "https://csirt.hsu.go.id/storage/public-key/AgungGov-CSIRT_csirt@hsu.go.id-0xF1EDABBF65E4E1E6-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "agunggov-csirt_csirt@hsu.go.id-0xf1edabbf65e4e1e6-pub.asc"
+    },
+    {
+      "id": "csirt-hulusungaiselatankab-go-id",
+      "domain": "hulusungaiselatankab.go.id",
+      "name": "CSIRT hulusungaiselatankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.hulusungaiselatankab.go.id/",
+      "emails": [
+        "csirt@hulusungaiselatankab.go.id"
+      ],
+      "phone": "+6289649870532",
+      "pgpKeyUrl": "https://csirt.hulusungaiselatankab.go.id/storage/public-key/HSSKab-CSIRT_0xFAE0E0A6_Public_Key.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@hulusungaiselatankab.go.id"
+    },
+    {
+      "id": "csirt-idaf-csirt-tni-au-mil-id",
+      "domain": "idaf-csirt.tni-au.mil.id",
+      "name": "CSIRT idaf-csirt.tni-au.mil.id",
+      "sector": "TNI / Polri & Pertahanan",
+      "csirtUrl": "https://idaf-csirt.tni-au.mil.id/",
+      "emails": [
+        "idaf-csirt@tni-au.mil.id"
+      ],
+      "phone": "(021) 8709779",
+      "pgpKeyUrl": "https://idaf-csirt.tni-au.mil.id/storage/public-key/idaf-csirt_0x402D788D_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "idaf-csirt@tni-au.mil.id"
+    },
+    {
+      "id": "csirt-jayapurakota-go-id",
+      "domain": "jayapurakota.go.id",
+      "name": "CSIRT jayapurakota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.jayapurakota.go.id/",
+      "emails": [
+        "csirt@jayapurakota.go.id"
+      ],
+      "phone": "+62000000000",
+      "pgpKeyUrl": "https://csirt.jayapurakota.go.id/storage/public-key/csirt@jayapurakota.go.id-(0xC628B44DF6076B52)-public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@jayapurakota.go.id"
+    },
+    {
+      "id": "csirt-jembranakab-go-id",
+      "domain": "jembranakab.go.id",
+      "name": "CSIRT jembranakab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.jembranakab.go.id/",
+      "emails": [
+        "csirt@jembranakab.go.id"
+      ],
+      "phone": "+6236541210",
+      "pgpKeyUrl": "https://csirt.jembranakab.go.id/storage/public-key/JEMBRANA-CSIRT_0x36F92D13_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@jembranakab.go.id"
+    },
+    {
+      "id": "csirt-jepara-go-id",
+      "domain": "jepara.go.id",
+      "name": "CSIRT jepara.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.jepara.go.id/",
+      "emails": [
+        "csirt@jepara.go.id"
+      ],
+      "phone": "+62321765631, +62291591492",
+      "pgpKeyUrl": "https://csirt.jepara.go.id/storage/public-key/Jepara-CSIRT_0xD6BED5EC_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@jepara.go.id"
+    },
+    {
+      "id": "csirt-banyuwangikab-go-id",
+      "domain": "banyuwangikab.go.id",
+      "name": "CSIRT Kabupaten Banyuwangi",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.banyuwangikab.go.id/",
+      "emails": [
+        "csirt@banyuwangikab.go.id"
+      ],
+      "phone": "(0333) 422-400",
+      "pgpKeyUrl": "https://csirt.banyuwangikab.go.id/public/csirt-banyuwangi-public-key.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://csirt.banyuwangikab.go.id/create-tiket/",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@banyuwangikab.go.id"
+    },
+    {
+      "id": "csirt-batangkab-go-id",
+      "domain": "batangkab.go.id",
+      "name": "CSIRT Kabupaten Batang",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.batangkab.go.id/",
+      "emails": [
+        "csirt@batangkab.go.id"
+      ],
+      "phone": "(0285) 392219",
+      "pgpKeyUrl": "https://csirt.batangkab.go.id/assets/Publik-Key-Batangkab-pub.asc",
+      "rfc2350Url": "https://csirt.batangkab.go.id/./assets/rfc2350/RFC-2350-BatangKab-CSIRT.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@batangkab.go.id"
+    },
+    {
+      "id": "csirt-bondowosokab-go-id",
+      "domain": "bondowosokab.go.id",
+      "name": "CSIRT Kabupaten Bondowoso",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.bondowosokab.go.id/",
+      "emails": [
+        "csirt@bondowosokab.go.id"
+      ],
+      "phone": "(0332) 421707",
+      "pgpKeyUrl": "https://csirt.bondowosokab.go.id/download/pgp-key/10",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bondowosokab.go.id"
+    },
+    {
+      "id": "csirt-gowakab-go-id",
+      "domain": "gowakab.go.id",
+      "name": "CSIRT Kabupaten Gowa",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.gowakab.go.id/",
+      "emails": [
+        "csirt@gowakab.go.id"
+      ],
+      "phone": "0411-887408",
+      "pgpKeyUrl": "https://csirt.gowakab.go.id/assets/Publik-Key-Bantuan70-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@gowakab.go.id"
+    },
+    {
+      "id": "csirt-kebumenkab-go-id",
+      "domain": "kebumenkab.go.id",
+      "name": "CSIRT Kabupaten Kebumen",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.kebumenkab.go.id/",
+      "emails": [
+        "csirt@kebumenkab.go.id"
+      ],
+      "phone": "(0287) 381794",
+      "pgpKeyUrl": "https://csirt.kebumenkab.go.id/assets/img/public-key/CSIRT_KEBUMENKAB_0x1049B0C0_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@kebumenkab.go.id"
+    },
+    {
+      "id": "csirt-limapuluhkotakab-go-id",
+      "domain": "limapuluhkotakab.go.id",
+      "name": "CSIRT Kabupaten Lima Puluh Kota",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.limapuluhkotakab.go.id/",
+      "emails": [
+        "csirt@limapuluhkotakab.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "https://csirt.limapuluhkotakab.go.id/download/doDownload/public-key.asc",
+      "rfc2350Url": "https://csirt.limapuluhkotakab.go.id/download/doDownload/RFC2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@limapuluhkotakab.go.id"
+    },
+    {
+      "id": "csirt-madiunkab-go-id",
+      "domain": "madiunkab.go.id",
+      "name": "CSIRT Kabupaten Madiun",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.madiunkab.go.id/",
+      "emails": [
+        "csirt@madiunkab.go.id"
+      ],
+      "phone": "0351-462927",
+      "pgpKeyUrl": "https://csirt.madiunkab.go.id/storage/public-key/KunciPublik-csirt-madiunkab_0x5651B157_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@madiunkab.go.id"
+    },
+    {
+      "id": "csirt-magelangkab-go-id",
+      "domain": "magelangkab.go.id",
+      "name": "CSIRT Kabupaten Magelang",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.magelangkab.go.id/",
+      "emails": [
+        "csirt@magelangkab.go.id"
+      ],
+      "phone": "(0293)-788181",
+      "pgpKeyUrl": "https://csirt.magelangkab.go.id/storage/public-key/MagelangKab-CSIRT_1_2_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@magelangkab.go.id"
+    },
+    {
+      "id": "csirt-okukab-go-id",
+      "domain": "okukab.go.id",
+      "name": "CSIRT Kabupaten Ogan Komering Ulu",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.okukab.go.id/",
+      "emails": [
+        "csirt@okukab.go.id"
+      ],
+      "phone": "(0735) 320258",
+      "pgpKeyUrl": "https://csirt.okukab.go.id/%E2%80%9Dhttps://csirt.okukab.go.id/RFC2350/KunciPublic-OKUkabCSIRT.asc%E2%80%9D",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@okukab.go.id"
+    },
+    {
+      "id": "csirt-sragenkab-go-id",
+      "domain": "sragenkab.go.id",
+      "name": "CSIRT Kabupaten Sragen",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.sragenkab.go.id/",
+      "emails": [
+        "csirt@sragenkab.go.id"
+      ],
+      "phone": "(0271) 894001",
+      "pgpKeyUrl": "https://csirt.sragenkab.go.id/storage/public-key/SragenKab-Csirt_0x11879B87_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@sragenkab.go.id"
+    },
+    {
+      "id": "csirt-temanggungkab-go-id",
+      "domain": "temanggungkab.go.id",
+      "name": "CSIRT Kabupaten Temanggung",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.temanggungkab.go.id/",
+      "emails": [
+        "csirt@temanggungkab.go.id"
+      ],
+      "phone": "(0293) 4961389",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://csirt.temanggungkab.go.id/frontend/create_aduan.html",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@temanggungkab.go.id"
+    },
+    {
+      "id": "csirt-kaltaraprov-go-id",
+      "domain": "kaltaraprov.go.id",
+      "name": "CSIRT kaltaraprov.go.id",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.kaltaraprov.go.id/",
+      "emails": [
+        "csirt@kaltaraprov.go.id"
+      ],
+      "phone": "+6277736669",
+      "pgpKeyUrl": "https://csirt.kaltaraprov.go.id/storage/public-key/PGP-Key_KaltaraProv-CSIRT.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@kaltaraprov.go.id"
+    },
+    {
+      "id": "csirt-kapuashulukab-go-id",
+      "domain": "kapuashulukab.go.id",
+      "name": "CSIRT kapuashulukab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.kapuashulukab.go.id/",
+      "emails": [
+        "csirt@kapuashulukab.go.id"
+      ],
+      "phone": "+625672022922",
+      "pgpKeyUrl": "https://csirt.kapuashulukab.go.id/storage/public-key/pgcsirt@jogjaprov.go_.id-0xC824AF44-rev.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@kapuashulukab.go.id"
+    },
+    {
+      "id": "csirt-karawangkab-go-id",
+      "domain": "karawangkab.go.id",
+      "name": "CSIRT karawangkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.karawangkab.go.id/",
+      "emails": [
+        "csirt@karawangkab.go.id"
+      ],
+      "phone": "+622678450633, +62211506343",
+      "pgpKeyUrl": "https://csirt.karawangkab.go.id/storage/public-key/KunciPublik-KarawangKab-CSIRT.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@karawangkab.go.id"
+    },
+    {
+      "id": "csirt-kedirikota-go-id",
+      "domain": "kedirikota.go.id",
+      "name": "CSIRT kedirikota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.kedirikota.go.id/",
+      "emails": [
+        "csirt@kedirikota.go.id"
+      ],
+      "phone": "+62354682955, +62354682955158",
+      "pgpKeyUrl": "https://csirt.kedirikota.go.id/storage/public-key/Kediri Kota CSIRT_0xE1EA38F4_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@kedirikota.go.id"
+    },
+    {
+      "id": "csirt-kemensos-go-id",
+      "domain": "kemensos.go.id",
+      "name": "CSIRT kemensos.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.kemensos.go.id/",
+      "emails": [
+        "pusdatin@kemsos.go.id"
+      ],
+      "phone": "+622122804288",
+      "pgpKeyUrl": "https://csirt.kemensos.go.id/storage/public-key/publickey.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "pusdatin@kemsos.go.id"
+    },
+    {
+      "id": "csirt-kemendagri-go-id",
+      "domain": "kemendagri.go.id",
+      "name": "CSIRT Kementerian Dalam Negeri",
+      "sector": "Kementerian",
+      "csirtUrl": "https://csirt.kemendagri.go.id/",
+      "emails": [
+        "csirt@kemendagri.go.id"
+      ],
+      "phone": "(021) 3450038",
+      "pgpKeyUrl": "https://csirt.kemendagri.go.id/storage/public-key/KunciPublik_0x0D04C2E1_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@kemendagri.go.id"
+    },
+    {
+      "id": "csirt-maritim-go-id",
+      "domain": "maritim.go.id",
+      "name": "CSIRT Kementerian Koordinator Bidang Kemaritiman dan Investasi",
+      "sector": "Kementerian",
+      "csirtUrl": "https://csirt.maritim.go.id/",
+      "emails": [
+        "marves-csirt@maritim.go.id"
+      ],
+      "phone": "(021) 23951100",
+      "pgpKeyUrl": "https://csirt.maritim.go.id/storage/public-key/publickey@marves-csirt.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "marves-csirt@maritim.go.id"
+    },
+    {
+      "id": "csirt-menpan-go-id",
+      "domain": "menpan.go.id",
+      "name": "CSIRT Kementerian PANRB",
+      "sector": "Kementerian",
+      "csirtUrl": "https://csirt.menpan.go.id/",
+      "emails": [
+        "csirt@menpan.go.id"
+      ],
+      "phone": "(021) 7398381",
+      "pgpKeyUrl": "https://csirt.menpan.go.id/storage/public-key/panrb-csirt_0xB7023B9E_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@menpan.go.id"
+    },
+    {
+      "id": "csirt-kemenpora-go-id",
+      "domain": "kemenpora.go.id",
+      "name": "CSIRT Kementerian Pemuda dan Olahraga",
+      "sector": "Kementerian",
+      "csirtUrl": "https://csirt.kemenpora.go.id/",
+      "emails": [
+        "csirt@kemenpora.go.id"
+      ],
+      "phone": "(021) 500928",
+      "pgpKeyUrl": "https://csirt.kemenpora.go.id/storage/public-key/Csirt_Kemenpora_pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@kemenpora.go.id"
+    },
+    {
+      "id": "csirt-dephub-go-id",
+      "domain": "dephub.go.id",
+      "name": "CSIRT Kementerian Perhubungan",
+      "sector": "Kementerian",
+      "csirtUrl": "https://csirt.dephub.go.id/",
+      "emails": [
+        "csirt@dephub.go.id"
+      ],
+      "phone": "(021) 3811308",
+      "pgpKeyUrl": "https://csirt.dephub.go.id/upload/kemenhub-csirt-key.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@dephub.go.id"
+    },
+    {
+      "id": "csirt-kemhan-go-id",
+      "domain": "kemhan.go.id",
+      "name": "CSIRT Kementerian Pertahanan",
+      "sector": "Kementerian",
+      "csirtUrl": "https://csirt.kemhan.go.id/",
+      "emails": [
+        "csirt@kemhan.go.id",
+        "cs.csirt@kemhan.go.id"
+      ],
+      "phone": "(021) 2977 000 1",
+      "pgpKeyUrl": "https://csirt.kemhan.go.id/assets/CSIRT-Kemhan_0xAD591C54_public.asc",
+      "rfc2350Url": "https://csirt.kemhan.go.id/./assets/rfc2350/rfc2350-id.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@kemhan.go.id"
+    },
+    {
+      "id": "csirt-ketapangkab-go-id",
+      "domain": "ketapangkab.go.id",
+      "name": "CSIRT ketapangkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.ketapangkab.go.id/",
+      "emails": [
+        "diskominfo@ketapangkab.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "https://csirt.ketapangkab.go.id/storage/public-key/pgcsirt@jogjaprov.go_.id-0xC824AF44-rev.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "diskominfo@ketapangkab.go.id"
+    },
+    {
+      "id": "csirt-kotabogor-go-id",
+      "domain": "kotabogor.go.id",
+      "name": "CSIRT kotabogor.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.kotabogor.go.id/",
+      "emails": [
+        "csirt@kotabogor.go.id"
+      ],
+      "phone": "+622518321075",
+      "pgpKeyUrl": "https://csirt.kotabogor.go.id/storage/public-key/Tim Tanggap Insiden Siber Kota Bogor_csirt@kotabogor.go.id-0xF95E3315FF63797A-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@kotabogor.go.id"
+    },
+    {
+      "id": "csirt-kpi-go-id",
+      "domain": "kpi.go.id",
+      "name": "CSIRT kpi.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.kpi.go.id/",
+      "emails": [
+        "csirt@kpi.go.id"
+      ],
+      "phone": "+6281110010022",
+      "pgpKeyUrl": "https://csirt.kpi.go.id/storage/public-key/KPI-CSIRT_0x98A535A2_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@kpi.go.id"
+    },
+    {
+      "id": "csirt-kuduskab-go-id",
+      "domain": "kuduskab.go.id",
+      "name": "CSIRT kuduskab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.kuduskab.go.id/",
+      "emails": [
+        "csirt@kuduskab.go.id"
+      ],
+      "phone": "+6274991400, +62569196845",
+      "pgpKeyUrl": "https://csirt.kuduskab.go.id/storage/public-key/KudusKab-CSIRT_0xDA1571D5_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@kuduskab.go.id"
+    },
+    {
+      "id": "csirt-kulonprogokab-go-id",
+      "domain": "kulonprogokab.go.id",
+      "name": "CSIRT kulonprogokab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.kulonprogokab.go.id/",
+      "emails": [
+        "csirt@kulonprogokab.go.id"
+      ],
+      "phone": "+629801730508, +62274773272",
+      "pgpKeyUrl": "https://csirt.kulonprogokab.go.id/storage/public-key/Kulon Progo - CISRT_csirt@kulonprogokab.go.id-0x8C64100D9E477C6F-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@kulonprogokab.go.id"
+    },
+    {
+      "id": "csirt-kuningankab-go-id",
+      "domain": "kuningankab.go.id",
+      "name": "CSIRT kuningankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.kuningankab.go.id/",
+      "emails": [
+        "info@csirt.kuningankab.go.id"
+      ],
+      "phone": "+62232871142",
+      "pgpKeyUrl": "https://csirt.kuningankab.go.id/storage/public-key/CSIRTPemkab Kuningan_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "info@csirt.kuningankab.go.id"
+    },
+    {
+      "id": "csirt-kupangkota-go-id",
+      "domain": "kupangkota.go.id",
+      "name": "CSIRT kupangkota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.kupangkota.go.id/",
+      "emails": [
+        "csirt@kupangkota.go.id"
+      ],
+      "phone": "+6285239007171, +62863117402",
+      "pgpKeyUrl": "https://csirt.kupangkota.go.id/storage/public-key/CSIRT KUPANG_csirt@kupangkota.go.id-0xF7581729CD484693-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@kupangkota.go.id"
+    },
+    {
+      "id": "csirt-kutaitimurkab-go-id",
+      "domain": "kutaitimurkab.go.id",
+      "name": "CSIRT kutaitimurkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.kutaitimurkab.go.id/",
+      "emails": [
+        "admin@kutaitimurkab.go.id"
+      ],
+      "phone": "+625492021207, +62670403567",
+      "pgpKeyUrl": "https://csirt.kutaitimurkab.go.id/storage/public-key/csirt-kutim-publickey-new.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "admin@kutaitimurkab.go.id"
+    },
+    {
+      "id": "csirt-lamongankab-go-id",
+      "domain": "lamongankab.go.id",
+      "name": "CSIRT lamongankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.lamongankab.go.id/",
+      "emails": [
+        "csirt@lamongankab.go.id"
+      ],
+      "phone": "+6291796253, +62322321168",
+      "pgpKeyUrl": "https://csirt.lamongankab.go.id/storage/public-key/LamongankabCSIRT_0x52AC97BC_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@lamongankab.go.id"
+    },
+    {
+      "id": "csirt-lampungprov-go-id",
+      "domain": "lampungprov.go.id",
+      "name": "CSIRT lampungprov.go.id",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.lampungprov.go.id/",
+      "emails": [
+        "csirt@lampungprov.go.id"
+      ],
+      "phone": "(0721) 470547",
+      "pgpKeyUrl": "https://csirt.lampungprov.go.id/detail-dokumen/pgp-key",
+      "rfc2350Url": "https://csirt.lampungprov.go.id/detail-dokumen/rfc2350",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@lampungprov.go.id"
+    },
+    {
+      "id": "csirt-lampungselatankab-go-id",
+      "domain": "lampungselatankab.go.id",
+      "name": "CSIRT lampungselatankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.lampungselatankab.go.id/",
+      "emails": [
+        "csirt@lampungselatankab.go.id"
+      ],
+      "phone": "+62893928855958",
+      "pgpKeyUrl": "https://csirt.lampungselatankab.go.id/storage/public-key/publickey.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@lampungselatankab.go.id"
+    },
+    {
+      "id": "csirt-landakkab-go-id",
+      "domain": "landakkab.go.id",
+      "name": "CSIRT landakkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.landakkab.go.id/",
+      "emails": [
+        "csirt@landakkab.go.id"
+      ],
+      "phone": "+6256121792",
+      "pgpKeyUrl": "https://csirt.landakkab.go.id/storage/public-key/KunciPublik-LandakKab-CSIRT.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@landakkab.go.id"
+    },
+    {
+      "id": "csirt-lemhannas-go-id",
+      "domain": "lemhannas.go.id",
+      "name": "CSIRT lemhannas.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.lemhannas.go.id/",
+      "emails": [
+        "lhn-csirt@lemhannas.go.id"
+      ],
+      "phone": "+62213847749",
+      "pgpKeyUrl": "https://csirt.lemhannas.go.id/storage/public-key/publickey.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "lhn-csirt@lemhannas.go.id"
+    },
+    {
+      "id": "csirt-lubuklinggaukota-go-id",
+      "domain": "lubuklinggaukota.go.id",
+      "name": "CSIRT lubuklinggaukota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.lubuklinggaukota.go.id/",
+      "emails": [
+        "bantuan@csirt.lubuklinggaukota.go.id"
+      ],
+      "phone": "+627333288050, +62057094881",
+      "pgpKeyUrl": "https://csirt.lubuklinggaukota.go.id/storage/public-key/csirt linggau kota.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "bantuan@csirt.lubuklinggaukota.go.id"
+    },
+    {
+      "id": "csirt-madiunkota-go-id",
+      "domain": "madiunkota.go.id",
+      "name": "CSIRT madiunkota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.madiunkota.go.id/",
+      "emails": [
+        "csirt@madiunkota.go.id"
+      ],
+      "phone": "+62351467327, +62152925244",
+      "pgpKeyUrl": "https://csirt.madiunkota.go.id/storage/public-key/publickey.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@madiunkota.go.id"
+    },
+    {
+      "id": "csirt-magetan-go-id",
+      "domain": "magetan.go.id",
+      "name": "CSIRT magetan.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.magetan.go.id/",
+      "emails": [
+        "csirt@magetan.go.id"
+      ],
+      "phone": "+626756184544, +623518197913",
+      "pgpKeyUrl": "https://csirt.magetan.go.id/storage/public-key/Magetan CSIRT-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@magetan.go.id"
+    },
+    {
+      "id": "csirt-mahakamulukab-go-id",
+      "domain": "mahakamulukab.go.id",
+      "name": "CSIRT mahakamulukab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.mahakamulukab.go.id/",
+      "emails": [
+        "csirt@mahakamulukab.go.id"
+      ],
+      "phone": "+6281300000000",
+      "pgpKeyUrl": "https://csirt.mahakamulukab.go.id/storage/public-key/Update 24042025 PGP csirt@mahakamulukab.go.id.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@mahakamulukab.go.id"
+    },
+    {
+      "id": "csirt-majalengkakab-go-id",
+      "domain": "majalengkakab.go.id",
+      "name": "CSIRT majalengkakab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.majalengkakab.go.id/",
+      "emails": [
+        "diskominfo@majalengkakab.go.id"
+      ],
+      "phone": "+626080583634, +622338292292",
+      "pgpKeyUrl": "https://csirt.majalengkakab.go.id/storage/public-key/pgcsirt@kabmajalengka.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "diskominfo@majalengkakab.go.id"
+    },
+    {
+      "id": "csirt-mpr-go-id",
+      "domain": "mpr.go.id",
+      "name": "CSIRT Majelis Permusyawaratan Rakyat",
+      "sector": "Badan & Lembaga",
+      "csirtUrl": "https://csirt.mpr.go.id/",
+      "emails": [
+        "csirt@mpr.go.id"
+      ],
+      "phone": "(+62) 21 5789 5285",
+      "pgpKeyUrl": "https://csirt.mpr.go.id/storage/public-key/PublikKey-0xC9BDC386_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@mpr.go.id"
+    },
+    {
+      "id": "csirt-malangkab-go-id",
+      "domain": "malangkab.go.id",
+      "name": "CSIRT malangkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.malangkab.go.id/",
+      "emails": [
+        "csirt@malangkab.go.id"
+      ],
+      "phone": "+62341408788, +620722285768",
+      "pgpKeyUrl": "https://csirt.malangkab.go.id/storage/public-key/MALANGKAB-CSIRT_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@malangkab.go.id"
+    },
+    {
+      "id": "csirt-malangkota-go-id",
+      "domain": "malangkota.go.id",
+      "name": "CSIRT malangkota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.malangkota.go.id/",
+      "emails": [
+        "csirt@malangkota.go.id"
+      ],
+      "phone": "+62341751550",
+      "pgpKeyUrl": "https://csirt.malangkota.go.id/storage/public-key/KunciPublic-MalangKota-CSIRT.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@malangkota.go.id"
+    },
+    {
+      "id": "csirt-malutprov-go-id",
+      "domain": "malutprov.go.id",
+      "name": "CSIRT malutprov.go.id",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.malutprov.go.id/",
+      "emails": [
+        "csirt@malutprov.go.id"
+      ],
+      "phone": "+6210499958",
+      "pgpKeyUrl": "https://csirt.malutprov.go.id/storage/public-key/Csirt-Malutprov_0x7C790D71_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@malutprov.go.id"
+    },
+    {
+      "id": "csirt-milcsirt-tni-mil-id",
+      "domain": "milcsirt-tni.mil.id",
+      "name": "CSIRT milcsirt-tni.mil.id",
+      "sector": "TNI / Polri & Pertahanan",
+      "csirtUrl": "https://milcsirt-tni.mil.id/",
+      "emails": [
+        "satsiber@mabestni.mil.id",
+        "piket@satsiber-tni.mil.id"
+      ],
+      "phone": "(021) 84595695",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://milcsirt-tni.mil.id/./assets/rfc2350/RFC2350-Mil-CSRT-TNI.pdf",
+      "reportFormUrl": "https://milcsirt-tni.mil.id:8000/osticket/",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "subdomain tniad.mil.id via email kartikacsirt@mabesad.mil.id",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "satsiber@mabestni.mil.id"
+    },
+    {
+      "id": "csirt-mojokertokab-go-id",
+      "domain": "mojokertokab.go.id",
+      "name": "CSIRT mojokertokab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.mojokertokab.go.id/",
+      "emails": [
+        "csirt@mojokertokab.go.id"
+      ],
+      "phone": "+62321391268",
+      "pgpKeyUrl": "https://csirt.mojokertokab.go.id/storage/public-key/PublicKey-MojokertoKab-CSIRT_0x2B87FA3E_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@mojokertokab.go.id"
+    },
+    {
+      "id": "csirt-morowalikab-go-id",
+      "domain": "morowalikab.go.id",
+      "name": "CSIRT morowalikab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.morowalikab.go.id/",
+      "emails": [
+        "csirt@morowalikab.go.id"
+      ],
+      "phone": "+6223091096, +6285255512969",
+      "pgpKeyUrl": "https://csirt.morowalikab.go.id/storage/public-key/CSIRT-MOROWALI_0x68307CEF_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@morowalikab.go.id"
+    },
+    {
+      "id": "csirt-morowaliutarakab-go-id",
+      "domain": "morowaliutarakab.go.id",
+      "name": "CSIRT morowaliutarakab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "http://csirt.morowaliutarakab.go.id/",
+      "emails": [
+        "csirt@morowaliutarakab.go.id"
+      ],
+      "phone": "+6281343882154",
+      "pgpKeyUrl": "http://csirt.morowaliutarakab.go.id/storage/public-key/0xAB7CE25FECE789B8.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@morowaliutarakab.go.id"
+    },
+    {
+      "id": "csirt-naval-csirt-tnial-mil-id",
+      "domain": "naval-csirt.tnial.mil.id",
+      "name": "CSIRT naval-csirt.tnial.mil.id",
+      "sector": "TNI / Polri & Pertahanan",
+      "csirtUrl": "https://naval-csirt.tnial.mil.id/",
+      "emails": [
+        "hotline_coc@tnial.mil.id"
+      ],
+      "phone": "(021) 27884104",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://aduan.naval-csirt.tnial.mil.id:8443/servicedesk/customer/portal/5/user/login?destination=portal%2F5",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "hotline_coc@tnial.mil.id"
+    },
+    {
+      "id": "csirt-nganjukkab-go-id",
+      "domain": "nganjukkab.go.id",
+      "name": "CSIRT nganjukkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.nganjukkab.go.id/",
+      "emails": [
+        "diskominfo@nganjukkab.go.id"
+      ],
+      "phone": "+62335807514, +6286527404651",
+      "pgpKeyUrl": "https://csirt.nganjukkab.go.id/storage/public-key/Kunci Publik-csirt nganjuk_0x294E02FA_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "diskominfo@nganjukkab.go.id"
+    },
+    {
+      "id": "csirt-ngawikab-go-id",
+      "domain": "ngawikab.go.id",
+      "name": "CSIRT ngawikab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.ngawikab.go.id/",
+      "emails": [
+        "csirt@ngawikab.go.id"
+      ],
+      "phone": "+62250637288, +62351749050",
+      "pgpKeyUrl": "https://csirt.ngawikab.go.id/storage/public-key/NGAWI-CSIRT_0x56C3A5EE_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@ngawikab.go.id"
+    },
+    {
+      "id": "csirt-pasamanbaratkab-go-id",
+      "domain": "pasamanbaratkab.go.id",
+      "name": "CSIRT pasamanbaratkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.pasamanbaratkab.go.id/",
+      "emails": [
+        "csirt@pasamanbaratkab.go.id"
+      ],
+      "phone": "+6281361680000, +62542157423",
+      "pgpKeyUrl": "https://csirt.pasamanbaratkab.go.id/storage/public-key/pgcsirt@jogjaprov.go_.id-0xC824AF44-rev.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@pasamanbaratkab.go.id"
+    },
+    {
+      "id": "csirt-pasuruankab-go-id",
+      "domain": "pasuruankab.go.id",
+      "name": "CSIRT pasuruankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.pasuruankab.go.id/",
+      "emails": [
+        "csirt@pasuruankab.go.id"
+      ],
+      "phone": "+62343429064",
+      "pgpKeyUrl": "https://csirt.pasuruankab.go.id/storage/public-key/csirt@pasuruankab.go.id-(0xE874DB9FF72585CA)-public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@pasuruankab.go.id"
+    },
+    {
+      "id": "csirt-pekalongankota-go-id",
+      "domain": "pekalongankota.go.id",
+      "name": "CSIRT pekalongankota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.pekalongankota.go.id/",
+      "emails": [
+        "csirt@gafe.pekalongankota.go.id"
+      ],
+      "phone": "+6275873451, +62285421243",
+      "pgpKeyUrl": "https://csirt.pekalongankota.go.id/storage/public-key/PekalonganKota-CSIRT_0xB9D3E257_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@gafe.pekalongankota.go.id"
+    },
+    {
+      "id": "csirt-polri-go-id",
+      "domain": "polri.go.id",
+      "name": "CSIRT polri.go.id",
+      "sector": "TNI / Polri & Pertahanan",
+      "csirtUrl": "https://csirt.polri.go.id/",
+      "emails": [
+        "csirt@polri.go.id"
+      ],
+      "phone": "(021) 5201719",
+      "pgpKeyUrl": "https://csirt.polri.go.id/storage/public-key/KunciPublik_0x6FE8906A_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@polri.go.id"
+    },
+    {
+      "id": "csirt-pontianak-go-id",
+      "domain": "pontianak.go.id",
+      "name": "CSIRT pontianak.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.pontianak.go.id/",
+      "emails": [
+        "csirt@pontianak.go.id"
+      ],
+      "phone": "+6299642605, +625618181771",
+      "pgpKeyUrl": "https://csirt.pontianak.go.id/storage/public-key/Pontianak-CSIRT_0x15676791_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@pontianak.go.id"
+    },
+    {
+      "id": "csirt-pringsewukab-go-id",
+      "domain": "pringsewukab.go.id",
+      "name": "CSIRT pringsewukab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.pringsewukab.go.id/",
+      "emails": [
+        "csirt@pringsewukab.go.id"
+      ],
+      "phone": "+627297330367",
+      "pgpKeyUrl": "https://csirt.pringsewukab.go.id/storage/public-key/PRINGSEWU CSIRT_0xAC6440D9_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@pringsewukab.go.id"
+    },
+    {
+      "id": "csirt-acehprov-go-id",
+      "domain": "acehprov.go.id",
+      "name": "CSIRT Provinsi Aceh",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.acehprov.go.id/",
+      "emails": [
+        "diskominfo@acehprov.go.id"
+      ],
+      "phone": "(0651) 22221",
+      "pgpKeyUrl": "https://csirt.acehprov.go.id/storage/public-key/Aceh_CSIRT_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "diskominfo@acehprov.go.id"
+    },
+    {
+      "id": "csirt-kalselprov-go-id",
+      "domain": "kalselprov.go.id",
+      "name": "CSIRT Provinsi Kalimantan Selatan",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.kalselprov.go.id/",
+      "emails": [
+        "sandikami@kalselprov.go.id"
+      ],
+      "phone": "(0511) 6749844",
+      "pgpKeyUrl": "https://csirt.kalselprov.go.id/storage/public-key/sandikami.asc",
+      "rfc2350Url": "https://csirt.kalselprov.go.id/file",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "sandikami@kalselprov.go.id"
+    },
+    {
+      "id": "csirt-nttprov-go-id",
+      "domain": "nttprov.go.id",
+      "name": "CSIRT Provinsi Nusa Tenggara Timur",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.nttprov.go.id/",
+      "emails": [
+        "csirt@nttprov.go.id"
+      ],
+      "phone": "(0380) 821294",
+      "pgpKeyUrl": "https://csirt.nttprov.go.id/storage/public-key/pgcsirt@jogjaprov.go_.id-0xC824AF44-rev.asc",
+      "rfc2350Url": "https://csirt.nttprov.go.id/file",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@nttprov.go.id"
+    },
+    {
+      "id": "csirt-papuabaratprov-go-id",
+      "domain": "papuabaratprov.go.id",
+      "name": "CSIRT Provinsi Papua Barat",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.papuabaratprov.go.id/",
+      "emails": [
+        "aduansiber@papuabaratprov.go.id"
+      ],
+      "phone": "81218106682",
+      "pgpKeyUrl": "https://csirt.papuabaratprov.go.id/assets/Publik-Key-Bantuan70-pub.asc",
+      "rfc2350Url": "https://csirt.papuabaratprov.go.id/portal/rfc2350",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "aduansiber@papuabaratprov.go.id"
+    },
+    {
+      "id": "csirt-riau-go-id",
+      "domain": "riau.go.id",
+      "name": "CSIRT Provinsi Riau",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.riau.go.id/",
+      "emails": [
+        "csirt@riau.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://csirt.riau.go.id/form-aduan/",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@riau.go.id"
+    },
+    {
+      "id": "csirt-padang-go-id",
+      "domain": "padang.go.id",
+      "name": "CSIRT Provinsi Sumatera Barat",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.padang.go.id/",
+      "emails": [
+        "csirt@padang.go.id"
+      ],
+      "phone": "(0751) 4640800",
+      "pgpKeyUrl": "https://csirt.padang.go.id/storage/public-key/KunciPublik-Padang-CSIRT_0xE37DFE5A_public.asc",
+      "rfc2350Url": "https://csirt.padang.go.id/rfc2350.pdf",
+      "reportFormUrl": "https://csirt.padang.go.id/tiket/account.php?do=create",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "Bukti file pelaporan bersifat rahasia (tidak dipublikasi di media publik/sosial)",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@padang.go.id"
+    },
+    {
+      "id": "csirt-sumutprov-go-id",
+      "domain": "sumutprov.go.id",
+      "name": "CSIRT Provinsi Sumatera Utara",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.sumutprov.go.id/",
+      "emails": [
+        "csirt@sumutprov.go.id"
+      ],
+      "phone": "(061) 4527254 - 4527038 - 45165038",
+      "pgpKeyUrl": "https://csirt.sumutprov.go.id/storage/public-key/sumutprov_csirt.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://osticket.sumutprov.go.id/account.php?do=create",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@sumutprov.go.id"
+    },
+    {
+      "id": "csirt-purwakartakab-go-id",
+      "domain": "purwakartakab.go.id",
+      "name": "CSIRT purwakartakab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.purwakartakab.go.id/",
+      "emails": [
+        "csirt@purwakartakab.go.id"
+      ],
+      "phone": "+62264210082",
+      "pgpKeyUrl": "https://csirt.purwakartakab.go.id/storage/public-key/PublicKey-csirt@purwakartakab.go.id.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@purwakartakab.go.id"
+    },
+    {
+      "id": "csirt-rembangkab-go-id",
+      "domain": "rembangkab.go.id",
+      "name": "CSIRT rembangkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.rembangkab.go.id/",
+      "emails": [
+        "csirt@rembangkab.go.id"
+      ],
+      "phone": "+622956980754, +62648409328",
+      "pgpKeyUrl": "https://csirt.rembangkab.go.id/storage/public-key/rembang.publickey.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@rembangkab.go.id"
+    },
+    {
+      "id": "csirt-sanggau-go-id",
+      "domain": "sanggau.go.id",
+      "name": "CSIRT sanggau.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.sanggau.go.id/",
+      "emails": [
+        "csirt@mail.sanggau.go.id"
+      ],
+      "phone": "+62241224201732, +62250126175424",
+      "pgpKeyUrl": "https://csirt.sanggau.go.id/uploads/csirtsgu_pgp_key.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@mail.sanggau.go.id"
+    },
+    {
+      "id": "csirt-sekadaukab-go-id",
+      "domain": "sekadaukab.go.id",
+      "name": "CSIRT sekadaukab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.sekadaukab.go.id/",
+      "emails": [
+        "bantuan70@bssn.go.id"
+      ],
+      "phone": "+622178833610, +622178833610987",
+      "pgpKeyUrl": "https://csirt.sekadaukab.go.id/storage/public-key/OpenPGP_0xA67BABE44F21EB5D.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "bantuan70@bssn.go.id"
+    },
+    {
+      "id": "csirt-sidoarjokab-go-id",
+      "domain": "sidoarjokab.go.id",
+      "name": "CSIRT sidoarjokab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.sidoarjokab.go.id/",
+      "emails": [
+        "csirt@sidoarjokab.go.id"
+      ],
+      "phone": "+62318071604, +6227452474",
+      "pgpKeyUrl": "https://csirt.sidoarjokab.go.id/storage/public-key/KunciPublik-sidoarjokab-csirt_0x3872E2EF_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@sidoarjokab.go.id"
+    },
+    {
+      "id": "csirt-solokkab-go-id",
+      "domain": "solokkab.go.id",
+      "name": "CSIRT solokkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.solokkab.go.id/",
+      "emails": [
+        "csirt@solokkab.go.id"
+      ],
+      "phone": "+62000000000",
+      "pgpKeyUrl": "https://csirt.solokkab.go.id/storage/public-key/KunciPublik_0xEA798B4B_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@solokkab.go.id"
+    },
+    {
+      "id": "csirt-solselkab-go-id",
+      "domain": "solselkab.go.id",
+      "name": "CSIRT solselkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.solselkab.go.id/",
+      "emails": [
+        "csirt@solselkab.go.id"
+      ],
+      "phone": "+6210733001, +622100000000",
+      "pgpKeyUrl": "https://csirt.solselkab.go.id/storage/public-key/kominfo csirt@solselkab.go.id-(0xB6DDE239A712CB72)-public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@solselkab.go.id"
+    },
+    {
+      "id": "csirt-sukoharjokab-go-id",
+      "domain": "sukoharjokab.go.id",
+      "name": "CSIRT sukoharjokab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.sukoharjokab.go.id/",
+      "emails": [
+        "csirt@sukoharjokab.go.id"
+      ],
+      "phone": "+62271593068",
+      "pgpKeyUrl": "https://csirt.sukoharjokab.go.id/storage/public-key/KunciPublic-SUKOHARJOKAB-CSIRT_0x2BBFD772_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@sukoharjokab.go.id"
+    },
+    {
+      "id": "csirt-sultraprov-go-id",
+      "domain": "sultraprov.go.id",
+      "name": "CSIRT sultraprov.go.id",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.sultraprov.go.id/",
+      "emails": [
+        "csirt@sultraprov.go.id"
+      ],
+      "phone": "+624013111728",
+      "pgpKeyUrl": "https://csirt.sultraprov.go.id/storage/publickey-v1.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@sultraprov.go.id"
+    },
+    {
+      "id": "csirt-sumedangkab-go-id",
+      "domain": "sumedangkab.go.id",
+      "name": "CSIRT sumedangkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.sumedangkab.go.id/",
+      "emails": [
+        "csirt@sumedangkab.go.id"
+      ],
+      "phone": "+62261201225",
+      "pgpKeyUrl": "https://csirt.sumedangkab.go.id/storage/public-key/KunciPublik-Sumedangkab CSIRT_0x6710A985 (1).asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@sumedangkab.go.id"
+    },
+    {
+      "id": "csirt-tangerangkab-go-id",
+      "domain": "tangerangkab.go.id",
+      "name": "CSIRT tangerangkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.tangerangkab.go.id/",
+      "emails": [
+        "kamisandi-diskominfo@tangerangkab.go.id"
+      ],
+      "phone": "+62215994532, +6241977119",
+      "pgpKeyUrl": "https://csirt.tangerangkab.go.id/storage/public-key/Publik-Key-Bantuan70-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "kamisandi-diskominfo@tangerangkab.go.id"
+    },
+    {
+      "id": "csirt-tasikmalayakota-go-id",
+      "domain": "tasikmalayakota.go.id",
+      "name": "CSIRT tasikmalayakota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.tasikmalayakota.go.id/",
+      "emails": [
+        "csirt@tasikmalayakota.go.id"
+      ],
+      "phone": "+622657523616, +620808085475",
+      "pgpKeyUrl": "https://csirt.tasikmalayakota.go.id/storage/public-key/TasikmalayaKota-CSIRT_0x5F049D9F_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@tasikmalayakota.go.id"
+    },
+    {
+      "id": "csirt-tegalkota-go-id",
+      "domain": "tegalkota.go.id",
+      "name": "CSIRT tegalkota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.tegalkota.go.id:443/",
+      "emails": [
+        "csirt@tegalkota.go.id"
+      ],
+      "phone": "+62283324400, +6203190000",
+      "pgpKeyUrl": "https://csirt.tegalkota.go.id:443/storage/public-key/kunci_publik_csirt_kota_tegal.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@tegalkota.go.id"
+    },
+    {
+      "id": "csirt-tojounauna-go-id",
+      "domain": "tojounauna.go.id",
+      "name": "CSIRT tojounauna.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "http://csirt.tojounauna.go.id/",
+      "emails": [
+        "csirt-touna@mail.tojounauna.go.id"
+      ],
+      "phone": "+623307192738, +6282348817777",
+      "pgpKeyUrl": "http://csirt.tojounauna.go.id/storage/public-key/persandian_persandian@mail.tojounauna.go.id-0x33DB3C7BCBEF4B2E-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt-touna@mail.tojounauna.go.id"
+    },
+    {
+      "id": "csirt-trenggalekkab-go-id",
+      "domain": "trenggalekkab.go.id",
+      "name": "CSIRT trenggalekkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.trenggalekkab.go.id/",
+      "emails": [
+        "csirt@trenggalekkab.go.id"
+      ],
+      "phone": "+62355794252",
+      "pgpKeyUrl": "https://csirt.trenggalekkab.go.id/storage/public-key/CSIRT Trenggalek csirt@trenggalekkab.go.id-(0x329E27728CE3DD17)-public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@trenggalekkab.go.id"
+    },
+    {
+      "id": "csirt-tubankab-go-id",
+      "domain": "tubankab.go.id",
+      "name": "CSIRT tubankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.tubankab.go.id/",
+      "emails": [
+        "csirt@tubankab.go.id"
+      ],
+      "phone": "+62210646754, +624160977462",
+      "pgpKeyUrl": "https://csirt.tubankab.go.id/storage/public-key/publickey.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@tubankab.go.id"
+    },
+    {
+      "id": "csirt-ubharajaya-ac-id",
+      "domain": "ubharajaya.ac.id",
+      "name": "CSIRT Universitas Bhayangkara Jakarta Raya",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.ubharajaya.ac.id/",
+      "emails": [
+        "csirt@ubharajaya.ac.id"
+      ],
+      "phone": "6.28967E+12",
+      "pgpKeyUrl": "https://csirt.ubharajaya.ac.id/publickey",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://csirt.ubharajaya.ac.id/lapor",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@ubharajaya.ac.id"
+    },
+    {
+      "id": "csirt-uniku-ac-id",
+      "domain": "uniku.ac.id",
+      "name": "CSIRT universitas Kuningan",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.uniku.ac.id/",
+      "emails": [
+        "csirt@uniku.ac.id"
+      ],
+      "phone": "(0232) 873696",
+      "pgpKeyUrl": "https://csirt.uniku.ac.id/download/uniku-csirt.asc",
+      "rfc2350Url": "https://csirt.uniku.ac.id/wp-content/uploads/2023/12/Panduan-Penanganan-Insiden-Web-Defacement-Judi-Online.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@uniku.ac.id"
+    },
+    {
+      "id": "csirt-uny-ac-id",
+      "domain": "uny.ac.id",
+      "name": "CSIRT Universitas Negeri Yogyakarta",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.uny.ac.id/",
+      "emails": [
+        "csirt@uny.ac.id"
+      ],
+      "phone": "+62274-545097",
+      "pgpKeyUrl": "https://csirt.uny.ac.id/publickey.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://csirt.uny.ac.id/pengaduan",
+      "appreciation": "https://www.linkedin.com/feed/update/urn:li:activity:7219999958958010368?updateEntityUrn=urn%3Ali%3Afs_updateV2%3A%28urn%3Ali%3Aactivity%3A7219999958958010368%2CFEED_DETAIL%2CEMPTY%2CDEFAULT%2Cfalse%29",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@uny.ac.id"
+    },
+    {
+      "id": "csirt-wonogirikab-go-id",
+      "domain": "wonogirikab.go.id",
+      "name": "CSIRT wonogirikab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.wonogirikab.go.id/",
+      "emails": [
+        "csirt@wonogirikab.go.id"
+      ],
+      "phone": "+62273321002",
+      "pgpKeyUrl": "https://csirt.wonogirikab.go.id/storage/public-key/WonogiriKab-CSIRT_0x89A20EDD_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@wonogirikab.go.id"
+    },
+    {
+      "id": "csirt-wonosobokab-go-id",
+      "domain": "wonosobokab.go.id",
+      "name": "CSIRT wonosobokab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.wonosobokab.go.id/",
+      "emails": [
+        "csirt@wonosobokab.go.id"
+      ],
+      "phone": "+621057439464, +62286325112",
+      "pgpKeyUrl": "https://csirt.wonosobokab.go.id/storage/public-key/wonosobokab-csirt-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@wonosobokab.go.id"
+    },
+    {
+      "id": "csirt-amikom-ac-id",
+      "domain": "amikom.ac.id",
+      "name": "CSIRT Amikom Yogyakarta",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.amikom.ac.id/",
+      "emails": [
+        "support@amikom.ac.id"
+      ],
+      "phone": "(0274) 884201",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.amikom.ac.id/dist/pdf/Amikom - RFC2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "support@amikom.ac.id"
+    },
+    {
+      "id": "csirt-bandaacehkota-go-id",
+      "domain": "bandaacehkota.go.id",
+      "name": "CSIRT bandaacehkota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.bandaacehkota.go.id/",
+      "emails": [
+        "csirt@bandaacehkota.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bandaacehkota.go.id"
+    },
+    {
+      "id": "csirt-bandarlampungkota-go-id",
+      "domain": "bandarlampungkota.go.id",
+      "name": "CSIRT bandarlampungkota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.bandarlampungkota.go.id/",
+      "emails": [
+        "csirt@bandarlampungkota.go.id"
+      ],
+      "phone": "+62721254756",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bandarlampungkota.go.id"
+    },
+    {
+      "id": "csirt-bandungkab-go-id",
+      "domain": "bandungkab.go.id",
+      "name": "CSIRT bandungkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.bandungkab.go.id/",
+      "emails": [
+        "diskominfo@bandungkab.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "diskominfo@bandungkab.go.id"
+    },
+    {
+      "id": "csirt-banglikab-go-id",
+      "domain": "banglikab.go.id",
+      "name": "CSIRT banglikab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.banglikab.go.id/",
+      "emails": [
+        "info@freehtml5.co"
+      ],
+      "phone": "+6236693804",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "info@freehtml5.co"
+    },
+    {
+      "id": "csirt-bantulkab-go-id",
+      "domain": "bantulkab.go.id",
+      "name": "CSIRT bantulkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.bantulkab.go.id/",
+      "emails": [
+        "logo-font-dark@2x.png"
+      ],
+      "phone": "+62274367509",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "logo-font-dark@2x.png"
+    },
+    {
+      "id": "csirt-basarnas-go-id",
+      "domain": "basarnas.go.id",
+      "name": "CSIRT basarnas.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.basarnas.go.id/",
+      "emails": [
+        "basarnas@basarnas.go.id"
+      ],
+      "phone": "+628122200115, +622165701116",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "basarnas@basarnas.go.id"
+    },
+    {
+      "id": "csirt-beacukai-go-id",
+      "domain": "beacukai.go.id",
+      "name": "CSIRT beacukai.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.beacukai.go.id/",
+      "emails": [
+        "satgas_lebaran@kemenkeu.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "satgas_lebaran@kemenkeu.go.id"
+    },
+    {
+      "id": "csirt-bekasikab-go-id",
+      "domain": "bekasikab.go.id",
+      "name": "CSIRT bekasikab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.bekasikab.go.id/",
+      "emails": [
+        "csirt@bekasikab.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bekasikab.go.id"
+    },
+    {
+      "id": "csirt-bintankab-go-id",
+      "domain": "bintankab.go.id",
+      "name": "CSIRT bintankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.bintankab.go.id/",
+      "emails": [
+        "csirt@bintankab.go.id"
+      ],
+      "phone": "+62892516579211, +62213858171",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.bintankab.go.id/storage/uploads/3. RFC2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bintankab.go.id"
+    },
+    {
+      "id": "csirt-bkkbn-go-id",
+      "domain": "bkkbn.go.id",
+      "name": "CSIRT bkkbn.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bkkbn.go.id/",
+      "emails": [
+        "csirt@bkkbn.go.id"
+      ],
+      "phone": "+62218016620",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.bkkbn.go.id/storage/docs/BKKBN-RFC2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bkkbn.go.id"
+    },
+    {
+      "id": "csirt-bkpm-go-id",
+      "domain": "bkpm.go.id",
+      "name": "CSIRT bkpm.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bkpm.go.id/",
+      "emails": [
+        "csirt@bkpm.go.id"
+      ],
+      "phone": "+622152921301",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bkpm.go.id"
+    },
+    {
+      "id": "csirt-bmkg-go-id",
+      "domain": "bmkg.go.id",
+      "name": "CSIRT bmkg.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bmkg.go.id/",
+      "emails": [
+        "csirt@bmkg.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.bmkg.go.id/storage/uploaded_files/01JSGMPYNHFTBX99G51B4N8XRS.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bmkg.go.id"
+    },
+    {
+      "id": "csirt-bnpt-go-id",
+      "domain": "bnpt.go.id",
+      "name": "CSIRT bnpt.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bnpt.go.id/",
+      "emails": [
+        "noc@bnpt.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "noc@bnpt.go.id"
+    },
+    {
+      "id": "csirt-bolmongkab-go-id",
+      "domain": "bolmongkab.go.id",
+      "name": "CSIRT bolmongkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.bolmongkab.go.id/",
+      "emails": [
+        "csirt@bolmongkab.go.id"
+      ],
+      "phone": "+622145624067",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.bolmongkab.go.id/rfc2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bolmongkab.go.id"
+    },
+    {
+      "id": "csirt-bulelengkab-go-id",
+      "domain": "bulelengkab.go.id",
+      "name": "CSIRT bulelengkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.bulelengkab.go.id/",
+      "emails": [
+        "kominfosanti@bulelengkab.go.id"
+      ],
+      "phone": "+6289667867007",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "kominfosanti@bulelengkab.go.id"
+    },
+    {
+      "id": "csirt-bumn-go-id",
+      "domain": "bumn.go.id",
+      "name": "CSIRT bumn.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bumn.go.id/",
+      "emails": [
+        "csirt@bumn.go.id"
+      ],
+      "phone": "+62820229216, +62820221499",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bumn.go.id"
+    },
+    {
+      "id": "csirt-cyber-univ-ac-id",
+      "domain": "cyber-univ.ac.id",
+      "name": "CSIRT cyber-univ.ac.id",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.cyber-univ.ac.id/",
+      "emails": [
+        "csirt@cyber-univ.ac.id"
+      ],
+      "phone": "+62007992513303, +622122789219",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@cyber-univ.ac.id"
+    },
+    {
+      "id": "csirt-ekon-go-id",
+      "domain": "ekon.go.id",
+      "name": "CSIRT ekon.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.ekon.go.id/",
+      "emails": [
+        "csirt@ekon.go.id"
+      ],
+      "phone": "+62213521981",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.ekon.go.id/./assets/rfc2350/rfc2350-id.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@ekon.go.id"
+    },
+    {
+      "id": "csirt-esdm-go-id",
+      "domain": "esdm.go.id",
+      "name": "CSIRT esdm.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.esdm.go.id/",
+      "emails": [
+        "csirt@esdm.go.id"
+      ],
+      "phone": "+6285935279604, +62213507210",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.esdm.go.id/./assets/rfc2350/RFC2350_ESDMCSIRT_indonesia.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@esdm.go.id"
+    },
+    {
+      "id": "csirt-gorontalokota-go-id",
+      "domain": "gorontalokota.go.id",
+      "name": "CSIRT gorontalokota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.gorontalokota.go.id/",
+      "emails": [
+        "csirt@gorontalokota.go.id"
+      ],
+      "phone": "+625743177311, +624358530332",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@gorontalokota.go.id"
+    },
+    {
+      "id": "csirt-indramayukab-go-id",
+      "domain": "indramayukab.go.id",
+      "name": "CSIRT indramayukab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.indramayukab.go.id/",
+      "emails": [
+        "diskominfo@indramayukab.go.id"
+      ],
+      "phone": "+628111333314",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "diskominfo@indramayukab.go.id"
+    },
+    {
+      "id": "csirt-inhukab-go-id",
+      "domain": "inhukab.go.id",
+      "name": "CSIRT inhukab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.inhukab.go.id/",
+      "emails": [
+        "persandian@inhukab.go.id"
+      ],
+      "phone": "+6282391908426",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "persandian@inhukab.go.id"
+    },
+    {
+      "id": "csirt-darmajaya-ac-id",
+      "domain": "darmajaya.ac.id",
+      "name": "CSIRT Institut Informatika& Bisnis Darmajaya",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.darmajaya.ac.id/",
+      "emails": [
+        "contact@javawebmedia.co.id"
+      ],
+      "phone": "0818-461051",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "contact@javawebmedia.co.id"
+    },
+    {
+      "id": "csirt-jogjakota-go-id",
+      "domain": "jogjakota.go.id",
+      "name": "CSIRT jogjakota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.jogjakota.go.id/",
+      "emails": [
+        "csirt@jogjakota.go.id"
+      ],
+      "phone": "+62250117120051, +62240319091623",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@jogjakota.go.id"
+    },
+    {
+      "id": "csirt-klaten-go-id",
+      "domain": "klaten.go.id",
+      "name": "CSIRT Kabupaten Klaten",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.klaten.go.id/",
+      "emails": [
+        "csirt@klaten.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@klaten.go.id"
+    },
+    {
+      "id": "csirt-klungkungkab-go-id",
+      "domain": "klungkungkab.go.id",
+      "name": "CSIRT Kabupaten Klungkung",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://www.csirt.klungkungkab.go.id/",
+      "emails": [
+        "csirt@klungkungkab.go.id"
+      ],
+      "phone": "0366-5551708",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@klungkungkab.go.id"
+    },
+    {
+      "id": "csirt-oganilirkab-go-id",
+      "domain": "oganilirkab.go.id",
+      "name": "CSIRT Kabupaten Ogan Ilir",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.oganilirkab.go.id/",
+      "emails": [
+        "csirt@oganilirkab.go.id"
+      ],
+      "phone": "0711 7583058",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@oganilirkab.go.id"
+    },
+    {
+      "id": "csirt-semarangkab-go-id",
+      "domain": "semarangkab.go.id",
+      "name": "CSIRT Kabupaten Semarang",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "http://www.csirt.semarangkab.go.id/",
+      "emails": [
+        "diskominfo@semarangkab.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "diskominfo@semarangkab.go.id"
+    },
+    {
+      "id": "csirt-kamparkab-go-id",
+      "domain": "kamparkab.go.id",
+      "name": "CSIRT kamparkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.kamparkab.go.id/",
+      "emails": [
+        "csirt@kamparkab.go.id"
+      ],
+      "phone": "+621860547338",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@kamparkab.go.id"
+    },
+    {
+      "id": "csirt-kartikacsirt-tni-ad-mil-id",
+      "domain": "kartikacsirt.tni-ad.mil.id",
+      "name": "CSIRT kartikacsirt.tni-ad.mil.id",
+      "sector": "TNI / Polri & Pertahanan",
+      "csirtUrl": "https://kartikacsirt.tni-ad.mil.id",
+      "emails": [
+        "kartikacsirt@mabesad.mil.id"
+      ],
+      "phone": "082123167076",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "kartikacsirt@mabesad.mil.id"
+    },
+    {
+      "id": "csirt-kemkes-go-id",
+      "domain": "kemkes.go.id",
+      "name": "CSIRT Kementerian Kesehatan",
+      "sector": "Kementerian",
+      "csirtUrl": "https://csirt.kemkes.go.id/",
+      "emails": [
+        "csirt@kemkes.go.id"
+      ],
+      "phone": "(021) 5221432 - 0813 1759 4106",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@kemkes.go.id"
+    },
+    {
+      "id": "csirt-educsirt-kemdikbud-go-id",
+      "domain": "educsirt.kemdikbud.go.id",
+      "name": "CSIRT Kementerian Pendidikan Kebudayaan Riset dan Teknologi",
+      "sector": "Kementerian",
+      "csirtUrl": "https://educsirt.kemdikbud.go.id/",
+      "emails": [
+        "educsirt@kemdikbud.go.id"
+      ],
+      "phone": "(+62) 8111977478",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "educsirt@kemdikbud.go.id"
+    },
+    {
+      "id": "csirt-kpu-go-id",
+      "domain": "kpu.go.id",
+      "name": "CSIRT Komisi Pemilihan Umum (KPU)",
+      "sector": "Badan & Lembaga",
+      "csirtUrl": "https://csirt.kpu.go.id/",
+      "emails": [
+        "csirt@kpu.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@kpu.go.id"
+    },
+    {
+      "id": "csirt-kuburayakab-go-id",
+      "domain": "kuburayakab.go.id",
+      "name": "CSIRT kuburayakab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.kuburayakab.go.id/",
+      "emails": [
+        "csrit@kuburayakab.go.id"
+      ],
+      "phone": "+6281345588813, +62038804605",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csrit@kuburayakab.go.id"
+    },
+    {
+      "id": "csirt-lkpp-go-id",
+      "domain": "lkpp.go.id",
+      "name": "CSIRT lkpp.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.lkpp.go.id/",
+      "emails": [
+        "csirt@lkpp.go.id"
+      ],
+      "phone": "+622129912450",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.lkpp.go.id/./assets/rfc2350/RFC2350-LKPP.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@lkpp.go.id"
+    },
+    {
+      "id": "csirt-lombokutarakab-go-id",
+      "domain": "lombokutarakab.go.id",
+      "name": "CSIRT lombokutarakab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.lombokutarakab.go.id/",
+      "emails": [
+        "diskominfo@lombokutarakab.go.id"
+      ],
+      "phone": "+6287759781823",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "diskominfo@lombokutarakab.go.id"
+    },
+    {
+      "id": "csirt-mahkamahagung-go-id",
+      "domain": "mahkamahagung.go.id",
+      "name": "CSIRT Mahkamah Agung",
+      "sector": "Badan & Lembaga",
+      "csirtUrl": "https://csirt.mahkamahagung.go.id/",
+      "emails": [
+        "csirt@mahkamahagung.go.id"
+      ],
+      "phone": "(021) 3843348 - (021) 3810350 - (021) 3457661",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@mahkamahagung.go.id"
+    },
+    {
+      "id": "csirt-mail-milcsirt-tni-mil-id",
+      "domain": "mail.milcsirt-tni.mil.id",
+      "name": "CSIRT mail.milcsirt-tni.mil.id",
+      "sector": "TNI / Polri & Pertahanan",
+      "csirtUrl": "https://mail.milcsirt-tni.mil.id",
+      "emails": [
+        "piket@satsiber-tni.mil.id"
+      ],
+      "phone": "0882128537630, +6281212141379",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://milcsirt-tni.mil.id/./assets/rfc2350/RFC2350-Mil-CSRT-TNI.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "piket@satsiber-tni.mil.id"
+    },
+    {
+      "id": "csirt-mempawahkab-go-id",
+      "domain": "mempawahkab.go.id",
+      "name": "CSIRT mempawahkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.mempawahkab.go.id/",
+      "emails": [
+        "viantaum17@gmail.com"
+      ],
+      "phone": "+6258662267426",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "viantaum17@gmail.com"
+    },
+    {
+      "id": "csirt-menlhk-go-id",
+      "domain": "menlhk.go.id",
+      "name": "CSIRT menlhk.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.menlhk.go.id/",
+      "emails": [
+        "csirt@menlhk.go.id"
+      ],
+      "phone": "+62218580081",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@menlhk.go.id"
+    },
+    {
+      "id": "csirt-muarojambikab-go-id",
+      "domain": "muarojambikab.go.id",
+      "name": "CSIRT muarojambikab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.muarojambikab.go.id/",
+      "emails": [
+        "luck.cool212@gmail.com"
+      ],
+      "phone": "+6258662267426",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.muarojambikab.go.id/bacabuku/1740371991_eb771516c83e2df0e0c5.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "luck.cool212@gmail.com"
+    },
+    {
+      "id": "csirt-ntbprov-go-id",
+      "domain": "ntbprov.go.id",
+      "name": "CSIRT ntbprov.go.id",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.ntbprov.go.id/",
+      "emails": [
+        "sandikami@ntbprov.go.id"
+      ],
+      "phone": "+62370644264",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.ntbprov.go.id/./assets/rfc2350/RFC-2350-NTB-PROV-CSIRT.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "sandikami@ntbprov.go.id"
+    },
+    {
+      "id": "csirt-pacitankab-go-id",
+      "domain": "pacitankab.go.id",
+      "name": "CSIRT pacitankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.pacitankab.go.id/",
+      "emails": [
+        "stkka@ssdata.my.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "stkka@ssdata.my.id"
+    },
+    {
+      "id": "csirt-pangkalpinangkota-go-id",
+      "domain": "pangkalpinangkota.go.id",
+      "name": "CSIRT pangkalpinangkota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.pangkalpinangkota.go.id/",
+      "emails": [
+        "diskominfo@pangkalpinangkota.go.id"
+      ],
+      "phone": "+62828217576, +62717423473",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "diskominfo@pangkalpinangkota.go.id"
+    },
+    {
+      "id": "csirt-perhutani-co-id",
+      "domain": "perhutani.co.id",
+      "name": "CSIRT perhutani.co.id",
+      "sector": "BUMN & Swasta",
+      "csirtUrl": "https://csirt.perhutani.co.id/",
+      "emails": [
+        "csirt@perhutani.co.id"
+      ],
+      "phone": "(021)7805730",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.perhutani.co.id/rfc2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@perhutani.co.id"
+    },
+    {
+      "id": "csirt-pesawarankab-go-id",
+      "domain": "pesawarankab.go.id",
+      "name": "CSIRT pesawarankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.pesawarankab.go.id/",
+      "emails": [
+        "csirt@pesawarankab.go.id"
+      ],
+      "phone": "+6281373084446, +6281379711745",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.pesawarankab.go.id/dokumen/RFC2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@pesawarankab.go.id"
+    },
+    {
+      "id": "csirt-kalbarprov-go-id",
+      "domain": "kalbarprov.go.id",
+      "name": "CSIRT Provinsi Kalimantan Barat",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.kalbarprov.go.id/",
+      "emails": [
+        "csirt@kalbarprov.go.id"
+      ],
+      "phone": "82154436200",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.kalbarprov.go.id/security/rfc2350",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@kalbarprov.go.id"
+    },
+    {
+      "id": "csirt-sulbarprov-go-id",
+      "domain": "sulbarprov.go.id",
+      "name": "CSIRT Provinsi Sulawesi Barat",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.sulbarprov.go.id/",
+      "emails": [
+        "csirt@sulbarprov.go.id"
+      ],
+      "phone": "+62823-9666-3232",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.sulbarprov.go.id/RFC2350",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@sulbarprov.go.id"
+    },
+    {
+      "id": "csirt-sultengprov-go-id",
+      "domain": "sultengprov.go.id",
+      "name": "CSIRT Provinsi Sulawesi Tengah",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.sultengprov.go.id/",
+      "emails": [
+        "csirt@sultengprov.go.id"
+      ],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.sultengprov.go.id/rfc2350?lang=IDN",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@sultengprov.go.id"
+    },
+    {
+      "id": "csirt-scrapping-milcsirt-tni-mil-id",
+      "domain": "scrapping.milcsirt-tni.mil.id",
+      "name": "CSIRT scrapping.milcsirt-tni.mil.id",
+      "sector": "TNI / Polri & Pertahanan",
+      "csirtUrl": "https://scrapping.milcsirt-tni.mil.id",
+      "emails": [
+        "piket@satsiber-tni.mil.id"
+      ],
+      "phone": "0882128537630, +6281212141379",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://milcsirt-tni.mil.id/./assets/rfc2350/RFC2350-Mil-CSRT-TNI.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "piket@satsiber-tni.mil.id"
+    },
+    {
+      "id": "csirt-setneg-go-id",
+      "domain": "setneg.go.id",
+      "name": "CSIRT setneg.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.setneg.go.id/",
+      "emails": [
+        "csirt@setneg.go.id"
+      ],
+      "phone": "+62213458595",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.setneg.go.id/./assets/rfc2350/rfc-2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@setneg.go.id"
+    },
+    {
+      "id": "csirt-tangerangkota-go-id",
+      "domain": "tangerangkota.go.id",
+      "name": "CSIRT tangerangkota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.tangerangkota.go.id/",
+      "emails": [
+        "csirt@tangerangkota.go.id"
+      ],
+      "phone": "+6257268439, +62200523031045",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@tangerangkota.go.id"
+    },
+    {
+      "id": "csirt-tapinkab-go-id",
+      "domain": "tapinkab.go.id",
+      "name": "CSIRT tapinkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.tapinkab.go.id/",
+      "emails": [
+        "csirt@tapinkab.go.id"
+      ],
+      "phone": "+6281134500177",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.tapinkab.go.id/rfc2350-indo.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@tapinkab.go.id"
+    },
+    {
+      "id": "csirt-telkom-co-id",
+      "domain": "telkom.co.id",
+      "name": "CSIRT telkom.co.id",
+      "sector": "BUMN & Swasta",
+      "csirtUrl": "https://csirt.telkom.co.id/",
+      "emails": [
+        "csirt@telkom.co.id"
+      ],
+      "phone": "+622130205885",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@telkom.co.id"
+    },
+    {
+      "id": "csirt-tulungagung-go-id",
+      "domain": "tulungagung.go.id",
+      "name": "CSIRT tulungagung.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.tulungagung.go.id/",
+      "emails": [
+        "csirt@tulungagung.go.id"
+      ],
+      "phone": "+624880138039, +62156497575",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.tulungagung.go.id/storage/uploads/CSIRTTULUNGAGUNG-RFC2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@tulungagung.go.id"
+    },
+    {
+      "id": "csirt-ummetro-ac-id",
+      "domain": "ummetro.ac.id",
+      "name": "CSIRT ummetro.ac.id",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.ummetro.ac.id/",
+      "emails": [
+        "csirt@ummetro.ac.id"
+      ],
+      "phone": "+6282374920659, +6282160164560",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.ummetro.ac.id/rfc2350-csirt-ummetro.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@ummetro.ac.id"
+    },
+    {
+      "id": "csirt-unisti-ac-id",
+      "domain": "unisti.ac.id",
+      "name": "CSIRT UNIST",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.unisti.ac.id/",
+      "emails": [
+        "csirt@unisti.ac.id"
+      ],
+      "phone": "(0711) 358320",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@unisti.ac.id"
+    },
+    {
+      "id": "csirt-uad-ac-id",
+      "domain": "uad.ac.id",
+      "name": "CSIRT Universitas Ahmad Dahlan",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.uad.ac.id/",
+      "emails": [
+        "csirt@uad.ac.id"
+      ],
+      "phone": "(0274) 563515",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "csirt@uad.ac.id"
+    },
+    {
+      "id": "csirt-bbg-ac-id",
+      "domain": "bbg.ac.id",
+      "name": "CSIRT Universitas Bina Bangsa Getsempena",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.bbg.ac.id/",
+      "emails": [
+        "csirt@bbg.ac.id"
+      ],
+      "phone": "+62 852-9709-7995",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bbg.ac.id"
+    },
+    {
+      "id": "csirt-bsi-ac-id",
+      "domain": "bsi.ac.id",
+      "name": "CSIRT Universitas Bina Sarana Informatika",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.bsi.ac.id/",
+      "emails": [
+        "csirt@bsi.ac.id"
+      ],
+      "phone": "6.20838E+13",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.bsi.ac.id/rfc2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@bsi.ac.id"
+    },
+    {
+      "id": "csirt-unesa-ac-id",
+      "domain": "unesa.ac.id",
+      "name": "CSIRT Universitas Negeri Surabaya",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.unesa.ac.id/",
+      "emails": [
+        "csirt@unesa.ac.id"
+      ],
+      "phone": "6.28114E+11",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://statik.unesa.ac.id/profileunesa_konten_statik/uploads/csirt/file/2a8612fd-4bb6-4025-b57f-79c6ab77d6c1.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@unesa.ac.id"
+    },
+    {
+      "id": "csirt-untar-ac-id",
+      "domain": "untar.ac.id",
+      "name": "CSIRT untar.ac.id",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.untar.ac.id/",
+      "emails": [
+        "csirt@untar.ac.id"
+      ],
+      "phone": "+6287771750509",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.untar.ac.id/RFC2350_UNTAR.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "csirt@untar.ac.id"
+    },
+    {
+      "id": "csirt-waykanankab-go-id",
+      "domain": "waykanankab.go.id",
+      "name": "CSIRT waykanankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.waykanankab.go.id/",
+      "emails": [
+        "info@apexa.com"
+      ],
+      "phone": "+62123456789",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": "info@apexa.com"
+    },
+    {
+      "id": "csirt-lldikti1-kemdikbud-go-id",
+      "domain": "lldikti1.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah I",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti1.kemdikbud.go.id/",
+      "emails": [
+        "info.lldikti1@kemdikbud.go.id"
+      ],
+      "phone": "(061) 8214878",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "info.lldikti1@kemdikbud.go.id"
+    },
+    {
+      "id": "csirt-lldikti2-kemdikbud-go-id",
+      "domain": "lldikti2.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah II",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti2.kemdikbud.go.id/",
+      "emails": [
+        "admin@lldikti2.id"
+      ],
+      "phone": "(0711) 410-423 & 410-722",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "admin@lldikti2.id"
+    },
+    {
+      "id": "csirt-lldikti4-kemdikbud-go-id",
+      "domain": "lldikti4.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah IV",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti4.kemdikbud.go.id/",
+      "emails": [
+        "informasi@lldikti4.id"
+      ],
+      "phone": "082244121226",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "informasi@lldikti4.id"
+    },
+    {
+      "id": "csirt-lldikti5-kemdikbud-go-id",
+      "domain": "lldikti5.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah V",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti5.kemdikbud.go.id/",
+      "emails": [
+        "lldikti5@kemdikbud.go.id"
+      ],
+      "phone": "0274-513538",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "lldikti5@kemdikbud.go.id"
+    },
+    {
+      "id": "csirt-lldikti6-kemdikbud-go-id",
+      "domain": "lldikti6.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah VI",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti6.kemdikbud.go.id/",
+      "emails": [
+        "info@lldikti6.id"
+      ],
+      "phone": "(024) 8317281",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "info@lldikti6.id"
+    },
+    {
+      "id": "csirt-lldikti7-kemdikbud-go-id",
+      "domain": "lldikti7.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah VII",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti7.kemdikbud.go.id/",
+      "emails": [
+        "ult.lldikti7@ristekdikti.go.id"
+      ],
+      "phone": "(031) 5925418-19/5947473",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "ult.lldikti7@ristekdikti.go.id"
+    },
+    {
+      "id": "csirt-lldikti8-kemdikbud-go-id",
+      "domain": "lldikti8.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah VIII",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti8.kemdikbud.go.id/",
+      "emails": [
+        "info.lldiktiviii@kemdikbud.go.id"
+      ],
+      "phone": "(0361) 462964",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "info.lldiktiviii@kemdikbud.go.id"
+    },
+    {
+      "id": "csirt-lldikti10-kemdikbud-go-id",
+      "domain": "lldikti10.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah X",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti10.kemdikbud.go.id/",
+      "emails": [
+        "info.lldikti10@kemdikbud.go.id"
+      ],
+      "phone": "(0751) 7056737",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "info.lldikti10@kemdikbud.go.id"
+    },
+    {
+      "id": "csirt-lldikti11-kemdikbud-go-id",
+      "domain": "lldikti11.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah XI",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti11.kemdikbud.go.id/",
+      "emails": [
+        "tu.lldikti11@kemdikbud.go.id"
+      ],
+      "phone": "081255614411",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "tu.lldikti11@kemdikbud.go.id"
+    },
+    {
+      "id": "csirt-lldikti13-kemdikbud-go-id",
+      "domain": "lldikti13.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah XII",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti13.kemdikbud.go.id/",
+      "emails": [
+        "info.lldikti13@kemdikbud.go.id"
+      ],
+      "phone": "(0651) 31130",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "info.lldikti13@kemdikbud.go.id"
+    },
+    {
+      "id": "csirt-lldikti14-kemdikbud-go-id",
+      "domain": "lldikti14.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah XIII",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti14.kemdikbud.go.id/",
+      "emails": [
+        "lldikti14@kemdikbud.go.id"
+      ],
+      "phone": "0981-2911065",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "lldikti14@kemdikbud.go.id"
+    },
+    {
+      "id": "csirt-lldikti16-kemdikbud-go-id",
+      "domain": "lldikti16.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah XV",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti16.kemdikbud.go.id/",
+      "emails": [
+        "lldikti16_gtlo@kemdikbud.go.id"
+      ],
+      "phone": "087760161616",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": "lldikti16_gtlo@kemdikbud.go.id"
+    },
+    {
+      "id": "csirt-bakamla-go-id",
+      "domain": "bakamla.go.id",
+      "name": "CSIRT bakamla.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bakamla.go.id/",
+      "emails": [],
+      "phone": "+62331449548, +622182125189",
+      "pgpKeyUrl": "https://csirt.bakamla.go.id/storage/public-key/kuncipublik-bakamla-csirt_0xBC9D5395_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-banjarbarukota-go-id",
+      "domain": "banjarbarukota.go.id",
+      "name": "CSIRT banjarbarukota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.banjarbarukota.go.id/",
+      "emails": [],
+      "phone": "+625116749126",
+      "pgpKeyUrl": "https://csirt.banjarbarukota.go.id/storage/public-key/banjarbaru.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-blorakab-go-id",
+      "domain": "blorakab.go.id",
+      "name": "CSIRT blorakab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.blorakab.go.id/",
+      "emails": [],
+      "phone": "+62300000001, +62296532038",
+      "pgpKeyUrl": "https://csirt.blorakab.go.id/storage/public-key/publickeyblora.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-bnpp-go-id",
+      "domain": "bnpp.go.id",
+      "name": "CSIRT bnpp.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bnpp.go.id/",
+      "emails": [],
+      "phone": "+622131924491, +627728938198",
+      "pgpKeyUrl": "https://csirt.bnpp.go.id/storage/public-key/datev_0xB3289A37_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-bpbatam-go-id",
+      "domain": "bpbatam.go.id",
+      "name": "CSIRT bpbatam.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bpbatam.go.id/",
+      "emails": [],
+      "phone": "+62467250425053, +624951417953",
+      "pgpKeyUrl": "https://csirt.bpbatam.go.id/storage/public-key/CSIRT-BPBatam_0xEFBDDED6_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-cilacapkab-go-id",
+      "domain": "cilacapkab.go.id",
+      "name": "CSIRT cilacapkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.cilacapkab.go.id/",
+      "emails": [],
+      "phone": "+622825563111, +620595407476",
+      "pgpKeyUrl": "https://csirt.cilacapkab.go.id/storage/public-key/cilacap-csirt.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-gianyarkab-go-id",
+      "domain": "gianyarkab.go.id",
+      "name": "CSIRT gianyarkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.gianyarkab.go.id/",
+      "emails": [],
+      "phone": "+6285103136299",
+      "pgpKeyUrl": "https://csirt.gianyarkab.go.id/storage/public-key/Kuncipublikgianyar.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-jombangkab-go-id",
+      "domain": "jombangkab.go.id",
+      "name": "CSIRT jombangkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.jombangkab.go.id/",
+      "emails": [],
+      "phone": "+626505455699, +62321879913",
+      "pgpKeyUrl": "https://csirt.jombangkab.go.id/storage/public-key/jombangkab-publickey.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-madina-go-id",
+      "domain": "madina.go.id",
+      "name": "CSIRT Kabupaten Mandailing Natal",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.madina.go.id/",
+      "emails": [],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "https://csirt.madina.go.id/ajukan-ticket",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov",
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-kedirikab-go-id",
+      "domain": "kedirikab.go.id",
+      "name": "CSIRT kedirikab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.kedirikab.go.id/",
+      "emails": [],
+      "phone": "+623259677500, +62959251591",
+      "pgpKeyUrl": "https://csirt.kedirikab.go.id/storage/public-key/KediriKab-CSIRT-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-ksp-go-id",
+      "domain": "ksp.go.id",
+      "name": "CSIRT ksp.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.ksp.go.id/",
+      "emails": [],
+      "phone": "+622123545001, +624385621102024",
+      "pgpKeyUrl": "https://csirt.ksp.go.id/pgpksp.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-mojokertokota-go-id",
+      "domain": "mojokertokota.go.id",
+      "name": "CSIRT mojokertokota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.mojokertokota.go.id/csirt",
+      "emails": [],
+      "phone": "+62130319020430, +623215282255",
+      "pgpKeyUrl": "https://csirt.mojokertokota.go.id/csirt-public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-pemalangkab-go-id",
+      "domain": "pemalangkab.go.id",
+      "name": "CSIRT pemalangkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.pemalangkab.go.id/",
+      "emails": [],
+      "phone": "+62284321364",
+      "pgpKeyUrl": "https://csirt.pemalangkab.go.id/storage/public-key/PemalangKab-CSIRT-pub.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-ponorogo-go-id",
+      "domain": "ponorogo.go.id",
+      "name": "CSIRT ponorogo.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.ponorogo.go.id/",
+      "emails": [],
+      "phone": "+623523592999",
+      "pgpKeyUrl": "https://csirt.ponorogo.go.id/storage/public-key/KunciPublik csirt ponorogo_0xF2C56FD2_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-situbondokab-go-id",
+      "domain": "situbondokab.go.id",
+      "name": "CSIRT situbondokab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.situbondokab.go.id/",
+      "emails": [],
+      "phone": "+62338674096, +62764009231",
+      "pgpKeyUrl": "https://csirt.situbondokab.go.id/storage/public-key/B8CC1E6A8473BFE2955FB69D1B32FD9107D5130F.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-tolitolikab-go-id",
+      "domain": "tolitolikab.go.id",
+      "name": "CSIRT tolitolikab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.tolitolikab.go.id/",
+      "emails": [],
+      "phone": "+622178833610, +622178833610987",
+      "pgpKeyUrl": "https://csirt.tolitolikab.go.id/storage/public-key/pgcsirt@jogjaprov.go_.id-0xC824AF44-rev.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-wantannas-go-id",
+      "domain": "wantannas.go.id",
+      "name": "CSIRT wantannas.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.wantannas.go.id/",
+      "emails": [],
+      "phone": "+62213451067",
+      "pgpKeyUrl": "https://csirt.wantannas.go.id/storage/public-key/Kunci Publik - Setjen Wantannas CSIRT_0xA0B5BDF7_public.asc",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-acehtengahkab-go-id",
+      "domain": "acehtengahkab.go.id",
+      "name": "CSIRT acehtengahkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.acehtengahkab.go.id/",
+      "emails": [],
+      "phone": "+62920241035, +627644658652",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-angkasapura2-co-id",
+      "domain": "angkasapura2.co.id",
+      "name": "CSIRT angkasapura2.co.id",
+      "sector": "BUMN & Swasta",
+      "csirtUrl": "https://csirt.angkasapura2.co.id/",
+      "emails": [],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-babelprov-go-id",
+      "domain": "babelprov.go.id",
+      "name": "CSIRT babelprov.go.id",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.babelprov.go.id/",
+      "emails": [],
+      "phone": "+627174262141",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.babelprov.go.id/./assets/rfc2350/rfc2350-id.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-badungkab-go-id",
+      "domain": "badungkab.go.id",
+      "name": "CSIRT badungkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.badungkab.go.id/",
+      "emails": [],
+      "phone": "+6221102101, +62686192192",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-bangka-go-id",
+      "domain": "bangka.go.id",
+      "name": "CSIRT bangka.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bangka.go.id/",
+      "emails": [],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-bantenprov-go-id",
+      "domain": "bantenprov.go.id",
+      "name": "CSIRT bantenprov.go.id",
+      "sector": "Pemerintah Provinsi",
+      "csirtUrl": "https://csirt.bantenprov.go.id/",
+      "emails": [],
+      "phone": "+6282117772226, +622547824104",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-banyuasinkab-go-id",
+      "domain": "banyuasinkab.go.id",
+      "name": "CSIRT banyuasinkab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.banyuasinkab.go.id/",
+      "emails": [],
+      "phone": "+62711123456",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-bps-go-id",
+      "domain": "bps.go.id",
+      "name": "CSIRT bps.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.bps.go.id/",
+      "emails": [],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.bps.go.id/./assets/rfc2350/rfc2350-id.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-brin-go-id",
+      "domain": "brin.go.id",
+      "name": "CSIRT brin.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.brin.go.id/",
+      "emails": [],
+      "phone": "+622172220, +6298039215",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.brin.go.id/cs1rt_uploads/rfc2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-denpasarkota-go-id",
+      "domain": "denpasarkota.go.id",
+      "name": "CSIRT denpasarkota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.denpasarkota.go.id/",
+      "emails": [],
+      "phone": "+62361431229",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.denpasarkota.go.id/./assets/rfc2350/rfc2350-Denpasar-csirt2024.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-indrakarya-co-id",
+      "domain": "indrakarya.co.id",
+      "name": "CSIRT indrakarya.co.id",
+      "sector": "BUMN & Swasta",
+      "csirtUrl": "https://csirt.indrakarya.co.id/",
+      "emails": [],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-inti-co-id",
+      "domain": "inti.co.id",
+      "name": "CSIRT inti.co.id",
+      "sector": "BUMN & Swasta",
+      "csirtUrl": "https://csirt.inti.co.id/",
+      "emails": [],
+      "phone": "+6298039215, +62392156862",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-jasatirta2-co-id",
+      "domain": "jasatirta2.co.id",
+      "name": "CSIRT jasatirta2.co.id",
+      "sector": "BUMN & Swasta",
+      "csirtUrl": "https://csirt.jasatirta2.co.id/",
+      "emails": [],
+      "phone": "+62286520948",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-kiw-co-id",
+      "domain": "kiw.co.id",
+      "name": "CSIRT kiw.co.id",
+      "sector": "BUMN & Swasta",
+      "csirtUrl": "https://csirt.kiw.co.id/public/",
+      "emails": [],
+      "phone": "+0123456789",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-kotaprabumulih-go-id",
+      "domain": "kotaprabumulih.go.id",
+      "name": "CSIRT kotaprabumulih.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.kotaprabumulih.go.id/",
+      "emails": [],
+      "phone": "+622838730540888",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-lamandaukab-go-id",
+      "domain": "lamandaukab.go.id",
+      "name": "CSIRT lamandaukab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.lamandaukab.go.id/",
+      "emails": [],
+      "phone": "+6200000015",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-lpsk-go-id",
+      "domain": "lpsk.go.id",
+      "name": "CSIRT lpsk.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.lpsk.go.id/",
+      "emails": [],
+      "phone": "+6202129681560, +628937500455",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.lpsk.go.id/id-RFC2350.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-metrokota-go-id",
+      "domain": "metrokota.go.id",
+      "name": "CSIRT metrokota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.metrokota.go.id/",
+      "emails": [],
+      "phone": "+6225060506",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-nusamandiri-ac-id",
+      "domain": "nusamandiri.ac.id",
+      "name": "CSIRT nusamandiri.ac.id",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.nusamandiri.ac.id/",
+      "emails": [],
+      "phone": "+62341201141",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-palembang-go-id",
+      "domain": "palembang.go.id",
+      "name": "CSIRT palembang.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.palembang.go.id/",
+      "emails": [],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-patikab-go-id",
+      "domain": "patikab.go.id",
+      "name": "CSIRT patikab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.patikab.go.id/",
+      "emails": [],
+      "phone": "+62295381127",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.patikab.go.id/./assets/rfc2350/RFC2350-PATI-ID.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-pertanian-go-id",
+      "domain": "pertanian.go.id",
+      "name": "CSIRT pertanian.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.pertanian.go.id/",
+      "emails": [],
+      "phone": "+62217822638",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-pnj-ac-id",
+      "domain": "pnj.ac.id",
+      "name": "CSIRT pnj.ac.id",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.pnj.ac.id/",
+      "emails": [],
+      "phone": "+6285282802550, +628393899294",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-polkam-go-id",
+      "domain": "polkam.go.id",
+      "name": "CSIRT polkam.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.polkam.go.id/",
+      "emails": [],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-polteksci-ac-id",
+      "domain": "polteksci.ac.id",
+      "name": "CSIRT polteksci.ac.id",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://csirt.polteksci.ac.id/",
+      "emails": [],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-probolinggokota-go-id",
+      "domain": "probolinggokota.go.id",
+      "name": "CSIRT probolinggokota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.probolinggokota.go.id/",
+      "emails": [],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-rokanhulukab-go-id",
+      "domain": "rokanhulukab.go.id",
+      "name": "CSIRT rokanhulukab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.rokanhulukab.go.id/",
+      "emails": [],
+      "phone": "+6282284618100, +001123456",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-sawahluntokota-go-id",
+      "domain": "sawahluntokota.go.id",
+      "name": "CSIRT sawahluntokota.go.id",
+      "sector": "Pemerintah Kota",
+      "csirtUrl": "https://csirt.sawahluntokota.go.id/",
+      "emails": [],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-subang-go-id",
+      "domain": "subang.go.id",
+      "name": "CSIRT subang.go.id",
+      "sector": "Pemerintah (.go.id)",
+      "csirtUrl": "https://csirt.subang.go.id/",
+      "emails": [],
+      "phone": "+6222133825, +62260411318",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "https://csirt.subang.go.id/rfc2350/rfc2350-id.pdf",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-tabanankab-go-id",
+      "domain": "tabanankab.go.id",
+      "name": "CSIRT tabanankab.go.id",
+      "sector": "Pemerintah Kabupaten",
+      "csirtUrl": "https://csirt.tabanankab.go.id/",
+      "emails": [],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "Rhyru9/CSIRT-Tld"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-lldikti3-kemdikbud-go-id",
+      "domain": "lldikti3.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah III",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti3.kemdikbud.go.id/",
+      "emails": [],
+      "phone": "(021) 8000403/8090275",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-lldikti9-ristekdikti-go-id",
+      "domain": "lldikti9.ristekdikti.go.id",
+      "name": "LLDIKTI Wilayah VIV",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "http://lldikti9.ristekdikti.go.id/",
+      "emails": [],
+      "phone": "0811-44401834",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-lldikti12-kemdikbud-go-id",
+      "domain": "lldikti12.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah XI",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "http://lldikti12.kemdikbud.go.id/",
+      "emails": [],
+      "phone": "(0911) 356462",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "Website tidak aktif",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": ""
+    },
+    {
+      "id": "csirt-lldikti15-kemdikbud-go-id",
+      "domain": "lldikti15.kemdikbud.go.id",
+      "name": "LLDIKTI Wilayah XIV",
+      "sector": "Universitas & Akademik",
+      "csirtUrl": "https://lldikti15.kemdikbud.go.id/",
+      "emails": [],
+      "phone": "",
+      "pgpKeyUrl": "",
+      "rfc2350Url": "",
+      "reportFormUrl": "",
+      "appreciation": "",
+      "hasCertificate": false,
+      "notes": "",
+      "sources": [
+        "atoz-chevara/csirt-indo-gov"
+      ],
+      "email": ""
+    }
+  ]
+}

@@ -2,11 +2,13 @@ import { useState } from 'react';
 import {
   ArrowLeft,
   BookmarkSimple,
+  GithubLogo,
   List,
   MagnifyingGlass,
   Shuffle,
   X,
 } from '@phosphor-icons/react';
+import { GITHUB_REPO_URL } from '../../lib/archiveApi';
 import type { PortalTab } from '../../types/archive';
 
 interface ArchiveNavProps {
@@ -24,10 +26,11 @@ interface ArchiveNavProps {
 const PORTAL_TABS: { id: PortalTab; label: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'vault', label: 'Write-Ups' },
+  { id: 'breach-news', label: 'Breach Live' },
   { id: 'tools', label: 'Tools' },
   { id: 'payloads', label: 'Payloads' },
   { id: 'bypasses', label: 'Bypasses' },
-  { id: 'intel', label: 'CVE & Bounty' },
+  { id: 'intel', label: 'CVE & CSIRT' },
   { id: 'creator', label: 'Creator' },
 ];
 
@@ -129,6 +132,16 @@ export function ArchiveNav({
               Ctrl K
             </kbd>
           </button>
+
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            title="Repository GitHub HUNTERS"
+            className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-white/[0.09] bg-white/[0.03] hover:bg-white/[0.09] text-zinc-300 hover:text-white transition-colors"
+          >
+            <GithubLogo size={15} weight="light" />
+          </a>
 
           <button
             type="button"

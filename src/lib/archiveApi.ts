@@ -4,8 +4,10 @@ import type {
   ArchiveSearchEntry,
   ArchiveTopicDetail,
   BountyDirectoryBundle,
+  BreachNewsBundle,
   BypassCategoryEntry,
   CommunityWriteupsBundle,
+  CsirtIndonesiaBundle,
   CtfArticleDetail,
   CveLibraryBundle,
   DisclosedReportDetail,
@@ -40,6 +42,10 @@ let cvesCache: CveLibraryBundle | null = null;
 let programsCache: ProgramsBundle | null = null;
 let bountyDirectoryCache: BountyDirectoryBundle | null = null;
 let toolsDirectoryCache: ToolsDirectoryBundle | null = null;
+let breachNewsCache: BreachNewsBundle | null = null;
+let csirtIndonesiaCache: CsirtIndonesiaBundle | null = null;
+
+export const GITHUB_REPO_URL = 'https://github.com/jonalexanderhere/HUNTERS';
 let reportsIndexCache: ReportsIndexBundle | null = null;
 let labWriteupsIndexCache: LabWriteupsIndexBundle | null = null;
 let communityWriteupsCache: CommunityWriteupsBundle | null = null;
@@ -275,6 +281,24 @@ export async function loadToolsDirectory(): Promise<ToolsDirectoryBundle> {
   if (!res.ok) throw new Error(`Gagal memuat daftar tools keamanan (${res.status})`);
   const data = (await res.json()) as ToolsDirectoryBundle;
   toolsDirectoryCache = data;
+  return data;
+}
+
+export async function loadBreachNews(): Promise<BreachNewsBundle> {
+  if (breachNewsCache) return breachNewsCache;
+  const res = await fetch('/archive/breach-news.json');
+  if (!res.ok) throw new Error(`Gagal memuat berita insiden siber (${res.status})`);
+  const data = (await res.json()) as BreachNewsBundle;
+  breachNewsCache = data;
+  return data;
+}
+
+export async function loadCsirtIndonesia(): Promise<CsirtIndonesiaBundle> {
+  if (csirtIndonesiaCache) return csirtIndonesiaCache;
+  const res = await fetch('/archive/csirt-indonesia.json');
+  if (!res.ok) throw new Error(`Gagal memuat direktori CSIRT Indonesia (${res.status})`);
+  const data = (await res.json()) as CsirtIndonesiaBundle;
+  csirtIndonesiaCache = data;
   return data;
 }
 

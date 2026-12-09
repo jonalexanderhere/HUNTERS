@@ -1,20 +1,25 @@
 import { useEffect, useState } from 'react';
-import { Buildings, Fire, Target } from '@phosphor-icons/react';
+import { Buildings, Certificate, Fire, Target } from '@phosphor-icons/react';
 import type {
   BountyDirectoryBundle,
+  CsirtIndonesiaBundle,
   CveLibraryBundle,
   ProgramsBundle,
 } from '../../types/archive';
 import { BountySourcesHub } from './BountySourcesHub';
+import { CsirtIndonesiaHub } from './CsirtIndonesiaHub';
 import { CveLibraryHub } from './CveLibraryHub';
 import { ProgramsDirectoryHub } from './ProgramsDirectoryHub';
+
+export type IntelSubTab = 'cves' | 'bounty-sources' | 'csirt-id' | 'programs';
 
 interface IntelHubProps {
   cveBundle: CveLibraryBundle | null;
   bountyDirectory: BountyDirectoryBundle | null;
+  csirtBundle: CsirtIndonesiaBundle | null;
   programsBundle: ProgramsBundle | null;
   loading: boolean;
-  initialSubTab?: 'cves' | 'bounty-sources' | 'programs';
+  initialSubTab?: IntelSubTab;
   onOpenReport: (reportId: number) => void;
   onNotify: (msg: string) => void;
 }
@@ -22,13 +27,14 @@ interface IntelHubProps {
 export function IntelHub({
   cveBundle,
   bountyDirectory,
+  csirtBundle,
   programsBundle,
   loading,
   initialSubTab = 'cves',
   onOpenReport,
   onNotify,
 }: IntelHubProps) {
-  const [subTab, setSubTab] = useState<'cves' | 'bounty-sources' | 'programs'>(initialSubTab);
+  const [subTab, setSubTab] = useState<IntelSubTab>(initialSubTab);
 
   useEffect(() => {
     setSubTab(initialSubTab);
@@ -45,17 +51,16 @@ export function IntelHub({
                 CVE KEV &amp; EPSS
               </span>
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-emerald-300">
-                {(cveBundle?.cves.length ?? 1834).toLocaleString('id-ID')} CVE ·{' '}
-                {(bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID')} Program Bounty
+                {(bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID')} Bounty ·{' '}
+                {csirtBundle?.totalCsirts ?? 279} CSIRT Indonesia
               </span>
             </div>
             <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-              Intelijen CVE &amp; Direktori Sumber Bug Bounty
+              Intelijen CVE, Sumber Bounty &amp; CSIRT Indonesia
             </h1>
             <p className="text-sm text-zinc-400 leading-relaxed">
-              Eksplorasi kerentanan CISA KEV + skor EPSS &amp; detection check, daftar lengkap sumber
-              program bug bounty lintas platform (BugBountyDirectory, HackerOne, Bugcrowd, Intigriti,
-              YesWeHack), serta profil attack surface.
+              Pusat intelijen CISA KEV + EPSS, dossier detail program bug bounty global, direktori
+              resmi CSIRT Indonesia (email + PGP + sertifikat apresiasi), serta peta attack surface.
             </p>
           </div>
 
@@ -63,19 +68,19 @@ export function IntelHub({
             <button
               type="button"
               onClick={() => setSubTab('cves')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
                 subTab === 'cves'
                   ? 'bg-white text-zinc-950 font-semibold shadow-sm'
                   : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
               <Fire size={14} weight="light" />
-              <span>CVE Intel ({(cveBundle?.cves.length ?? 1834).toLocaleString('id-ID')})</span>
+              <span>CVE ({(cveBundle?.cves.length ?? 1834).toLocaleString('id-ID')})</span>
             </button>
             <button
               type="button"
               onClick={() => setSubTab('bounty-sources')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
                 subTab === 'bounty-sources'
                   ? 'bg-white text-zinc-950 font-semibold shadow-sm'
                   : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
@@ -83,20 +88,32 @@ export function IntelHub({
             >
               <Target size={14} weight="light" />
               <span>
-                Sumber Bounty ({(bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID')})
+                Bounty ({(bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID')})
               </span>
             </button>
             <button
               type="button"
+              onClick={() => setSubTab('csirt-id')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
+                subTab === 'csirt-id'
+                  ? 'bg-white text-zinc-950 font-semibold shadow-sm'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              <Certificate size={14} weight="light" />
+              <span>CSIRT ID ({csirtBundle?.totalCsirts ?? 279})</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setSubTab('programs')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
                 subTab === 'programs'
                   ? 'bg-white text-zinc-950 font-semibold shadow-sm'
                   : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
               <Buildings size={14} weight="light" />
-              <span>Attack Surface ({programsBundle?.totalCount ?? 430})</span>
+              <span>Surface ({programsBundle?.totalCount ?? 430})</span>
             </button>
           </div>
         </div>
@@ -113,6 +130,12 @@ export function IntelHub({
         ) : subTab === 'bounty-sources' ? (
           <BountySourcesHub
             bundle={bountyDirectory}
+            loading={loading}
+            onNotify={onNotify}
+          />
+        ) : subTab === 'csirt-id' ? (
+          <CsirtIndonesiaHub
+            bundle={csirtBundle}
             loading={loading}
             onNotify={onNotify}
           />

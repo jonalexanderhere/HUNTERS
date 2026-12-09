@@ -3,19 +3,23 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpenText,
-  Fire,
+  Broadcast,
+  Certificate,
   FlagBanner,
+  GithubLogo,
   Image as ImageIcon,
   MagnifyingGlass,
-  ShieldWarning,
   Target,
   TerminalWindow,
   UserCircle,
   Wrench,
 } from '@phosphor-icons/react';
+import { GITHUB_REPO_URL } from '../../lib/archiveApi';
 import type {
   ArchiveCatalog,
   BountyDirectoryBundle,
+  BreachNewsBundle,
+  CsirtIndonesiaBundle,
   CveLibraryBundle,
   LabWriteupSummary,
   PortalTab,
@@ -29,10 +33,13 @@ interface LandingPageViewProps {
   labArticles: LabWriteupSummary[];
   cveBundle: CveLibraryBundle | null;
   bountyDirectory: BountyDirectoryBundle | null;
+  csirtBundle: CsirtIndonesiaBundle | null;
+  breachNews: BreachNewsBundle | null;
   toolsBundle: ToolsDirectoryBundle | null;
   onNavigateTab: (tab: PortalTab) => void;
   onOpenVaultSource: (src: 'lampungcysec' | 'ctf' | 'labs' | 'hackerone' | 'all') => void;
   onOpenBountySources: () => void;
+  onOpenCsirtId: () => void;
   onOpenLabArticle: (slug: string, shard?: number) => void;
   onOpenSearch: () => void;
 }
@@ -120,10 +127,13 @@ export function LandingPageView({
   labArticles,
   cveBundle,
   bountyDirectory,
+  csirtBundle,
+  breachNews,
   toolsBundle,
   onNavigateTab,
   onOpenVaultSource,
   onOpenBountySources,
+  onOpenCsirtId,
   onOpenLabArticle,
   onOpenSearch,
 }: LandingPageViewProps) {
@@ -133,67 +143,69 @@ export function LandingPageView({
     return [...withPhotos, ...others].slice(0, 6);
   }, [labArticles]);
 
-  const totalWriteups = manifest?.totalWriteups ?? 24500;
-  const fullOffline = manifest?.fullOfflineCount ?? 9500;
-  const ctfCount = manifest?.ctfFullCount ?? 2200;
+  const totalWriteups = manifest?.totalWriteups ?? 25318;
+  const fullOffline = manifest?.fullOfflineCount ?? 10200;
+  const ctfCount = manifest?.ctfFullCount ?? 2722;
   const cveCount = cveBundle?.cves.length ?? 1834;
   const bountyCount = bountyDirectory?.totalPrograms ?? 1158;
+  const csirtCount = csirtBundle?.totalCsirts ?? 279;
+  const breachCount = breachNews?.totalItems ?? 386;
   const toolsCount = toolsBundle?.totalTools ?? 3116;
 
   const modules = [
     {
-      title: 'Write-Up Vault & PoC',
+      title: 'Write-Up Vault & Medium 2026',
       badge: `${totalWriteups.toLocaleString('id-ID')} unik`,
       accent: 'text-emerald-300 border-emerald-500/25 bg-emerald-500/10',
-      desc: 'Ribuan laporan HackerOne, LampungCySec, PentesterLand, Lab Research, dan GitHub lengkap dengan penjelasan penuh & foto PoC in-app.',
+      desc: 'Ribuan laporan HackerOne, Medium Full (2026), LampungCySec, PentesterLand, Lab PoC & GitHub lengkap dengan foto PoC in-app.',
       icon: BookOpenText,
       action: () => onOpenVaultSource('lampungcysec'),
       cta: 'Buka Vault',
     },
     {
-      title: 'CTF Competition Write-Ups',
+      title: 'CTF Competition (2014–2026)',
       badge: `${ctfCount.toLocaleString('id-ID')} write-ups`,
       accent: 'text-violet-300 border-violet-500/25 bg-violet-500/10',
-      desc: 'Ribuan pembahasan Web, Pwn, Crypto, Reverse, Forensics & Blockchain dari TCP1P, DownUnderCTF, p4-team, perfectblue, CTFtime, HTB & Balsn.',
+      desc: 'Ribuan pembahasan Web, Pwn, Crypto, Reverse & Forensics dari 32 repo termasuk HTB Cyber Apocalypse 2026, TCP1P, SekaiCTF & DownUnderCTF.',
       icon: FlagBanner,
       action: () => onOpenVaultSource('ctf'),
       cta: 'Buka CTF',
     },
     {
+      title: 'Berita Breach Dunia & Indonesia',
+      badge: `${breachCount} live feed`,
+      accent: 'text-rose-300 border-rose-500/30 bg-rose-500/15',
+      desc: 'Monitor insiden kebocoran data, ransomware watch & peringatan siber global maupun Indonesia secara live dengan tombol sinkronisasi.',
+      icon: Broadcast,
+      action: () => onNavigateTab('breach-news'),
+      cta: 'Pantau Live',
+    },
+    {
+      title: 'CSIRT Indonesia (Sertifikat + Email)',
+      badge: `${csirtCount} instansi`,
+      accent: 'text-emerald-200 border-emerald-500/30 bg-emerald-500/10',
+      desc: 'Direktori CSIRT Kementerian, Pemda, Universitas & BUMN lengkap email pelaporan resmi, PGP Key, template email & badge sertifikat apresiasi.',
+      icon: Certificate,
+      action: onOpenCsirtId,
+      cta: 'Buka CSIRT ID',
+    },
+    {
       title: 'Security & Pentest Tools',
       badge: `${toolsCount.toLocaleString('id-ID')} tools`,
       accent: 'text-sky-300 border-sky-500/25 bg-sky-500/10',
-      desc: 'Direktori ribuan tools Recon, OSINT, Scanner, Proxy, Fuzzing, Exploit, Malware, Reverse & Web3 dengan perintah install dan contoh CLI.',
+      desc: 'Direktori 3.100+ tools Recon, OSINT, Scanner, Proxy, Fuzzing, Exploit, Malware, Reverse & Web3 dengan CLI Quickstart siap salin.',
       icon: Wrench,
       action: () => onNavigateTab('tools'),
       cta: 'Jelajahi Tools',
     },
     {
-      title: 'Sumber Program Bug Bounty',
-      badge: `${bountyCount.toLocaleString('id-ID')} program`,
+      title: 'Dossier Program Bounty & CVE',
+      badge: `${bountyCount.toLocaleString('id-ID')} / ${cveCount.toLocaleString('id-ID')}`,
       accent: 'text-amber-200 border-amber-500/25 bg-amber-500/10',
-      desc: 'Ekstraksi menyeluruh BugBountyDirectory, HackerOne, Bugcrowd, Intigriti & YesWeHack lengkap dengan scope target & reward tier.',
+      desc: `Dossier program bounty (SLA, reward tier, in-scope export .txt, out-of-scope) + ${cveCount.toLocaleString('id-ID')} CVE CISA KEV & EPSS + ${catalog?.topicCount ?? 64} modul payload.`,
       icon: Target,
       action: onOpenBountySources,
-      cta: 'Cari Program',
-    },
-    {
-      title: 'Advanced CVE Intelligence',
-      badge: `${cveCount.toLocaleString('id-ID')} CVEs`,
-      accent: 'text-rose-300 border-rose-500/25 bg-rose-500/10',
-      desc: 'Database CISA KEV aktif, skor probabilitas eksploitasi FIRST.org EPSS, CVSS, CWE, detection check siap salin, dan referensi PoC.',
-      icon: Fire,
-      action: () => onNavigateTab('intel'),
-      cta: 'Buka CVE Intel',
-    },
-    {
-      title: 'Payloads & Bypass Library',
-      badge: `${catalog?.topicCount ?? 64} modul`,
-      accent: 'text-zinc-200 border-white/[0.12] bg-white/[0.06]',
-      desc: 'Referensi cepat 1.123 bab payload eksploitasi & 18 kategori WAF/filter bypass dengan contoh nyata dari laporan bug bounty terverifikasi.',
-      icon: ShieldWarning,
-      action: () => onNavigateTab('payloads'),
-      cta: 'Buka Payloads',
+      cta: 'Buka Bounty & CVE',
     },
   ];
 
@@ -255,12 +267,29 @@ export function LandingPageView({
                 </button>
                 <button
                   type="button"
-                  onClick={onOpenBountySources}
+                  onClick={() => onNavigateTab('breach-news')}
+                  className="inline-flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 px-4 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer"
+                >
+                  <Broadcast size={15} weight="light" />
+                  <span>Breach Live</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenCsirtId}
                   className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] text-zinc-100 px-4 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer"
                 >
-                  <Target size={15} weight="light" className="text-amber-300" />
-                  <span>Sumber Bounty</span>
+                  <Certificate size={15} weight="light" className="text-emerald-300" />
+                  <span>CSIRT ID</span>
                 </button>
+                <a
+                  href={GITHUB_REPO_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] text-zinc-100 px-4 py-2.5 text-xs sm:text-sm font-medium transition-all"
+                >
+                  <GithubLogo size={15} weight="light" />
+                  <span>GitHub</span>
+                </a>
               </div>
             </div>
 

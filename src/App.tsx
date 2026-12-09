@@ -3,12 +3,13 @@ import { ArchiveFooter } from './components/archive/ArchiveFooter';
 import { ArchiveHero } from './components/archive/ArchiveHero';
 import { ArchiveNav } from './components/archive/ArchiveNav';
 import { BookmarksDrawer } from './components/archive/BookmarksDrawer';
+import { BreachNewsHub } from './components/archive/BreachNewsHub';
 import { BypassLibraryHub } from './components/archive/BypassLibraryHub';
 import { CommandSearchModal } from './components/archive/CommandSearchModal';
 import { CreatorProfileView } from './components/archive/CreatorProfileView';
 import { CtfArticleReaderView } from './components/archive/CtfArticleReaderView';
 import { DisclosedReportReaderView } from './components/archive/DisclosedReportReaderView';
-import { IntelHub } from './components/archive/IntelHub';
+import { IntelHub, type IntelSubTab } from './components/archive/IntelHub';
 import { LabWriteupReaderView } from './components/archive/LabWriteupReaderView';
 import { LandingPageView } from './components/archive/LandingPageView';
 import { PassageExplorerSection } from './components/archive/PassageExplorerSection';
@@ -20,7 +21,9 @@ import { WriteupVaultHub } from './components/archive/WriteupVaultHub';
 import {
   loadArchiveCatalog,
   loadBountyDirectory,
+  loadBreachNews,
   loadBypasses,
+  loadCsirtIndonesia,
   loadCtfArticleDetail,
   loadCveLibrary,
   loadDisclosedReportDetail,
@@ -44,7 +47,9 @@ import type {
   ArchiveTopicDetail,
   ArchiveTopicSummary,
   BountyDirectoryBundle,
+  BreachNewsBundle,
   BypassCategoryEntry,
+  CsirtIndonesiaBundle,
   CtfArticleDetail,
   CveLibraryBundle,
   DisclosedReportDetail,
@@ -64,7 +69,7 @@ import type {
 interface RouteState {
   tab: PortalTab;
   vaultSource: VaultSourceId;
-  intelSubTab: 'cves' | 'bounty-sources' | 'programs';
+  intelSubTab: IntelSubTab;
   topicSlug: string | null;
   passageNumber: number | null;
   reportId: number | null;
@@ -210,6 +215,34 @@ function parseRouteFromLocation(): RouteState {
     };
   }
 
+  if (pathname.startsWith('/breach-news') || pathname.startsWith('/breach')) {
+    return {
+      tab: 'breach-news',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'cves',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: null,
+      ctfId: null,
+    };
+  }
+
+  if (pathname.startsWith('/csirt')) {
+    return {
+      tab: 'intel',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'csirt-id',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: null,
+      ctfId: null,
+    };
+  }
+
   if (pathname.startsWith('/bounty-sources')) {
     return {
       tab: 'intel',
@@ -337,6 +370,8 @@ export default function App() {
   const [bypasses, setBypasses] = useState<BypassCategoryEntry[]>([]);
   const [cveBundle, setCveBundle] = useState<CveLibraryBundle | null>(null);
   const [bountyDirectory, setBountyDirectory] = useState<BountyDirectoryBundle | null>(null);
+  const [csirtBundle, setCsirtBundle] = useState<CsirtIndonesiaBundle | null>(null);
+  const [breachNews, setBreachNews] = useState<BreachNewsBundle | null>(null);
   const [toolsBundle, setToolsBundle] = useState<ToolsDirectoryBundle | null>(null);
   const [programsBundle, setProgramsBundle] = useState<ProgramsBundle | null>(null);
   const [hubsLoading, setHubsLoading] = useState(true);
@@ -396,15 +431,19 @@ export default function App() {
       loadBypasses().catch(() => []),
       loadCveLibrary().catch(() => null),
       loadBountyDirectory().catch(() => null),
+      loadCsirtIndonesia().catch(() => null),
+      loadBreachNews().catch(() => null),
       loadToolsDirectory().catch(() => null),
       loadPrograms().catch(() => null),
     ])
-      .then(([labs, reps, byp, cve, bdir, tls, prog]) => {
+      .then(([labs, reps, byp, cve, bdir, csirt, bnews, tls, prog]) => {
         setLabBundle(labs);
         setReportsBundle(reps);
         setBypasses(byp);
         setCveBundle(cve);
         setBountyDirectory(bdir);
+        setCsirtBundle(csirt);
+        setBreachNews(bnews);
         setToolsBundle(tls);
         setProgramsBundle(prog);
       })
@@ -618,6 +657,25 @@ export default function App() {
       tab: 'intel',
       vaultSource: 'lampungcysec',
       intelSubTab: 'bounty-sources',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: null,
+      ctfId: null,
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const openCsirtId = useCallback(() => {
+    if (window.location.pathname !== '/csirt-indonesia') {
+      window.history.pushState(null, '', '/csirt-indonesia');
+    }
+    setLastHubTab('intel');
+    setRoute({
+      tab: 'intel',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'csirt-id',
       topicSlug: null,
       passageNumber: null,
       reportId: null,
@@ -1133,12 +1191,21 @@ export default function App() {
             labArticles={labArticles}
             cveBundle={cveBundle}
             bountyDirectory={bountyDirectory}
+            csirtBundle={csirtBundle}
+            breachNews={breachNews}
             toolsBundle={toolsBundle}
             onNavigateTab={selectTab}
             onOpenVaultSource={openVaultSource}
             onOpenBountySources={openBountySources}
+            onOpenCsirtId={openCsirtId}
             onOpenLabArticle={navigateToLabArticle}
             onOpenSearch={() => setCommandSearchOpen(true)}
+          />
+        ) : route.tab === 'breach-news' ? (
+          <BreachNewsHub
+            bundle={breachNews}
+            loading={hubsLoading}
+            onNotify={showToast}
           />
         ) : route.tab === 'tools' ? (
           <ToolsDirectoryHub
@@ -1198,6 +1265,7 @@ export default function App() {
           <IntelHub
             cveBundle={cveBundle}
             bountyDirectory={bountyDirectory}
+            csirtBundle={csirtBundle}
             programsBundle={programsBundle}
             loading={hubsLoading}
             initialSubTab={route.intelSubTab}
