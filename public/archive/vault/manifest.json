@@ -2,10 +2,10 @@
   "totalWriteups": 27486,
   "totalVaultRows": 27272,
   "totalBountyUsd": 25369904.83,
-  "fullOfflineCount": 1768,
+  "fullOfflineCount": 2407,
   "labArticleCount": 214,
   "labPocBlocks": 1196,
-  "localReportWriteupCount": 431,
+  "localReportWriteupCount": 620,
   "payloadPassageCount": 1123,
   "sources": [
     {
@@ -156,5 +156,6 @@
       "name": "GraphQL",
       "count": 136
     }
-  ]
+  ],
+  "lampungFullCount": 450
 }

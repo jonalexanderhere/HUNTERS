@@ -85,19 +85,19 @@ export function TopicDirectorySection({
   }, [topics, selectedCategory, searchQuery, sortMode]);
 
   return (
-    <section id="topics" className="py-24 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+    <section id="topics" className="py-10 sm:py-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
-            <Eyebrow tone="crimson" className="mb-3">
-              01 // KATALOG LENGKAP 64 MODUL WRITE-UP
+            <Eyebrow tone="crimson" className="mb-2">
+              01 // Katalog 64 Modul Write-Up
             </Eyebrow>
-            <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-[#F4F4F0]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100">
               Direktori Semua Topik &amp; Sub-Bab
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-zinc-400 max-w-2xl">
+            <p className="mt-1 text-sm text-zinc-400 max-w-2xl">
               Seluruh 64 modul topik beserta daftar lengkap bab di dalamnya. Klik judul modul
-              atau nomor bab mana pun untuk langsung membuka pembahasannya.
+              atau nomor bab untuk langsung membuka pembahasannya.
             </p>
           </div>
 

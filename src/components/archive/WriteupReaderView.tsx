@@ -140,10 +140,10 @@ export function WriteupReaderView({
 
   if (loading) {
     return (
-      <div className="pt-32 pb-28 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <BezelCard innerClassName="p-16 text-center">
-          <p className="font-mono-code text-xs uppercase tracking-[0.22em] text-rose-400 animate-pulse">
-            MEMUAT MODUL WRITE-UP...
+      <div className="pt-10 pb-20 mx-auto max-w-7xl px-4 sm:px-6">
+        <BezelCard innerClassName="p-12 text-center">
+          <p className="font-mono-code text-xs uppercase tracking-widest text-zinc-400">
+            Memuat modul write-up...
           </p>
         </BezelCard>
       </div>
@@ -152,15 +152,15 @@ export function WriteupReaderView({
 
   if (error || !topic) {
     return (
-      <div className="pt-32 pb-28 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <BezelCard innerClassName="p-12 text-center space-y-4">
+      <div className="pt-10 pb-20 mx-auto max-w-4xl px-4 sm:px-6">
+        <BezelCard innerClassName="p-10 text-center space-y-4">
           <p className="font-display text-2xl text-zinc-100">
             {error ?? 'Modul Write-Up tidak ditemukan'}
           </p>
           <button
             type="button"
             onClick={onBackToCatalog}
-            className="inline-flex items-center gap-2 rounded-full bg-[#F4F4F0] text-[#050505] px-5 py-2.5 text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-md bg-zinc-100 text-zinc-950 px-4 py-2 text-xs font-semibold cursor-pointer"
           >
             <ArrowLeft size={14} weight="light" />
             <span>Kembali ke Katalog Write-Up</span>
@@ -173,14 +173,13 @@ export function WriteupReaderView({
   const isTopicBookmarked = bookmarkedIds.has(`topic:${topic.slug}`);
 
   return (
-    <div className="pt-28 pb-24 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      {/* Top Breadcrumb & Quick Switcher */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="pt-8 pb-20 mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
           <button
             type="button"
             onClick={onBackToCatalog}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] ring-1 ring-white/[0.1] px-3.5 py-1.5 text-zinc-200 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 text-zinc-200 transition-colors cursor-pointer"
           >
             <ArrowLeft size={13} weight="light" />
             <span>Semua Modul</span>
@@ -188,7 +187,7 @@ export function WriteupReaderView({
           <CaretRight size={12} weight="light" className="text-zinc-600" />
           <span className="font-mono-code text-[11px] text-zinc-400">{topic.category}</span>
           <CaretRight size={12} weight="light" className="text-zinc-600" />
-          <span className="font-mono-code text-[11px] text-rose-300 font-medium">
+          <span className="font-mono-code text-[11px] text-zinc-200 font-medium">
             {topic.topic}
           </span>
         </div>
@@ -201,10 +200,10 @@ export function WriteupReaderView({
             id="topic-switcher"
             value={topic.slug}
             onChange={(e) => onSelectTopic(e.target.value)}
-            className="rounded-full bg-[#09090E] ring-1 ring-white/[0.12] px-4 py-1.5 font-mono-code text-xs text-zinc-200 focus:outline-none focus:ring-rose-500/50 cursor-pointer"
+            className="rounded-md border border-zinc-800 bg-[#111113] px-3 py-1.5 font-mono-code text-xs text-zinc-200 focus:outline-none focus:border-zinc-600 cursor-pointer"
           >
             {allTopics.map((t) => (
-              <option key={t.slug} value={t.slug} className="bg-[#09090E] text-zinc-100">
+              <option key={t.slug} value={t.slug} className="bg-[#111113] text-zinc-100">
                 {t.topic} ({t.passageCount} WU)
               </option>
             ))}
@@ -212,15 +211,14 @@ export function WriteupReaderView({
         </div>
       </div>
 
-      {/* Topic Header Banner */}
-      <BezelCard glow="crimson" className="mb-8" innerClassName="p-6 sm:p-9">
+      <BezelCard className="mb-6" innerClassName="p-6 sm:p-8">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2.5 mb-4">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
               <Eyebrow tone="crimson">{topic.category}</Eyebrow>
-              <Eyebrow tone="emerald">{topic.passageCount} BAB WRITE-UP</Eyebrow>
+              <Eyebrow tone="emerald">{topic.passageCount} Bab Write-Up</Eyebrow>
             </div>
-            <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-tight text-metallic">
+            <h1 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight text-[#FAFAFA]">
               {topic.topic}
             </h1>
             {topic.preview && (

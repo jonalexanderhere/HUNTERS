@@ -10,6 +10,7 @@ import { IntelHub } from './components/archive/IntelHub';
 import { LabWriteupReaderView } from './components/archive/LabWriteupReaderView';
 import { PassageExplorerSection } from './components/archive/PassageExplorerSection';
 import { TopicDirectorySection } from './components/archive/TopicDirectorySection';
+import { VaultArticleReaderView } from './components/archive/VaultArticleReaderView';
 import { WriteupReaderView } from './components/archive/WriteupReaderView';
 import { WriteupVaultHub } from './components/archive/WriteupVaultHub';
 import {
@@ -23,6 +24,7 @@ import {
   loadReportsIndex,
   loadSearchIndex,
   loadTopicDetail,
+  loadVaultArticleDetail,
   loadVaultManifest,
   readStoredBookmarks,
   writeStoredBookmarks,
@@ -43,6 +45,7 @@ import type {
   ProgramsBundle,
   ReportsIndexBundle,
   SavedBookmark,
+  VaultArticleDetail,
   VaultManifest,
   VaultRecord,
   VaultSourceId,
@@ -57,6 +60,8 @@ interface RouteState {
   reportId: number | null;
   labSlug: string | null;
   labShard?: number;
+  vaultArticleId: string | null;
+  vaultArticleShard?: number;
 }
 
 function parseRouteFromLocation(): RouteState {
@@ -69,6 +74,7 @@ function parseRouteFromLocation(): RouteState {
       passageNumber: null,
       reportId: null,
       labSlug: null,
+      vaultArticleId: null,
     };
   }
   const pathname = window.location.pathname;
@@ -84,6 +90,21 @@ function parseRouteFromLocation(): RouteState {
       passageNumber: hashMatch ? Number(hashMatch[1]) : null,
       reportId: null,
       labSlug: null,
+      vaultArticleId: null,
+    };
+  }
+
+  const readMatch = pathname.match(/^\/read\/([^/]+)/);
+  if (readMatch) {
+    return {
+      tab: 'vault',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'cves',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: decodeURIComponent(readMatch[1]),
     };
   }
 
@@ -97,6 +118,7 @@ function parseRouteFromLocation(): RouteState {
       passageNumber: null,
       reportId: null,
       labSlug: decodeURIComponent(labMatch[1]),
+      vaultArticleId: null,
     };
   }
 
@@ -110,6 +132,7 @@ function parseRouteFromLocation(): RouteState {
       passageNumber: null,
       reportId: Number(repMatch[1]),
       labSlug: null,
+      vaultArticleId: null,
     };
   }
 
@@ -122,6 +145,7 @@ function parseRouteFromLocation(): RouteState {
       passageNumber: null,
       reportId: null,
       labSlug: null,
+      vaultArticleId: null,
     };
   }
 
@@ -134,6 +158,7 @@ function parseRouteFromLocation(): RouteState {
       passageNumber: null,
       reportId: null,
       labSlug: null,
+      vaultArticleId: null,
     };
   }
 
@@ -146,6 +171,7 @@ function parseRouteFromLocation(): RouteState {
       passageNumber: null,
       reportId: null,
       labSlug: null,
+      vaultArticleId: null,
     };
   }
 
@@ -158,6 +184,7 @@ function parseRouteFromLocation(): RouteState {
       passageNumber: null,
       reportId: null,
       labSlug: null,
+      vaultArticleId: null,
     };
   }
 
@@ -170,6 +197,7 @@ function parseRouteFromLocation(): RouteState {
       passageNumber: null,
       reportId: null,
       labSlug: null,
+      vaultArticleId: null,
     };
   }
 
@@ -181,6 +209,7 @@ function parseRouteFromLocation(): RouteState {
     passageNumber: null,
     reportId: null,
     labSlug: null,
+    vaultArticleId: null,
   };
 }
 
@@ -211,6 +240,9 @@ export default function App() {
 
   const [activeLabDetail, setActiveLabDetail] = useState<LabWriteupDetail | null>(null);
   const [labDetailLoading, setLabDetailLoading] = useState(false);
+
+  const [activeVaultArticle, setActiveVaultArticle] = useState<VaultArticleDetail | null>(null);
+  const [vaultArticleLoading, setVaultArticleLoading] = useState(false);
 
   const [activeReportDetail, setActiveReportDetail] = useState<DisclosedReportDetail | null>(null);
   const [reportLoading, setReportLoading] = useState(false);
@@ -334,6 +366,32 @@ export default function App() {
   }, [route.labSlug, route.labShard]);
 
   useEffect(() => {
+    if (!route.vaultArticleId) {
+      setActiveVaultArticle(null);
+      return;
+    }
+    let cancelled = false;
+    setVaultArticleLoading(true);
+    loadVaultArticleDetail(route.vaultArticleId, route.vaultArticleShard)
+      .then((det) => {
+        if (cancelled) return;
+        setActiveVaultArticle(det);
+        document.title = det
+          ? `${det.title} — HUNTERS // Write-Up`
+          : 'Write-Up — HUNTERS // Archive';
+      })
+      .catch(() => {
+        if (!cancelled) setActiveVaultArticle(null);
+      })
+      .finally(() => {
+        if (!cancelled) setVaultArticleLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [route.vaultArticleId, route.vaultArticleShard]);
+
+  useEffect(() => {
     if (!route.reportId) {
       setActiveReportDetail(null);
       return;
@@ -373,6 +431,7 @@ export default function App() {
       passageNumber: null,
       reportId: null,
       labSlug: null,
+      vaultArticleId: null,
     });
     document.title = 'HUNTERS // Pustaka Write-Up & PoC Terpadu';
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -392,6 +451,7 @@ export default function App() {
       passageNumber: passageNumber ?? null,
       reportId: null,
       labSlug: null,
+      vaultArticleId: null,
     }));
     if (!passageNumber) {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -413,6 +473,26 @@ export default function App() {
       reportId: null,
       labSlug: slug,
       labShard: shard,
+      vaultArticleId: null,
+    }));
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const navigateToVaultArticle = useCallback((id: string, shard?: number) => {
+    const nextUrl = `/read/${encodeURIComponent(id)}`;
+    if (window.location.pathname !== nextUrl) {
+      window.history.pushState(null, '', nextUrl);
+    }
+    setLastHubTab('vault');
+    setRoute((prev) => ({
+      ...prev,
+      tab: 'vault',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: id,
+      vaultArticleShard: shard,
     }));
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
@@ -423,7 +503,7 @@ export default function App() {
       if (window.location.pathname !== nextUrl) {
         window.history.pushState(null, '', nextUrl);
       }
-      if (!route.topicSlug && !route.reportId && !route.labSlug) {
+      if (!route.topicSlug && !route.reportId && !route.labSlug && !route.vaultArticleId) {
         setLastHubTab(route.tab);
       }
       setRoute((prev) => ({
@@ -432,10 +512,11 @@ export default function App() {
         passageNumber: null,
         reportId,
         labSlug: null,
+        vaultArticleId: null,
       }));
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     },
-    [route.tab, route.topicSlug, route.reportId, route.labSlug]
+    [route.tab, route.topicSlug, route.reportId, route.labSlug, route.vaultArticleId]
   );
 
   const handleBackFromReader = useCallback(() => {
@@ -448,12 +529,14 @@ export default function App() {
         labSlug: null,
       }));
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    } else if (route.vaultArticleId) {
+      selectTab('vault');
     } else if (route.reportId) {
       selectTab(lastHubTab);
     } else {
       selectTab('payloads');
     }
-  }, [route.labSlug, route.reportId, lastHubTab, selectTab]);
+  }, [route.labSlug, route.vaultArticleId, route.reportId, lastHubTab, selectTab]);
 
   const scrollToSection = useCallback((sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -469,6 +552,12 @@ export default function App() {
         return;
       }
     }
+    const lcFull = (loadedVaultMap.lampungcysec ?? []).filter((r) => r.hasFullArticle);
+    if (route.tab === 'vault' && lcFull.length > 0) {
+      const picked = lcFull[Math.floor(Math.random() * lcFull.length)];
+      navigateToVaultArticle(picked.id, picked.articleShard);
+      return;
+    }
     const labArts = (labBundle?.articles ?? []).filter((a) => a.hasPoc);
     if (labArts.length > 0) {
       const picked = labArts[Math.floor(Math.random() * labArts.length)];
@@ -483,9 +572,11 @@ export default function App() {
   }, [
     route.tab,
     catalog,
+    loadedVaultMap,
     labBundle,
     reportsBundle,
     navigateToTopic,
+    navigateToVaultArticle,
     navigateToLabArticle,
     navigateToReport,
   ]);
@@ -599,6 +690,31 @@ export default function App() {
     });
   }, [activeLabDetail, showToast]);
 
+  const toggleVaultArticleBookmark = useCallback(() => {
+    if (!activeVaultArticle) return;
+    const id = `vault:${activeVaultArticle.id}`;
+    setBookmarks((prev) => {
+      if (prev.some((b) => b.id === id)) {
+        showToast('Write-up dihapus dari tersimpan');
+        return prev.filter((b) => b.id !== id);
+      }
+      showToast('Write-up disimpan');
+      return [
+        {
+          id,
+          kind: 'vault-article',
+          topicSlug: '',
+          topic: activeVaultArticle.category,
+          vaultArticleId: activeVaultArticle.id,
+          vaultArticleShard: route.vaultArticleShard,
+          title: activeVaultArticle.title,
+          savedAt: new Date().toISOString(),
+        },
+        ...prev,
+      ];
+    });
+  }, [activeVaultArticle, route.vaultArticleShard, showToast]);
+
   const activeReportSummary = useMemo(() => {
     if (!route.reportId) return null;
     return (reportsBundle?.reports ?? []).find((r) => r.id === route.reportId) ?? null;
@@ -638,7 +754,9 @@ export default function App() {
 
   const handleOpenBookmark = useCallback(
     (bm: SavedBookmark) => {
-      if (bm.labSlug) {
+      if (bm.vaultArticleId) {
+        navigateToVaultArticle(bm.vaultArticleId, bm.vaultArticleShard);
+      } else if (bm.labSlug) {
         navigateToLabArticle(bm.labSlug, bm.labShard);
       } else if (bm.reportId) {
         navigateToReport(bm.reportId);
@@ -646,19 +764,23 @@ export default function App() {
         navigateToTopic(bm.topicSlug, bm.passageNumber);
       }
     },
-    [navigateToLabArticle, navigateToReport, navigateToTopic]
+    [navigateToVaultArticle, navigateToLabArticle, navigateToReport, navigateToTopic]
   );
 
   const topics = catalog?.topics ?? [];
   const labArticles = labBundle?.articles ?? [];
-  const isReaderMode = Boolean(route.topicSlug || route.reportId || route.labSlug);
+  const isReaderMode = Boolean(
+    route.topicSlug || route.reportId || route.labSlug || route.vaultArticleId
+  );
   const activeReaderTitle = route.topicSlug
     ? activeTopic?.topic
-    : route.labSlug
-      ? activeLabDetail?.title
-      : route.reportId
-        ? activeReportDetail?.title || `Report #${route.reportId}`
-        : undefined;
+    : route.vaultArticleId
+      ? activeVaultArticle?.title
+      : route.labSlug
+        ? activeLabDetail?.title
+        : route.reportId
+          ? activeReportDetail?.title || `Report #${route.reportId}`
+          : undefined;
 
   const relatedLabArticles = useMemo(() => {
     if (!activeLabDetail) return [];
@@ -672,24 +794,7 @@ export default function App() {
   }, [activeLabDetail, labArticles]);
 
   return (
-    <div className="relative min-h-[100dvh] bg-[#040406] text-[#F5F5F2]">
-      <div
-        aria-hidden="true"
-        className="noise-overlay pointer-events-none fixed inset-0 z-30 opacity-[0.026]"
-      />
-      <div
-        aria-hidden="true"
-        className="architectural-grid pointer-events-none fixed inset-0 z-0"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -top-44 left-1/4 w-[680px] h-[440px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(225,29,72,0.13),transparent_70%)] blur-3xl z-0"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-16 right-1/6 w-[560px] h-[380px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(56,189,248,0.07),rgba(16,185,129,0.04)_50%,transparent_75%)] blur-3xl z-0"
-      />
-
+    <div className="min-h-[100dvh] bg-[#09090B] text-[#F4F4F5] flex flex-col">
       <ArchiveNav
         activeTab={route.tab}
         isReaderMode={isReaderMode}
@@ -702,7 +807,7 @@ export default function App() {
         onOpenRandomTopic={openRandomWriteup}
       />
 
-      <main className="relative z-10">
+      <main className="flex-1">
         {route.topicSlug ? (
           <WriteupReaderView
             topic={activeTopic}
@@ -715,6 +820,16 @@ export default function App() {
             onSelectTopic={navigateToTopic}
             onToggleTopicBookmark={toggleTopicBookmark}
             onTogglePassageBookmark={togglePassageBookmark}
+            onNotify={showToast}
+          />
+        ) : route.vaultArticleId ? (
+          <VaultArticleReaderView
+            articleId={route.vaultArticleId}
+            article={activeVaultArticle}
+            loading={vaultArticleLoading}
+            isBookmarked={bookmarkedIds.has(`vault:${route.vaultArticleId}`)}
+            onBack={handleBackFromReader}
+            onToggleBookmark={toggleVaultArticleBookmark}
             onNotify={showToast}
           />
         ) : route.labSlug ? (
@@ -792,6 +907,7 @@ export default function App() {
             labArticles={labArticles}
             initialSource={route.vaultSource}
             onSourceLoaded={handleVaultSourceLoaded}
+            onOpenVaultArticle={navigateToVaultArticle}
             onOpenReport={navigateToReport}
             onOpenLabArticle={navigateToLabArticle}
           />
@@ -815,6 +931,7 @@ export default function App() {
         onClose={() => setCommandSearchOpen(false)}
         onSelectTopic={navigateToTopic}
         onSelectLabArticle={navigateToLabArticle}
+        onSelectVaultArticle={navigateToVaultArticle}
         onSelectReport={navigateToReport}
         onSelectCveTab={() => selectTab('intel')}
       />
@@ -834,7 +951,7 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="no-print fixed bottom-6 right-6 z-50 rounded-full bg-[#111116]/95 backdrop-blur-xl ring-1 ring-white/[0.14] px-5 py-2.5 font-mono-code text-xs text-zinc-100 shadow-2xl"
+          className="no-print fixed bottom-5 right-5 z-50 rounded-md border border-zinc-700 bg-zinc-900 px-4 py-2 font-mono-code text-xs text-zinc-100 shadow-lg"
         >
           {toast}
         </div>

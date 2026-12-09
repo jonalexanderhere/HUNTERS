@@ -47,17 +47,17 @@ export function PassageExplorerSection({
   const shown = filtered.slice(0, visibleLimit);
 
   return (
-    <section id="passages" className="py-24 sm:py-28 border-t border-white/[0.05]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+    <section id="passages" className="py-10 sm:py-12 border-t border-zinc-800/80">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
-            <Eyebrow tone="emerald" className="mb-3">
-              02 // INDEKS LENGKAP SELURUH BAB WRITE-UP
+            <Eyebrow tone="emerald" className="mb-2">
+              02 // Indeks Lengkap Seluruh Bab
             </Eyebrow>
-            <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-[#F4F4F0]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100">
               Eksplorasi {entries.length ? entries.length.toLocaleString('id-ID') : '1.123'} Bab Write-Up
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-zinc-400 max-w-2xl">
+            <p className="mt-1 text-sm text-zinc-400 max-w-2xl">
               Telusuri seluruh sub-bab teknis lintas 64 modul, cari berdasarkan isi pembahasan
               maupun isi snippet kode, dan buka bab mana pun secara langsung.
             </p>

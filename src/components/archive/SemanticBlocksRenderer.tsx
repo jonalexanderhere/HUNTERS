@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { Check, Code, Copy, TerminalWindow } from '@phosphor-icons/react';
+import { Check, Code, Copy } from '@phosphor-icons/react';
 import type { ArchiveContentBlock, InlineNode } from '../../types/archive';
 
 export function CopyActionPill({
@@ -28,13 +28,13 @@ export function CopyActionPill({
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-code text-[11px] ring-1 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.97] cursor-pointer ${
+      className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-mono-code text-[11px] border transition-colors cursor-pointer ${
         copied
-          ? 'bg-emerald-500/20 text-emerald-300 ring-emerald-500/40'
-          : 'bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 hover:text-white ring-white/[0.1]'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+          : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-zinc-100 border-zinc-800'
       }`}
     >
-      {copied ? <Check size={13} weight="light" /> : <Copy size={13} weight="light" />}
+      {copied ? <Check size={12} weight="light" /> : <Copy size={12} weight="light" />}
       <span>{copied ? 'Tersalin' : label}</span>
     </button>
   );
@@ -53,7 +53,7 @@ export function RenderInlines({ nodes }: { nodes: InlineNode[] }) {
             return (
               <code
                 key={idx}
-                className="inline rounded-md bg-white/[0.07] ring-1 ring-white/[0.12] px-1.5 py-0.5 font-mono-code text-[12.5px] text-rose-200 break-all"
+                className="inline rounded bg-zinc-800/80 border border-zinc-700/60 px-1.5 py-0.5 font-mono-code text-[12.5px] text-zinc-200 break-all"
               >
                 {node.v}
               </code>
@@ -77,7 +77,7 @@ export function RenderInlines({ nodes }: { nodes: InlineNode[] }) {
                 href={node.href}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sky-300 hover:text-sky-200 underline decoration-sky-400/40 underline-offset-4 break-words transition-colors"
+                className="text-sky-400 hover:text-sky-300 underline decoration-sky-400/40 underline-offset-4 break-words transition-colors"
               >
                 <RenderInlines nodes={node.c} />
               </a>
@@ -100,47 +100,36 @@ export function HardwareCodeWindow({
   onNotify: (msg: string) => void;
 }) {
   const lines = code.split('\n');
-  const displayLang = (language || 'poc').toUpperCase();
+  const displayLang = (language || 'code').toLowerCase();
 
   return (
-    <div className="p-1 rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.09]">
-      <div className="rounded-[calc(1rem-0.125rem)] bg-[#050508] overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]">
-        <div className="flex items-center justify-between px-4 py-2.5 bg-white/[0.025] border-b border-white/[0.07]">
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-500/45 ring-1 ring-rose-400/30" />
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400/40 ring-1 ring-amber-300/25" />
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/40 ring-1 ring-emerald-300/25" />
-            </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 text-emerald-300 ring-1 ring-emerald-500/25 px-2.5 py-0.5 font-mono-code text-[10px] font-medium tracking-wider">
-              <TerminalWindow size={12} weight="light" />
-              {displayLang}
-            </span>
-            <span className="font-mono-code text-[11px] text-zinc-500">
-              {lines.length} baris
-            </span>
-          </div>
-          <CopyActionPill
-            content={code}
-            label="Salin PoC"
-            onCopied={() => onNotify(`PoC / Kode (${displayLang}) disalin ke clipboard`)}
-          />
+    <div className="rounded-md border border-zinc-800 bg-[#0C0C0E] overflow-hidden">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[#111113] border-b border-zinc-800">
+        <div className="flex items-center gap-2.5 font-mono-code text-[11px] text-zinc-400">
+          <span className="font-medium text-zinc-300">{displayLang}</span>
+          <span className="text-zinc-600">·</span>
+          <span>{lines.length} baris</span>
         </div>
+        <CopyActionPill
+          content={code}
+          label="Salin"
+          onCopied={() => onNotify(`Kode (${displayLang}) disalin`)}
+        />
+      </div>
 
-        <div className="overflow-x-auto">
-          <div className="flex min-w-full py-3.5 px-3.5 font-mono-code text-xs sm:text-[13px] leading-6">
-            <div
-              aria-hidden="true"
-              className="select-none pr-3.5 mr-3.5 text-right text-zinc-600 border-r border-white/[0.06] shrink-0"
-            >
-              {lines.map((_, i) => (
-                <div key={i}>{i + 1}</div>
-              ))}
-            </div>
-            <pre className="flex-1 text-zinc-100 whitespace-pre">
-              <code>{code}</code>
-            </pre>
+      <div className="overflow-x-auto">
+        <div className="flex min-w-full py-3 px-3 font-mono-code text-xs sm:text-[13px] leading-6">
+          <div
+            aria-hidden="true"
+            className="select-none pr-3 mr-3 text-right text-zinc-600 border-r border-zinc-800/80 shrink-0"
+          >
+            {lines.map((_, i) => (
+              <div key={i}>{i + 1}</div>
+            ))}
           </div>
+          <pre className="flex-1 text-zinc-100 whitespace-pre">
+            <code>{code}</code>
+          </pre>
         </div>
       </div>
     </div>
@@ -169,8 +158,8 @@ export function SemanticBlocksRenderer({
             const anchorId = `${headingPrefix}-h-${headingCounter}`;
             const cls =
               block.level <= 2
-                ? 'font-display text-xl sm:text-2xl font-medium tracking-tight text-zinc-100 pt-4 pb-1 border-b border-white/[0.06] scroll-mt-28'
-                : 'font-display text-base sm:text-lg font-medium text-rose-200 pt-2 scroll-mt-28';
+                ? 'font-display text-lg sm:text-xl font-semibold tracking-tight text-zinc-100 pt-4 pb-1.5 border-b border-zinc-800 scroll-mt-20'
+                : 'font-display text-base font-semibold text-zinc-200 pt-2 scroll-mt-20';
             return (
               <h3 key={idx} id={anchorId} className={cls}>
                 {block.text}
@@ -182,20 +171,20 @@ export function SemanticBlocksRenderer({
             return (
               <p
                 key={idx}
-                className="text-sm sm:text-[15.5px] leading-7 text-zinc-300 break-words"
+                className="text-sm sm:text-[15px] leading-7 text-zinc-300 break-words"
               >
                 <RenderInlines nodes={block.inlines} />
               </p>
             );
 
           case 'hr':
-            return <hr key={idx} className="border-white/[0.08] my-4" />;
+            return <hr key={idx} className="border-zinc-800 my-4" />;
 
           case 'blockquote':
             return (
               <blockquote
                 key={idx}
-                className="border-l-2 border-rose-400/75 bg-white/[0.025] rounded-r-2xl pl-4 pr-4 py-3.5 text-zinc-300"
+                className="border-l-2 border-zinc-600 bg-zinc-900/50 pl-4 pr-4 py-2.5 text-zinc-300"
               >
                 <SemanticBlocksRenderer
                   blocks={block.blocks}
@@ -208,10 +197,10 @@ export function SemanticBlocksRenderer({
           case 'list':
             if (block.ordered) {
               return (
-                <ol key={idx} className="space-y-3">
+                <ol key={idx} className="space-y-2.5">
                   {block.items.map((itemBlocks, itemIdx) => (
                     <li key={itemIdx} className="flex items-start gap-3">
-                      <span className="mt-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500/15 ring-1 ring-rose-500/30 px-1.5 font-mono-code text-[11px] font-semibold text-rose-300 shrink-0">
+                      <span className="mt-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded border border-zinc-800 bg-zinc-900 px-1.5 font-mono-code text-[11px] font-medium text-zinc-400 shrink-0">
                         {itemIdx + 1}
                       </span>
                       <div className="min-w-0 flex-1">
@@ -227,10 +216,10 @@ export function SemanticBlocksRenderer({
               );
             }
             return (
-              <ul key={idx} className="space-y-2.5">
+              <ul key={idx} className="space-y-2">
                 {block.items.map((itemBlocks, itemIdx) => (
                   <li key={itemIdx} className="flex items-start gap-3">
-                    <span className="mt-2.5 h-1.5 w-1.5 rounded-full bg-rose-400/80 shrink-0" />
+                    <span className="mt-2.5 h-1.5 w-1.5 rounded-full bg-zinc-500 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <SemanticBlocksRenderer
                         blocks={itemBlocks}
@@ -257,16 +246,16 @@ export function SemanticBlocksRenderer({
             return (
               <div
                 key={idx}
-                className="overflow-x-auto rounded-2xl ring-1 ring-white/[0.1] bg-[#06060A]"
+                className="overflow-x-auto rounded-md border border-zinc-800 bg-[#0C0C0E]"
               >
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   {block.headers.length > 0 && (
                     <thead>
-                      <tr className="border-b border-white/[0.1] bg-white/[0.035]">
+                      <tr className="border-b border-zinc-800 bg-[#111113]">
                         {block.headers.map((hdr, hIdx) => (
                           <th
                             key={hIdx}
-                            className="px-4 py-3 font-mono-code text-[11px] uppercase tracking-wider text-zinc-200 font-semibold"
+                            className="px-3.5 py-2.5 font-mono-code text-[11px] uppercase tracking-wider text-zinc-300 font-semibold"
                           >
                             <RenderInlines nodes={hdr} />
                           </th>
@@ -274,16 +263,13 @@ export function SemanticBlocksRenderer({
                       </tr>
                     </thead>
                   )}
-                  <tbody className="divide-y divide-white/[0.06]">
+                  <tbody className="divide-y divide-zinc-800/70">
                     {block.rows.map((row, rIdx) => (
-                      <tr
-                        key={rIdx}
-                        className="hover:bg-white/[0.025] transition-colors"
-                      >
+                      <tr key={rIdx} className="hover:bg-zinc-900/50 transition-colors">
                         {row.map((cell, cIdx) => (
                           <td
                             key={cIdx}
-                            className="px-4 py-2.5 text-zinc-300 text-xs sm:text-[13.5px] leading-relaxed break-words align-top"
+                            className="px-3.5 py-2 text-zinc-300 text-xs sm:text-[13.5px] leading-relaxed break-words align-top"
                           >
                             <RenderInlines nodes={cell} />
                           </td>

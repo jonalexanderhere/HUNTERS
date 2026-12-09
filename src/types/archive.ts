@@ -26,9 +26,33 @@ export interface VaultRecord {
   details?: Record<string, string>;
   reportId?: number;
   hasLocalWriteup?: boolean;
+  hasFullArticle?: boolean;
+  articleShard?: number;
+  readingMinutes?: number;
+  excerpt?: string;
   labSlug?: string;
   labShard?: number;
   codeCount?: number;
+}
+
+export interface VaultArticleDetail {
+  id: string;
+  title: string;
+  url: string;
+  source: string;
+  sourceLabel: string;
+  category: string;
+  program: string;
+  authors: string;
+  bounty: string;
+  bountyNum: number;
+  date: string;
+  tags: string[];
+  details?: Record<string, string>;
+  readingMinutes: number;
+  codeCount: number;
+  excerpt: string;
+  blocks: ArchiveContentBlock[];
 }
 
 export interface VaultSourceMeta {
@@ -47,6 +71,7 @@ export interface VaultManifest {
   labArticleCount: number;
   labPocBlocks: number;
   localReportWriteupCount: number;
+  lampungFullCount?: number;
   payloadPassageCount: number;
   sources: VaultSourceMeta[];
   lampungCategories: { name: string; count: number; bountyUsd: number }[];
@@ -138,13 +163,15 @@ export interface ArchiveSearchEntry {
 
 export interface SavedBookmark {
   id: string;
-  kind?: 'topic' | 'passage' | 'report' | 'lab' | 'cve';
+  kind?: 'topic' | 'passage' | 'report' | 'lab' | 'vault-article' | 'cve';
   topicSlug: string;
   topic: string;
   passageNumber?: number;
   reportId?: number;
   labSlug?: string;
   labShard?: number;
+  vaultArticleId?: string;
+  vaultArticleShard?: number;
   cveId?: string;
   title: string;
   savedAt: string;

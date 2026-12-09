@@ -12,6 +12,7 @@ import type {
   ProgramsBundle,
   ReportsIndexBundle,
   SavedBookmark,
+  VaultArticleDetail,
   VaultManifest,
   VaultRecord,
   VaultSourceId,
@@ -40,6 +41,7 @@ let communityWriteupsCache: CommunityWriteupsBundle | null = null;
 let vaultManifestCache: VaultManifest | null = null;
 
 const vaultSourceCache = new Map<string, VaultRecord[]>();
+const vaultArticleShardCache = new Map<number, Record<string, VaultArticleDetail>>();
 const topicCache = new Map<string, ArchiveTopicDetail>();
 const markdownCache = new Map<string, string>();
 const reportShardCache = new Map<number, Record<string, DisclosedReportDetail>>();
@@ -65,6 +67,38 @@ export async function loadVaultSource(
   const data = (await res.json()) as VaultRecord[];
   vaultSourceCache.set(source, data);
   return data;
+}
+
+export async function loadVaultArticleDetail(
+  id: string,
+  shardHint?: number
+): Promise<VaultArticleDetail | null> {
+  if (shardHint != null) {
+    let shard = vaultArticleShardCache.get(shardHint);
+    if (!shard) {
+      const res = await fetch(`/archive/vault/articles/shard-${shardHint}.json`);
+      if (res.ok) {
+        shard = (await res.json()) as Record<string, VaultArticleDetail>;
+        vaultArticleShardCache.set(shardHint, shard);
+      }
+    }
+    if (shard?.[id]) return shard[id];
+  }
+
+  // Fallback: look up shard from lampungcysec vault records
+  const rows = await loadVaultSource('lampungcysec').catch(() => []);
+  const found = rows.find((r) => r.id === id);
+  const shardIdx = found?.articleShard;
+  if (shardIdx == null) return null;
+  let shard = vaultArticleShardCache.get(shardIdx);
+  if (!shard) {
+    const res = await fetch(`/archive/vault/articles/shard-${shardIdx}.json`);
+    if (res.ok) {
+      shard = (await res.json()) as Record<string, VaultArticleDetail>;
+      vaultArticleShardCache.set(shardIdx, shard);
+    }
+  }
+  return shard?.[id] ?? null;
 }
 
 export async function loadArchiveCatalog(): Promise<ArchiveCatalog> {

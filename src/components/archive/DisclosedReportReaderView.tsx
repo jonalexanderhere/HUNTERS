@@ -43,10 +43,10 @@ export function DisclosedReportReaderView({
 }: DisclosedReportReaderViewProps) {
   if (loading) {
     return (
-      <div className="pt-32 pb-24 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <BezelCard innerClassName="p-14 text-center">
-          <p className="font-mono-code text-xs uppercase tracking-[0.2em] text-rose-400 animate-pulse">
-            MEMUAT LAPORAN WRITE-UP #{reportId}...
+      <div className="pt-10 pb-20 mx-auto max-w-5xl px-4 sm:px-6">
+        <BezelCard innerClassName="p-12 text-center">
+          <p className="font-mono-code text-xs uppercase tracking-widest text-zinc-400">
+            Memuat laporan write-up #{reportId}...
           </p>
         </BezelCard>
       </div>
@@ -64,14 +64,14 @@ export function DisclosedReportReaderView({
       : summaryFallback?.bounty || '';
 
   return (
-    <div className="pt-26 pb-20 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-6">
+    <div className="pt-8 pb-20 mx-auto max-w-5xl px-4 sm:px-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] ring-1 ring-white/[0.1] px-4 py-1.5 text-xs text-zinc-200 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200 transition-colors cursor-pointer"
         >
-          <ArrowLeft size={14} />
+          <ArrowLeft size={14} weight="light" />
           <span>Kembali ke Daftar Laporan</span>
         </button>
 
@@ -79,13 +79,13 @@ export function DisclosedReportReaderView({
           <button
             type="button"
             onClick={onToggleBookmark}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ring-1 transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
               isBookmarked
-                ? 'bg-rose-500/20 text-rose-200 ring-rose-500/40'
-                : 'bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 ring-white/[0.1]'
+                ? 'bg-rose-500/15 text-rose-200 border-rose-500/40'
+                : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-800'
             }`}
           >
-            <BookmarkSimple size={14} weight={isBookmarked ? 'fill' : 'regular'} />
+            <BookmarkSimple size={14} weight={isBookmarked ? 'fill' : 'light'} />
             <span>{isBookmarked ? 'Tersimpan' : 'Simpan WU'}</span>
           </button>
 
@@ -93,10 +93,10 @@ export function DisclosedReportReaderView({
             href={detail?.source || `https://hackerone.com/reports/${reportId}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] ring-1 ring-white/[0.1] px-3.5 py-1.5 text-xs text-zinc-200 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200 transition-colors"
           >
             <span>HackerOne #{reportId}</span>
-            <ArrowSquareOut size={14} />
+            <ArrowSquareOut size={14} weight="light" />
           </a>
 
           <a

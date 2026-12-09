@@ -7,9 +7,6 @@ import {
   CaretDown,
   Clock,
   CurrencyDollar,
-  Database,
-  FileText,
-  Flask,
   FunnelSimple,
   ListBullets,
   MagnifyingGlass,
@@ -24,11 +21,8 @@ import type {
   VaultRecord,
   VaultSourceId,
 } from '../../types/archive';
-import { BezelCard } from '../ui/BezelCard';
-import { Eyebrow } from '../ui/Eyebrow';
-import { Reveal } from '../ui/Reveal';
 
-type SortKey = 'bounty' | 'date' | 'upvotes' | 'title';
+type SortKey = 'full-first' | 'bounty' | 'date' | 'upvotes' | 'title';
 type ViewLayout = 'table' | 'cards';
 
 interface WriteupVaultHubProps {
@@ -36,6 +30,7 @@ interface WriteupVaultHubProps {
   labArticles: LabWriteupSummary[];
   initialSource?: VaultSourceId;
   onSourceLoaded?: (source: Exclude<VaultSourceId, 'all' | 'labs'>, rows: VaultRecord[]) => void;
+  onOpenVaultArticle: (id: string, shard?: number) => void;
   onOpenReport: (reportId: number) => void;
   onOpenLabArticle: (slug: string, shard?: number) => void;
 }
@@ -47,6 +42,7 @@ export function WriteupVaultHub({
   labArticles,
   initialSource = 'lampungcysec',
   onSourceLoaded,
+  onOpenVaultArticle,
   onOpenReport,
   onOpenLabArticle,
 }: WriteupVaultHubProps) {
@@ -54,7 +50,7 @@ export function WriteupVaultHub({
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedLabBadge, setSelectedLabBadge] = useState<string>('All');
   const [query, setQuery] = useState('');
-  const [sortBy, setSortBy] = useState<SortKey>('bounty');
+  const [sortBy, setSortBy] = useState<SortKey>('full-first');
   const [onlyBounty, setOnlyBounty] = useState(false);
   const [onlyOffline, setOnlyOffline] = useState(false);
   const [onlyPoc, setOnlyPoc] = useState(false);
@@ -170,20 +166,29 @@ export function WriteupVaultHub({
       .slice(0, 14);
   }, [activeSource, manifest, activeRecords]);
 
+  const isInAppReadable = (r: VaultRecord) =>
+    Boolean(r.hasFullArticle || (r.hasLocalWriteup && r.reportId) || r.labSlug);
+
   const filteredRecords = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = activeRecords.filter((r) => {
       if (selectedCategory !== 'All' && r.category !== selectedCategory) return false;
       if (onlyBounty && r.bountyNum <= 0) return false;
-      if (onlyOffline && !r.hasLocalWriteup) return false;
+      if (onlyOffline && !isInAppReadable(r)) return false;
       if (!q) return true;
       const detailsText = r.details ? Object.values(r.details).join(' ') : '';
-      const hay = `${r.title} ${r.program} ${r.authors} ${r.category} ${r.tags.join(' ')} ${detailsText}`.toLowerCase();
+      const hay = `${r.title} ${r.program} ${r.authors} ${r.category} ${r.tags.join(' ')} ${r.excerpt ?? ''} ${detailsText}`.toLowerCase();
       return hay.includes(q);
     });
 
     const sorted = [...list];
     sorted.sort((a, b) => {
+      if (sortBy === 'full-first') {
+        const aFull = isInAppReadable(a) ? 0 : 1;
+        const bFull = isInAppReadable(b) ? 0 : 1;
+        if (aFull !== bFull) return aFull - bFull;
+        return b.bountyNum - a.bountyNum || b.upvotes - a.upvotes || (b.date || '').localeCompare(a.date || '');
+      }
       if (sortBy === 'bounty') {
         return b.bountyNum - a.bountyNum || b.upvotes - a.upvotes || (b.date || '').localeCompare(a.date || '');
       }
@@ -198,7 +203,6 @@ export function WriteupVaultHub({
     return sorted;
   }, [activeRecords, selectedCategory, onlyBounty, onlyOffline, query, sortBy]);
 
-  // Lab Articles filtering when activeSource === 'labs'
   const labSources = useMemo(() => {
     const counts = new Map<string, number>();
     for (const a of labArticles) {
@@ -223,7 +227,6 @@ export function WriteupVaultHub({
   const safePage = Math.min(page, totalPages);
   const pageRecords = filteredRecords.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  // Live KPI stats reflecting current active source & category filter
   const liveStats = useMemo(() => {
     if (activeSource === 'labs') {
       const pocBlocks = filteredLabs.reduce((acc, a) => acc + a.codeCount, 0);
@@ -231,13 +234,12 @@ export function WriteupVaultHub({
         count: filteredLabs.length,
         bountyUsd: 0,
         offlineCount: filteredLabs.length,
-        sourceCountLabel: `${Math.max(1, labSources.length - 1)} Lab Riset`,
         pocBlocks,
       };
     }
 
     const activeBounty = filteredRecords.reduce((acc, r) => acc + r.bountyNum, 0);
-    const offlineRows = filteredRecords.filter((r) => r.hasLocalWriteup).length;
+    const offlineRows = filteredRecords.filter((r) => isInAppReadable(r)).length;
     const isUnfilteredAll =
       activeSource === 'all' &&
       selectedCategory === 'All' &&
@@ -250,17 +252,12 @@ export function WriteupVaultHub({
       count: isUnfilteredAll ? manifest.totalWriteups : filteredRecords.length,
       bountyUsd: isUnfilteredAll ? manifest.totalBountyUsd : activeBounty,
       offlineCount: isUnfilteredAll ? manifest.fullOfflineCount : offlineRows,
-      sourceCountLabel:
-        activeSource === 'all'
-          ? '5 Sumber Terintegrasi'
-          : manifest?.sources.find((s) => s.id === activeSource)?.label ?? activeSource,
       pocBlocks: manifest?.labPocBlocks ?? 0,
     };
   }, [
     activeSource,
     filteredLabs,
     filteredRecords,
-    labSources.length,
     manifest,
     onlyBounty,
     onlyOffline,
@@ -284,6 +281,18 @@ export function WriteupVaultHub({
     setPage(1);
   };
 
+  const openRecordInAppOrExt = (rec: VaultRecord) => {
+    if (rec.labSlug) {
+      onOpenLabArticle(rec.labSlug, rec.labShard);
+    } else if (rec.hasFullArticle) {
+      onOpenVaultArticle(rec.id, rec.articleShard);
+    } else if (rec.hasLocalWriteup && rec.reportId) {
+      onOpenReport(rec.reportId);
+    } else if (rec.url) {
+      window.open(rec.url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   const pageNumbers = useMemo(() => {
     const pages: number[] = [];
     const start = Math.max(1, safePage - 2);
@@ -293,101 +302,56 @@ export function WriteupVaultHub({
   }, [safePage, totalPages]);
 
   return (
-    <section className="pt-28 pb-24 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-      {/* Compact Executive Header */}
-      <Reveal>
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <Eyebrow tone="crimson">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                WRITE-UP &amp; POC MASTER VAULT
-              </Eyebrow>
-              <Eyebrow tone="emerald">
-                {manifest ? manifest.totalWriteups.toLocaleString('id-ID') : '27.486'} TOTAL ARSIP
-              </Eyebrow>
-            </div>
-            <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.06] text-metallic">
-              Pustaka Write-Up &amp; PoC Terpadu
-            </h1>
-            <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
-              Kumpulan write-up bug bounty dan riset keamanan dari LampungCySec, Lab PoC
-              internasional, HackerOne, PentesterLand, serta indeks kurasi GitHub dalam satu
-              portal cepat dan rapi.
-            </p>
-          </div>
+    <section className="pt-8 pb-20 mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
+      {/* Dense Research Index Header Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-zinc-800/90">
+        <div className="space-y-1.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100">
+            Arsip Write-Up &amp; PoC
+          </h1>
+          <p className="font-mono-code text-xs text-zinc-400">
+            <span className="text-zinc-200 font-medium">
+              {(manifest?.totalWriteups ?? 27486).toLocaleString('id-ID')}
+            </span>{' '}
+            write-ups ·{' '}
+            <span className="text-emerald-400 font-medium">
+              {(manifest?.fullOfflineCount ?? 2200).toLocaleString('id-ID')}
+            </span>{' '}
+            full in-app ·{' '}
+            <span className="text-zinc-200 font-medium">
+              ${Math.round(manifest?.totalBountyUsd ?? 25369905).toLocaleString('en-US')}
+            </span>{' '}
+            bounties
+          </p>
         </div>
-      </Reveal>
 
-      {/* 4 Clean Double-Bezel KPI Cards */}
-      <Reveal delayMs={60}>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <BezelCard innerClassName="p-5 flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between text-zinc-500">
-              <span className="font-mono-code text-[10px] uppercase tracking-[0.2em]">
-                Total Write-Up Aktif
-              </span>
-              <FileText size={16} weight="light" className="text-rose-400" />
-            </div>
-            <p className="font-display text-2xl sm:text-3xl font-semibold text-zinc-100 tabular-nums">
+        <div className="flex flex-wrap items-center gap-3 font-mono-code text-xs text-zinc-400">
+          <span className="rounded border border-zinc-800 bg-[#111113] px-2.5 py-1">
+            Aktif:{' '}
+            <strong className="text-zinc-100">
               {liveStats.count.toLocaleString('id-ID')}
-            </p>
-            <span className="font-mono-code text-[11px] text-zinc-500 truncate">
-              {selectedCategory === 'All' ? 'Semua kategori aktif' : `Kategori: ${selectedCategory}`}
+            </strong>{' '}
+            WU
+          </span>
+          <span className="rounded border border-zinc-800 bg-[#111113] px-2.5 py-1">
+            Full In-App:{' '}
+            <strong className="text-emerald-400">
+              {liveStats.offlineCount.toLocaleString('id-ID')}
+            </strong>
+          </span>
+          {liveStats.bountyUsd > 0 && (
+            <span className="rounded border border-zinc-800 bg-[#111113] px-2.5 py-1">
+              Bounty:{' '}
+              <strong className="text-zinc-100">
+                ${Math.round(liveStats.bountyUsd).toLocaleString('en-US')}
+              </strong>
             </span>
-          </BezelCard>
-
-          <BezelCard innerClassName="p-5 flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between text-zinc-500">
-              <span className="font-mono-code text-[10px] uppercase tracking-[0.2em]">
-                Total Bounty Terdata
-              </span>
-              <CurrencyDollar size={16} weight="light" className="text-emerald-400" />
-            </div>
-            <p className="font-display text-2xl sm:text-3xl font-semibold text-emerald-300 tabular-nums">
-              ${Math.round(liveStats.bountyUsd).toLocaleString('en-US')}
-            </p>
-            <span className="font-mono-code text-[11px] text-zinc-500">
-              Akumulasi reward terverifikasi
-            </span>
-          </BezelCard>
-
-          <BezelCard innerClassName="p-5 flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between text-zinc-500">
-              <span className="font-mono-code text-[10px] uppercase tracking-[0.2em]">
-                Full WU &amp; PoC Offline
-              </span>
-              <TerminalWindow size={16} weight="light" className="text-sky-400" />
-            </div>
-            <p className="font-display text-2xl sm:text-3xl font-semibold text-zinc-100 tabular-nums">
-              {activeSource === 'labs'
-                ? `${liveStats.offlineCount} (${liveStats.pocBlocks} PoC)`
-                : liveStats.offlineCount.toLocaleString('id-ID')}
-            </p>
-            <span className="font-mono-code text-[11px] text-zinc-500">
-              Dapat dibaca langsung di web
-            </span>
-          </BezelCard>
-
-          <BezelCard innerClassName="p-5 flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between text-zinc-500">
-              <span className="font-mono-code text-[10px] uppercase tracking-[0.2em]">
-                Sumber Terintegrasi
-              </span>
-              <Database size={16} weight="light" className="text-amber-300" />
-            </div>
-            <p className="font-display text-xl sm:text-2xl font-semibold text-zinc-100 truncate">
-              {liveStats.sourceCountLabel}
-            </p>
-            <span className="font-mono-code text-[11px] text-zinc-500">
-              Total global {manifest ? manifest.totalWriteups.toLocaleString('id-ID') : '27.486'} WU
-            </span>
-          </BezelCard>
+          )}
         </div>
-      </Reveal>
+      </div>
 
-      {/* Source Switcher Pills */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Crisp Underline Source Tabs */}
+      <div className="flex items-center gap-1 overflow-x-auto border-b border-zinc-800/80">
         {[
           {
             id: 'lampungcysec' as const,
@@ -395,13 +359,8 @@ export function WriteupVaultHub({
             count: manifest?.sources.find((s) => s.id === 'lampungcysec')?.count ?? 4723,
           },
           {
-            id: 'all' as const,
-            label: 'Semua Sumber',
-            count: manifest?.totalWriteups ?? 27486,
-          },
-          {
             id: 'labs' as const,
-            label: 'Lab Full PoC',
+            label: 'Full Lab PoC',
             count: manifest?.labArticleCount ?? labArticles.length,
           },
           {
@@ -419,6 +378,11 @@ export function WriteupVaultHub({
             label: 'GitHub Curated',
             count: manifest?.sources.find((s) => s.id === 'github')?.count ?? 812,
           },
+          {
+            id: 'all' as const,
+            label: 'Semua Sumber',
+            count: manifest?.totalWriteups ?? 27486,
+          },
         ].map((src) => {
           const active = activeSource === src.id;
           return (
@@ -426,18 +390,14 @@ export function WriteupVaultHub({
               key={src.id}
               type="button"
               onClick={() => handleSelectSource(src.id)}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#F4F4F0] text-[#050505] font-semibold shadow-sm'
-                  : 'bg-white/[0.04] text-zinc-300 ring-1 ring-white/[0.09] hover:bg-white/[0.08] hover:text-white'
+                  ? 'border-zinc-100 text-zinc-100'
+                  : 'border-transparent text-zinc-400 hover:text-zinc-200'
               }`}
             >
               <span>{src.label}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 font-mono-code text-[10px] ${
-                  active ? 'bg-[#050505]/12 text-[#050505]' : 'bg-white/[0.06] text-zinc-400'
-                }`}
-              >
+              <span className="font-mono-code text-[11px] text-zinc-500">
                 {src.count.toLocaleString('id-ID')}
               </span>
             </button>
@@ -455,13 +415,13 @@ export function WriteupVaultHub({
                 key={badge}
                 type="button"
                 onClick={() => setSelectedLabBadge(badge)}
-                className={`rounded-full px-3.5 py-1.5 text-xs transition-all cursor-pointer ${
+                className={`rounded-md px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
                   active
-                    ? 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-500/40 font-medium'
-                    : 'bg-white/[0.03] text-zinc-400 ring-1 ring-white/[0.07] hover:text-zinc-100'
+                    ? 'border-zinc-500 bg-zinc-800 text-zinc-100 font-medium'
+                    : 'border-zinc-800 bg-[#111113] text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                {badge === 'All' ? 'Semua Lab Riset' : badge}
+                {badge === 'All' ? 'Semua Lab' : badge}
               </button>
             );
           })}
@@ -474,10 +434,10 @@ export function WriteupVaultHub({
               setSelectedCategory('All');
               setPage(1);
             }}
-            className={`rounded-full px-3.5 py-1.5 text-xs transition-all cursor-pointer ${
+            className={`rounded-md px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
               selectedCategory === 'All'
-                ? 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-500/40 font-medium'
-                : 'bg-white/[0.03] text-zinc-400 ring-1 ring-white/[0.07] hover:text-zinc-100'
+                ? 'border-zinc-500 bg-zinc-800 text-zinc-100 font-medium'
+                : 'border-zinc-800 bg-[#111113] text-zinc-400 hover:text-zinc-200'
             }`}
           >
             Semua Kategori
@@ -492,14 +452,14 @@ export function WriteupVaultHub({
                   setSelectedCategory(active ? 'All' : cat.name);
                   setPage(1);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
                   active
-                    ? 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-500/40 font-medium'
-                    : 'bg-white/[0.03] text-zinc-400 ring-1 ring-white/[0.07] hover:text-zinc-100'
+                    ? 'border-zinc-500 bg-zinc-800 text-zinc-100 font-medium'
+                    : 'border-zinc-800 bg-[#111113] text-zinc-400 hover:text-zinc-200'
                 }`}
               >
                 <span>{cat.name}</span>
-                <span className="font-mono-code text-[10px] text-zinc-400">
+                <span className="font-mono-code text-[10px] text-zinc-500">
                   {cat.count.toLocaleString('id-ID')}
                 </span>
               </button>
@@ -508,14 +468,14 @@ export function WriteupVaultHub({
         </div>
       )}
 
-      {/* Main Toolbar + Data Container */}
-      <BezelCard innerClassName="p-4 sm:p-6 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-white/[0.07]">
+      {/* Search, Filter & Data Container */}
+      <div className="rounded-lg border border-zinc-800 bg-[#111113]">
+        <div className="p-3 sm:p-4 border-b border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="relative flex-1">
             <MagnifyingGlass
-              size={16}
+              size={15}
               weight="light"
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
             />
             <input
               type="search"
@@ -529,7 +489,7 @@ export function WriteupVaultHub({
                   ? 'Cari judul riset, CVE, RCE, SSRF, atau nama lab...'
                   : 'Cari judul write-up, program, peneliti, bug class, atau payload...'
               }
-              className="w-full rounded-full bg-white/[0.035] ring-1 ring-white/[0.09] focus:ring-rose-500/45 pl-10 pr-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+              className="w-full rounded-md border border-zinc-800 bg-[#09090B] focus:border-zinc-600 pl-9 pr-3 py-2 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
             />
           </div>
 
@@ -538,19 +498,19 @@ export function WriteupVaultHub({
               <button
                 type="button"
                 onClick={() => setOnlyPoc((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 font-mono-code text-xs transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono-code text-xs border transition-colors cursor-pointer ${
                   onlyPoc
-                    ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-500/40'
-                    : 'bg-white/[0.04] text-zinc-400 ring-1 ring-white/[0.08] hover:text-zinc-100'
+                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                    : 'border-zinc-800 bg-[#09090B] text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                <TerminalWindow size={14} weight="light" />
+                <TerminalWindow size={13} weight="light" />
                 <span>Dengan Kode PoC</span>
               </button>
             ) : (
               <>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] ring-1 ring-white/[0.08] px-3 py-1.5">
-                  <FunnelSimple size={13} weight="light" className="text-zinc-400" />
+                <div className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-[#09090B] px-2.5 py-1.5">
+                  <FunnelSimple size={13} weight="light" className="text-zinc-500" />
                   <select
                     aria-label="Urutkan Write-Up"
                     value={sortBy}
@@ -560,16 +520,19 @@ export function WriteupVaultHub({
                     }}
                     className="bg-transparent font-mono-code text-xs text-zinc-200 focus:outline-none cursor-pointer"
                   >
-                    <option value="bounty" className="bg-[#09090D]">
+                    <option value="full-first" className="bg-[#09090B]">
+                      Full In-App + Bounty
+                    </option>
+                    <option value="bounty" className="bg-[#09090B]">
                       Bounty Tertinggi
                     </option>
-                    <option value="date" className="bg-[#09090D]">
+                    <option value="date" className="bg-[#09090B]">
                       Terbaru
                     </option>
-                    <option value="upvotes" className="bg-[#09090D]">
+                    <option value="upvotes" className="bg-[#09090B]">
                       Upvotes Tertinggi
                     </option>
-                    <option value="title" className="bg-[#09090D]">
+                    <option value="title" className="bg-[#09090B]">
                       Judul A–Z
                     </option>
                   </select>
@@ -578,61 +541,59 @@ export function WriteupVaultHub({
                 <button
                   type="button"
                   onClick={() => {
+                    setOnlyOffline((v) => !v);
+                    setPage(1);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono-code text-xs border transition-colors cursor-pointer ${
+                    onlyOffline
+                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                      : 'border-zinc-800 bg-[#09090B] text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  <TerminalWindow size={13} weight="light" />
+                  <span>Full In-App Saja</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
                     setOnlyBounty((v) => !v);
                     setPage(1);
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono-code text-xs transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono-code text-xs border transition-colors cursor-pointer ${
                     onlyBounty
-                      ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-500/40'
-                      : 'bg-white/[0.04] text-zinc-400 ring-1 ring-white/[0.08] hover:text-zinc-100'
+                      ? 'border-zinc-500 bg-zinc-800 text-zinc-100'
+                      : 'border-zinc-800 bg-[#09090B] text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
                   <CurrencyDollar size={13} weight="light" />
                   <span>Berbounty</span>
                 </button>
 
-                {(activeSource === 'all' || activeSource === 'hackerone') && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOnlyOffline((v) => !v);
-                      setPage(1);
-                    }}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono-code text-xs transition-colors cursor-pointer ${
-                      onlyOffline
-                        ? 'bg-sky-500/20 text-sky-200 ring-1 ring-sky-500/40'
-                        : 'bg-white/[0.04] text-zinc-400 ring-1 ring-white/[0.08] hover:text-zinc-100'
-                    }`}
-                  >
-                    <TerminalWindow size={13} weight="light" />
-                    <span>Full Offline</span>
-                  </button>
-                )}
-
-                <div className="inline-flex rounded-full bg-white/[0.04] ring-1 ring-white/[0.08] p-0.5">
+                <div className="inline-flex rounded-md border border-zinc-800 bg-[#09090B] p-0.5">
                   <button
                     type="button"
                     onClick={() => setLayout('table')}
                     title="Tampilan Tabel"
-                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`w-7 h-7 rounded flex items-center justify-center transition-colors cursor-pointer ${
                       layout === 'table'
-                        ? 'bg-[#F4F4F0] text-[#050505]'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-zinc-800 text-zinc-100'
+                        : 'text-zinc-500 hover:text-zinc-200'
                     }`}
                   >
-                    <ListBullets size={15} weight="light" />
+                    <ListBullets size={14} weight="light" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setLayout('cards')}
                     title="Tampilan Kartu"
-                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`w-7 h-7 rounded flex items-center justify-center transition-colors cursor-pointer ${
                       layout === 'cards'
-                        ? 'bg-[#F4F4F0] text-[#050505]'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-zinc-800 text-zinc-100'
+                        : 'text-zinc-500 hover:text-zinc-200'
                     }`}
                   >
-                    <SquaresFour size={15} weight="light" />
+                    <SquaresFour size={14} weight="light" />
                   </button>
                 </div>
               </>
@@ -640,41 +601,36 @@ export function WriteupVaultHub({
           </div>
         </div>
 
-        {/* Lab Full PoC Grid View */}
+        {/* Lab Full PoC Grid */}
         {activeSource === 'labs' ? (
           filteredLabs.length === 0 ? (
-            <p className="py-16 text-center text-sm text-zinc-400">
+            <p className="py-14 text-center text-sm text-zinc-400">
               Tidak ditemukan artikel riset yang cocok.
             </p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div className="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
               {filteredLabs.map((art) => (
                 <button
                   key={art.slug}
                   type="button"
                   onClick={() => onOpenLabArticle(art.slug, art.shard)}
-                  className="text-left rounded-2xl bg-white/[0.025] hover:bg-white/[0.05] ring-1 ring-white/[0.08] hover:ring-white/[0.18] p-5 flex flex-col justify-between gap-4 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer group"
+                  className="text-left rounded-md border border-zinc-800 bg-[#0C0C0E] hover:border-zinc-700 hover:bg-[#141417] p-4 flex flex-col justify-between gap-3 transition-colors cursor-pointer"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2 font-mono-code text-[10px]">
-                      <span className="rounded-full bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/25 px-2.5 py-0.5 uppercase">
-                        {art.sourceBadge}
-                      </span>
-                      <div className="flex items-center gap-2">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2 font-mono-code text-[11px]">
+                      <span className="text-zinc-300">{art.sourceBadge}</span>
+                      <div className="flex items-center gap-2 text-zinc-500">
                         {art.codeCount > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 text-emerald-300 px-2 py-0.5">
-                            <TerminalWindow size={11} weight="light" />
-                            {art.codeCount} PoC
-                          </span>
+                          <span className="text-emerald-400">{art.codeCount} PoC</span>
                         )}
-                        <span className="inline-flex items-center gap-1 text-zinc-500">
+                        <span className="inline-flex items-center gap-1">
                           <Clock size={11} weight="light" />
                           {art.readingMinutes}m
                         </span>
                       </div>
                     </div>
 
-                    <h3 className="font-display text-lg font-medium text-zinc-100 group-hover:text-rose-200 transition-colors line-clamp-2">
+                    <h3 className="font-display text-base font-medium text-zinc-100 line-clamp-2">
                       {art.title}
                     </h3>
 
@@ -683,51 +639,27 @@ export function WriteupVaultHub({
                         {art.excerpt}
                       </p>
                     )}
-
-                    {(art.cves.length > 0 || art.tags.length > 0) && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {art.cves.slice(0, 2).map((c) => (
-                          <span
-                            key={c}
-                            className="rounded bg-amber-500/12 text-amber-200 px-2 py-0.5 font-mono-code text-[10px]"
-                          >
-                            {c}
-                          </span>
-                        ))}
-                        {art.tags.slice(0, 3).map((t) => (
-                          <span
-                            key={t}
-                            className="rounded bg-white/[0.04] text-zinc-300 px-2 py-0.5 font-mono-code text-[10px]"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
 
-                  <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
+                  <div className="pt-2.5 border-t border-zinc-800/80 flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
                     <span className="truncate">
                       {art.publishedAt || 'Research'} · {art.author}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-zinc-200 shrink-0">
-                      <Flask size={12} weight="light" className="text-rose-400" />
-                      Baca Full
-                    </span>
+                    <span className="text-zinc-200 shrink-0">Baca Full →</span>
                   </div>
                 </button>
               ))}
             </div>
           )
         ) : loadingSource ? (
-          <div className="py-16 text-center font-mono-code text-xs uppercase tracking-[0.2em] text-rose-300 animate-pulse">
-            MEMUAT DATASET WRITE-UP...
+          <div className="py-16 text-center font-mono-code text-xs uppercase tracking-widest text-zinc-400">
+            Memuat dataset write-up...
           </div>
         ) : loadError ? (
-          <div className="py-16 text-center text-sm text-rose-300">{loadError}</div>
+          <div className="py-16 text-center text-sm text-rose-400">{loadError}</div>
         ) : pageRecords.length === 0 ? (
           <div className="py-16 text-center space-y-3">
-            <p className="text-sm text-zinc-300">
+            <p className="text-sm text-zinc-400">
               Tidak ditemukan write-up yang cocok dengan filter saat ini.
             </p>
             <button
@@ -739,7 +671,7 @@ export function WriteupVaultHub({
                 setOnlyOffline(false);
                 setPage(1);
               }}
-              className="rounded-full bg-white/[0.08] hover:bg-white/[0.14] px-4 py-1.5 font-mono-code text-xs text-zinc-200 cursor-pointer"
+              className="rounded-md border border-zinc-700 bg-zinc-800 px-3.5 py-1.5 font-mono-code text-xs text-zinc-200 cursor-pointer"
             >
               Reset Filter
             </button>
@@ -748,93 +680,105 @@ export function WriteupVaultHub({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/[0.08] font-mono-code text-[10px] uppercase tracking-[0.18em] text-zinc-500">
-                  <th className="py-3 pr-3 whitespace-nowrap">Tanggal</th>
-                  <th className="py-3 px-3 whitespace-nowrap">Program &amp; Kategori</th>
-                  <th className="py-3 px-3">Judul, Penulis &amp; Detail Teknis</th>
-                  <th className="py-3 px-3 text-right whitespace-nowrap">Bounty</th>
-                  <th className="py-3 pl-3 text-right whitespace-nowrap">Aksi</th>
+                <tr className="border-b border-zinc-800 font-mono-code text-[10px] uppercase tracking-wider text-zinc-500 bg-[#0E0E10]">
+                  <th className="py-2.5 pl-4 pr-3 whitespace-nowrap">Tanggal</th>
+                  <th className="py-2.5 px-3 whitespace-nowrap">Program &amp; Kategori</th>
+                  <th className="py-2.5 px-3">Judul, Penulis &amp; Detail Teknis</th>
+                  <th className="py-2.5 px-3 text-right whitespace-nowrap">Bounty</th>
+                  <th className="py-2.5 pl-3 pr-4 text-right whitespace-nowrap">Baca</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05] text-sm">
+              <tbody className="divide-y divide-zinc-800/70 text-sm">
                 {pageRecords.map((rec) => {
                   const hasDetails = Boolean(rec.details && Object.keys(rec.details).length > 0);
                   const isExpanded = expandedDetailIds.has(rec.id);
+                  const inApp = isInAppReadable(rec);
 
                   return (
                     <tr
                       key={rec.id}
-                      className="hover:bg-white/[0.025] transition-colors align-top"
+                      className="hover:bg-zinc-900/50 transition-colors align-top"
                     >
-                      <td className="py-3.5 pr-3 font-mono-code text-xs text-zinc-500 whitespace-nowrap">
+                      <td className="py-3 pl-4 pr-3 font-mono-code text-xs text-zinc-500 whitespace-nowrap">
                         {rec.date || (rec.year ? String(rec.year) : '—')}
                       </td>
 
-                      <td className="py-3.5 px-3 min-w-[165px]">
-                        <div className="space-y-1">
-                          <span className="block text-xs font-medium text-zinc-200 truncate max-w-[200px]">
-                            {rec.program || rec.sourceLabel}
+                      <td className="py-3 px-3 min-w-[165px]">
+                        <span className="block text-xs font-medium text-zinc-200 truncate max-w-[195px]">
+                          {rec.program || rec.sourceLabel}
+                        </span>
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                          <span className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono-code text-[10px] text-zinc-300">
+                            {rec.category}
                           </span>
-                          <div className="flex flex-wrap items-center gap-1">
-                            <span className="rounded-md bg-rose-500/12 text-rose-300 ring-1 ring-rose-500/25 px-1.5 py-0.5 font-mono-code text-[10px]">
-                              {rec.category}
+                          {activeSource === 'all' && (
+                            <span className="font-mono-code text-[10px] text-zinc-500">
+                              {rec.sourceLabel}
                             </span>
-                            {activeSource === 'all' && (
-                              <span className="rounded-md bg-white/[0.05] text-zinc-400 px-1.5 py-0.5 font-mono-code text-[10px]">
-                                {rec.sourceLabel}
-                              </span>
-                            )}
-                          </div>
+                          )}
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-3 min-w-[280px] max-w-xl">
+                      <td className="py-3 px-3 min-w-[280px] max-w-xl">
                         <div className="space-y-1.5">
-                          {rec.labSlug ? (
-                            <button
-                              type="button"
-                              onClick={() => onOpenLabArticle(rec.labSlug!, rec.labShard)}
-                              className="text-left font-medium text-zinc-100 hover:text-rose-300 transition-colors cursor-pointer"
-                            >
-                              {rec.title}
-                            </button>
-                          ) : rec.hasLocalWriteup && rec.reportId ? (
-                            <button
-                              type="button"
-                              onClick={() => onOpenReport(rec.reportId!)}
-                              className="text-left font-medium text-zinc-100 hover:text-rose-300 transition-colors cursor-pointer"
-                            >
-                              {rec.title}
-                            </button>
-                          ) : (
-                            <a
-                              href={rec.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="font-medium text-zinc-100 hover:text-rose-300 transition-colors inline-block"
-                            >
-                              {rec.title}
-                            </a>
-                          )}
-
-                          <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] text-zinc-500">
-                            {rec.authors && <span>{rec.authors}</span>}
-                            {rec.upvotes > 0 && (
-                              <span className="inline-flex items-center gap-1 text-sky-300">
-                                <ThumbsUp size={11} weight="light" />
-                                {rec.upvotes}
+                          <div className="flex items-start gap-2">
+                            {inApp ? (
+                              <span
+                                title="Tersedia penjelasan penuh di dalam web"
+                                className="mt-0.5 shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono-code text-[10px] font-medium text-emerald-400"
+                              >
+                                FULL
+                              </span>
+                            ) : (
+                              <span className="mt-0.5 shrink-0 rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono-code text-[10px] text-zinc-500">
+                                EXT
                               </span>
                             )}
-                            {rec.hasLocalWriteup && (
-                              <span className="rounded bg-emerald-500/12 text-emerald-300 px-1.5 py-0.2 text-[10px]">
-                                Full Offline
+
+                            {inApp ? (
+                              <button
+                                type="button"
+                                onClick={() => openRecordInAppOrExt(rec)}
+                                className="text-left font-medium text-zinc-100 hover:text-rose-300 transition-colors cursor-pointer"
+                              >
+                                {rec.title}
+                              </button>
+                            ) : (
+                              <a
+                                href={rec.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="font-medium text-zinc-200 hover:text-zinc-50 transition-colors"
+                              >
+                                {rec.title}
+                              </a>
+                            )}
+                          </div>
+
+                          {rec.excerpt && (
+                            <p className="text-xs text-zinc-400 line-clamp-1 pl-12">
+                              {rec.excerpt}
+                            </p>
+                          )}
+
+                          <div className="flex flex-wrap items-center gap-2.5 pl-12 font-mono-code text-[11px] text-zinc-500">
+                            {rec.authors && <span>{rec.authors}</span>}
+                            {(rec.codeCount ?? 0) > 0 && (
+                              <span className="text-emerald-400">
+                                {rec.codeCount} PoC
+                              </span>
+                            )}
+                            {rec.upvotes > 0 && (
+                              <span className="inline-flex items-center gap-1 text-zinc-400">
+                                <ThumbsUp size={11} weight="light" />
+                                {rec.upvotes}
                               </span>
                             )}
                             {hasDetails && (
                               <button
                                 type="button"
                                 onClick={() => toggleDetailsRow(rec.id)}
-                                className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] px-2.5 py-0.5 text-[10px] text-zinc-200 cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-300 cursor-pointer"
                               >
                                 <span>{isExpanded ? 'Tutup Detail' : 'Detail Teknis'}</span>
                                 <CaretDown
@@ -847,13 +791,13 @@ export function WriteupVaultHub({
                           </div>
 
                           {hasDetails && isExpanded && rec.details && (
-                            <div className="mt-2 rounded-2xl bg-[#050508] ring-1 ring-white/[0.09] p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                            <div className="ml-12 mt-2 rounded-md border border-zinc-800 bg-[#09090B] p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                               {Object.entries(rec.details).map(([k, v]) => (
                                 <div key={k} className="space-y-0.5 min-w-0">
-                                  <span className="font-mono-code text-[10px] uppercase tracking-wider text-rose-300 block">
+                                  <span className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-500 block">
                                     {k}
                                   </span>
-                                  <span className="font-mono-code text-[11px] text-zinc-300 break-words block">
+                                  <span className="font-mono-code text-[11px] text-zinc-200 break-words block">
                                     {v}
                                   </span>
                                 </div>
@@ -863,33 +807,22 @@ export function WriteupVaultHub({
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-3 text-right font-mono-code text-xs whitespace-nowrap">
+                      <td className="py-3 px-3 text-right font-mono-code text-xs whitespace-nowrap">
                         {rec.bounty ? (
-                          <span className="rounded-full bg-emerald-500/12 text-emerald-300 ring-1 ring-emerald-500/25 px-2.5 py-0.5 font-semibold">
-                            {rec.bounty}
-                          </span>
+                          <span className="text-emerald-400 font-semibold">{rec.bounty}</span>
                         ) : (
                           <span className="text-zinc-600">—</span>
                         )}
                       </td>
 
-                      <td className="py-3.5 pl-3 text-right whitespace-nowrap">
-                        {rec.labSlug ? (
+                      <td className="py-3 pl-3 pr-4 text-right whitespace-nowrap">
+                        {inApp ? (
                           <button
                             type="button"
-                            onClick={() => onOpenLabArticle(rec.labSlug!, rec.labShard)}
-                            className="inline-flex items-center gap-1 rounded-full bg-[#F4F4F0] hover:bg-white text-[#050505] px-3 py-1 text-[11px] font-semibold cursor-pointer"
+                            onClick={() => openRecordInAppOrExt(rec)}
+                            className="inline-flex items-center gap-1 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 px-2.5 py-1 text-[11px] font-medium cursor-pointer"
                           >
-                            <span>Baca PoC</span>
-                            <ArrowUpRight size={12} weight="light" />
-                          </button>
-                        ) : rec.hasLocalWriteup && rec.reportId ? (
-                          <button
-                            type="button"
-                            onClick={() => onOpenReport(rec.reportId!)}
-                            className="inline-flex items-center gap-1 rounded-full bg-[#F4F4F0] hover:bg-white text-[#050505] px-3 py-1 text-[11px] font-semibold cursor-pointer"
-                          >
-                            <span>Baca WU</span>
+                            <span>Baca Full</span>
                             <ArrowUpRight size={12} weight="light" />
                           </button>
                         ) : (
@@ -897,9 +830,9 @@ export function WriteupVaultHub({
                             href={rec.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/[0.1] px-3 py-1 font-mono-code text-[11px] text-zinc-200 transition-colors"
+                            className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 font-mono-code text-[11px] text-zinc-300 transition-colors"
                           >
-                            <span>Buka</span>
+                            <span>Sumber</span>
                             <ArrowSquareOut size={12} weight="light" />
                           </a>
                         )}
@@ -911,92 +844,78 @@ export function WriteupVaultHub({
             </table>
           </div>
         ) : (
-          /* Clean Cards View */
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {pageRecords.map((rec) => (
-              <div
-                key={rec.id}
-                className="rounded-2xl bg-white/[0.025] ring-1 ring-white/[0.08] p-4 flex flex-col justify-between gap-3"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5 font-mono-code text-[10px]">
-                      <span className="rounded bg-rose-500/15 text-rose-300 px-2 py-0.5">
-                        {rec.category}
-                      </span>
-                      {rec.program && (
-                        <span className="rounded bg-white/[0.06] text-zinc-200 px-2 py-0.5 truncate max-w-[160px]">
-                          {rec.program}
+          <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {pageRecords.map((rec) => {
+              const inApp = isInAppReadable(rec);
+              return (
+                <div
+                  key={rec.id}
+                  className="rounded-md border border-zinc-800 bg-[#0C0C0E] p-4 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2 font-mono-code text-[10px]">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {inApp && (
+                          <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-emerald-400">
+                            FULL
+                          </span>
+                        )}
+                        <span className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-300">
+                          {rec.category}
                         </span>
+                        {rec.program && (
+                          <span className="text-zinc-400 truncate max-w-[160px]">
+                            {rec.program}
+                          </span>
+                        )}
+                      </div>
+                      {rec.bounty && (
+                        <span className="font-semibold text-emerald-400">{rec.bounty}</span>
                       )}
                     </div>
-                    {rec.bounty && (
-                      <span className="font-mono-code text-xs font-semibold text-emerald-300">
-                        {rec.bounty}
-                      </span>
+
+                    <h3 className="font-medium text-sm text-zinc-100 leading-snug">
+                      {rec.title}
+                    </h3>
+
+                    {rec.excerpt && (
+                      <p className="text-xs text-zinc-400 line-clamp-2">{rec.excerpt}</p>
                     )}
                   </div>
 
-                  <h3 className="font-medium text-sm sm:text-base text-zinc-100 leading-snug">
-                    {rec.title}
-                  </h3>
-
-                  {rec.details && Object.keys(rec.details).length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {Object.entries(rec.details)
-                        .slice(0, 3)
-                        .map(([k, v]) => (
-                          <span
-                            key={k}
-                            className="rounded-md bg-white/[0.035] px-2 py-0.5 font-mono-code text-[10px] text-zinc-400 truncate max-w-[260px]"
-                          >
-                            {k}: {v}
-                          </span>
-                        ))}
-                    </div>
-                  )}
+                  <div className="pt-2.5 border-t border-zinc-800/80 flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
+                    <span className="truncate">
+                      {rec.authors || rec.sourceLabel} {rec.date ? `· ${rec.date}` : ''}
+                    </span>
+                    {inApp ? (
+                      <button
+                        type="button"
+                        onClick={() => openRecordInAppOrExt(rec)}
+                        className="text-zinc-100 hover:underline cursor-pointer"
+                      >
+                        Baca Full →
+                      </button>
+                    ) : (
+                      <a
+                        href={rec.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-zinc-300 hover:text-zinc-100 inline-flex items-center gap-1"
+                      >
+                        <span>Sumber</span>
+                        <ArrowSquareOut size={12} weight="light" />
+                      </a>
+                    )}
+                  </div>
                 </div>
-
-                <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
-                  <span className="truncate">
-                    {rec.authors || rec.sourceLabel} {rec.date ? `· ${rec.date}` : ''}
-                  </span>
-                  {rec.labSlug ? (
-                    <button
-                      type="button"
-                      onClick={() => onOpenLabArticle(rec.labSlug!, rec.labShard)}
-                      className="text-rose-300 hover:text-white cursor-pointer"
-                    >
-                      Baca PoC →
-                    </button>
-                  ) : rec.hasLocalWriteup && rec.reportId ? (
-                    <button
-                      type="button"
-                      onClick={() => onOpenReport(rec.reportId!)}
-                      className="text-rose-300 hover:text-white cursor-pointer"
-                    >
-                      Baca Full WU →
-                    </button>
-                  ) : (
-                    <a
-                      href={rec.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-zinc-300 hover:text-white inline-flex items-center gap-1"
-                    >
-                      <span>Buka</span>
-                      <ArrowSquareOut size={12} weight="light" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
-        {/* Crisp Pagination Bar */}
+        {/* Crisp Pagination */}
         {activeSource !== 'labs' && filteredRecords.length > 0 && (
-          <div className="pt-4 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono-code text-xs text-zinc-400">
+          <div className="px-4 py-3 border-t border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono-code text-xs text-zinc-400">
             <span>
               Menampilkan{' '}
               <strong className="text-zinc-100">
@@ -1011,18 +930,18 @@ export function WriteupVaultHub({
             </span>
 
             {totalPages > 1 && (
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1">
                 <button
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => {
                     setPage((p) => Math.max(1, p - 1));
-                    window.scrollTo({ top: 320, behavior: 'smooth' });
+                    window.scrollTo({ top: 140, behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] disabled:opacity-35 px-3 py-1.5 text-zinc-200 cursor-pointer disabled:cursor-default"
+                  className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 disabled:opacity-35 px-2.5 py-1 text-zinc-200 cursor-pointer disabled:cursor-default"
                 >
                   <ArrowLeft size={12} weight="light" />
-                  <span>Sebelumnya</span>
+                  <span>Prev</span>
                 </button>
 
                 {pageNumbers.map((num) => (
@@ -1031,12 +950,12 @@ export function WriteupVaultHub({
                     type="button"
                     onClick={() => {
                       setPage(num);
-                      window.scrollTo({ top: 320, behavior: 'smooth' });
+                      window.scrollTo({ top: 140, behavior: 'smooth' });
                     }}
-                    className={`w-8 h-8 rounded-full text-xs transition-colors cursor-pointer ${
+                    className={`w-7 h-7 rounded-md text-xs transition-colors cursor-pointer ${
                       num === safePage
-                        ? 'bg-[#F4F4F0] text-[#050505] font-bold'
-                        : 'bg-white/[0.04] text-zinc-400 hover:bg-white/[0.1] hover:text-white'
+                        ? 'bg-zinc-100 text-zinc-950 font-semibold'
+                        : 'border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-100'
                     }`}
                   >
                     {num}
@@ -1048,18 +967,18 @@ export function WriteupVaultHub({
                   disabled={safePage >= totalPages}
                   onClick={() => {
                     setPage((p) => Math.min(totalPages, p + 1));
-                    window.scrollTo({ top: 320, behavior: 'smooth' });
+                    window.scrollTo({ top: 140, behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] disabled:opacity-35 px-3 py-1.5 text-zinc-200 cursor-pointer disabled:cursor-default"
+                  className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 disabled:opacity-35 px-2.5 py-1 text-zinc-200 cursor-pointer disabled:cursor-default"
                 >
-                  <span>Berikutnya</span>
+                  <span>Next</span>
                   <ArrowRight size={12} weight="light" />
                 </button>
               </div>
             )}
           </div>
         )}
-      </BezelCard>
+      </div>
     </section>
   );
 }

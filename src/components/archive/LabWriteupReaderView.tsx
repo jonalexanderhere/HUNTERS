@@ -54,10 +54,10 @@ export function LabWriteupReaderView({
 
   if (loading) {
     return (
-      <div className="pt-32 pb-28 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <BezelCard innerClassName="p-16 text-center">
-          <p className="font-mono-code text-xs uppercase tracking-[0.22em] text-rose-400 animate-pulse">
-            MEMUAT FULL WRITE-UP &amp; POC...
+      <div className="pt-10 pb-20 mx-auto max-w-6xl px-4 sm:px-6">
+        <BezelCard innerClassName="p-12 text-center">
+          <p className="font-mono-code text-xs uppercase tracking-widest text-zinc-400">
+            Memuat full write-up &amp; PoC...
           </p>
         </BezelCard>
       </div>
@@ -66,15 +66,15 @@ export function LabWriteupReaderView({
 
   if (!article) {
     return (
-      <div className="pt-32 pb-28 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <BezelCard innerClassName="p-12 text-center space-y-4">
+      <div className="pt-10 pb-20 mx-auto max-w-4xl px-4 sm:px-6">
+        <BezelCard innerClassName="p-10 text-center space-y-4">
           <p className="font-display text-2xl text-zinc-100">
             Artikel Write-Up tidak ditemukan
           </p>
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 rounded-full bg-[#F4F4F0] text-[#050505] px-5 py-2.5 text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-md bg-zinc-100 text-zinc-950 px-4 py-2 text-xs font-semibold cursor-pointer"
           >
             <ArrowLeft size={14} weight="light" />
             <span>Kembali ke Lab Write-Ups</span>
@@ -90,13 +90,12 @@ export function LabWriteupReaderView({
   };
 
   return (
-    <div className="pt-28 pb-24 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-      {/* Top Action Bar */}
+    <div className="pt-8 pb-20 mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] ring-1 ring-white/[0.1] px-4 py-2 text-xs text-zinc-200 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200 transition-colors cursor-pointer"
         >
           <ArrowLeft size={14} weight="light" />
           <span>Kembali ke Lab Write-Ups &amp; PoC</span>
@@ -106,10 +105,10 @@ export function LabWriteupReaderView({
           <button
             type="button"
             onClick={onToggleBookmark}
-            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium ring-1 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
               isBookmarked
-                ? 'bg-rose-500/20 text-rose-200 ring-rose-500/40'
-                : 'bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 ring-white/[0.1]'
+                ? 'bg-rose-500/15 text-rose-200 border-rose-500/40'
+                : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-800'
             }`}
           >
             <BookmarkSimple size={14} weight={isBookmarked ? 'fill' : 'light'} />
@@ -121,7 +120,7 @@ export function LabWriteupReaderView({
               href={article.url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] ring-1 ring-white/[0.1] px-4 py-2 text-xs text-zinc-200 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200 transition-colors"
             >
               <span>Artikel Sumber ({article.sourceBadge})</span>
               <ArrowSquareOut size={14} weight="light" />
@@ -130,14 +129,13 @@ export function LabWriteupReaderView({
         </div>
       </div>
 
-      {/* Article Hero Header */}
-      <BezelCard glow="crimson" innerClassName="p-6 sm:p-10 space-y-6">
-        <div className="flex flex-wrap items-center gap-2.5">
+      <BezelCard innerClassName="p-6 sm:p-8 space-y-5">
+        <div className="flex flex-wrap items-center gap-2">
           <Eyebrow tone="crimson">{article.source}</Eyebrow>
           {article.codeCount > 0 && (
             <Eyebrow tone="emerald">
               <TerminalWindow size={12} weight="light" />
-              {article.codeCount} POC / CODE BLOCKS
+              {article.codeCount} PoC Blocks
             </Eyebrow>
           )}
           {article.cves.map((cve) => (
@@ -145,7 +143,7 @@ export function LabWriteupReaderView({
           ))}
         </div>
 
-        <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.025em] leading-[1.08] text-metallic max-w-4xl">
+        <h1 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight leading-tight text-[#FAFAFA] max-w-4xl">
           {article.title}
         </h1>
 

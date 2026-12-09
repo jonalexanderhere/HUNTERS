@@ -61,18 +61,18 @@ export function BypassLibraryHub({
   const shown = filteredReports.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
-    <section className="pt-28 pb-24 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-      <div className="space-y-3 max-w-3xl">
+    <section className="pt-8 pb-20 mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
+      <div className="space-y-2 pb-5 border-b border-zinc-800/90 max-w-3xl">
         <div className="flex flex-wrap items-center gap-2">
-          <Eyebrow tone="crimson">THE BYPASS LIBRARY</Eyebrow>
+          <Eyebrow tone="crimson">The Bypass Library</Eyebrow>
           <Eyebrow tone="emerald">
-            {bypasses.length || 18} PROTEKSI · 2.194 KASUS NYATA
+            {bypasses.length || 18} Proteksi · 2.194 Kasus Nyata
           </Eyebrow>
         </div>
-        <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-metallic">
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100">
           Perpustakaan Bypass Proteksi &amp; Filter
         </h1>
-        <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
+        <p className="text-sm text-zinc-400 leading-relaxed">
           Studi kasus peneliti melewati WAF, CSP, 2FA, CORS, SSO, maupun patch perbaikan
           sebelumnya, dikelompokkan per kategori proteksi dalam ruang kerja dua kolom.
         </p>
