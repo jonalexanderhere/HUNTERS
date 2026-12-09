@@ -5,6 +5,7 @@ import type {
   ArchiveTopicDetail,
   BypassCategoryEntry,
   CommunityWriteupsBundle,
+  CtfArticleDetail,
   CveLibraryBundle,
   DisclosedReportDetail,
   LabWriteupDetail,
@@ -42,6 +43,7 @@ let vaultManifestCache: VaultManifest | null = null;
 
 const vaultSourceCache = new Map<string, VaultRecord[]>();
 const vaultArticleShardCache = new Map<number, Record<string, VaultArticleDetail>>();
+const ctfArticleShardCache = new Map<number, Record<string, CtfArticleDetail>>();
 const topicCache = new Map<string, ArchiveTopicDetail>();
 const markdownCache = new Map<string, string>();
 const reportShardCache = new Map<number, Record<string, DisclosedReportDetail>>();
@@ -96,6 +98,37 @@ export async function loadVaultArticleDetail(
     if (res.ok) {
       shard = (await res.json()) as Record<string, VaultArticleDetail>;
       vaultArticleShardCache.set(shardIdx, shard);
+    }
+  }
+  return shard?.[id] ?? null;
+}
+
+export async function loadCtfArticleDetail(
+  id: string,
+  shardHint?: number
+): Promise<CtfArticleDetail | null> {
+  if (shardHint != null) {
+    let shard = ctfArticleShardCache.get(shardHint);
+    if (!shard) {
+      const res = await fetch(`/archive/vault/ctf-articles/shard-${shardHint}.json`);
+      if (res.ok) {
+        shard = (await res.json()) as Record<string, CtfArticleDetail>;
+        ctfArticleShardCache.set(shardHint, shard);
+      }
+    }
+    if (shard?.[id]) return shard[id];
+  }
+
+  const rows = await loadVaultSource('ctf').catch(() => []);
+  const found = rows.find((r) => r.id === id);
+  const shardIdx = found?.ctfShard;
+  if (shardIdx == null) return null;
+  let shard = ctfArticleShardCache.get(shardIdx);
+  if (!shard) {
+    const res = await fetch(`/archive/vault/ctf-articles/shard-${shardIdx}.json`);
+    if (res.ok) {
+      shard = (await res.json()) as Record<string, CtfArticleDetail>;
+      ctfArticleShardCache.set(shardIdx, shard);
     }
   }
   return shard?.[id] ?? null;

@@ -32,6 +32,7 @@ interface CommandSearchModalProps {
   onSelectTopic: (topicSlug: string, passageNumber?: number) => void;
   onSelectLabArticle: (slug: string, shard?: number) => void;
   onSelectVaultArticle: (id: string, shard?: number) => void;
+  onSelectCtfArticle: (id: string, shard?: number) => void;
   onSelectReport: (reportId: number) => void;
   onSelectCveTab: () => void;
 }
@@ -47,6 +48,8 @@ interface SearchHit {
   labShard?: number;
   vaultArticleId?: string;
   vaultArticleShard?: number;
+  ctfId?: string;
+  ctfShard?: number;
   reportId?: number;
   externalUrl?: string;
   codeCount?: number;
@@ -65,6 +68,7 @@ export function CommandSearchModal({
   onSelectTopic,
   onSelectLabArticle,
   onSelectVaultArticle,
+  onSelectCtfArticle,
   onSelectReport,
   onSelectCveTab,
 }: CommandSearchModalProps) {
@@ -87,13 +91,15 @@ export function CommandSearchModal({
         kind: 'vault',
         title: v.title,
         subtitle: `${v.sourceLabel} · ${v.category}${v.program ? ` · ${v.program}` : ''}${v.bounty ? ` · ${v.bounty}` : ''}`,
-        vaultArticleId: v.hasFullArticle ? v.id : undefined,
+        vaultArticleId: v.hasFullArticle ? (v.fullArticleId ?? v.id) : undefined,
         vaultArticleShard: v.articleShard,
+        ctfId: v.hasFullCtf ? v.id : undefined,
+        ctfShard: v.ctfShard,
         reportId: v.hasLocalWriteup ? v.reportId : undefined,
         labSlug: v.labSlug,
         labShard: v.labShard,
         externalUrl: v.url,
-        inApp: Boolean(v.hasFullArticle || (v.hasLocalWriteup && v.reportId) || v.labSlug),
+        inApp: Boolean(v.hasFullCtf || v.hasFullArticle || (v.hasLocalWriteup && v.reportId) || v.labSlug),
       }));
       const topLabs: SearchHit[] = labArticles.slice(0, 5).map((a) => ({
         key: `lab-${a.slug}`,
@@ -127,14 +133,16 @@ export function CommandSearchModal({
           kind: 'vault',
           title: v.title,
           subtitle: `${v.sourceLabel} · ${v.category}${v.program ? ` · ${v.program}` : ''}${v.bounty ? ` · ${v.bounty}` : ''}`,
-          vaultArticleId: v.hasFullArticle ? v.id : undefined,
+          vaultArticleId: v.hasFullArticle ? (v.fullArticleId ?? v.id) : undefined,
           vaultArticleShard: v.articleShard,
+          ctfId: v.hasFullCtf ? v.id : undefined,
+          ctfShard: v.ctfShard,
           reportId: v.hasLocalWriteup ? v.reportId : undefined,
           labSlug: v.labSlug,
           labShard: v.labShard,
           externalUrl: v.url,
           codeCount: v.codeCount,
-          inApp: Boolean(v.hasFullArticle || (v.hasLocalWriteup && v.reportId) || v.labSlug),
+          inApp: Boolean(v.hasFullCtf || v.hasFullArticle || (v.hasLocalWriteup && v.reportId) || v.labSlug),
         });
       }
     }
@@ -229,7 +237,9 @@ export function CommandSearchModal({
   }, [query]);
 
   const executeHit = (hit: SearchHit) => {
-    if (hit.labSlug) {
+    if (hit.ctfId) {
+      onSelectCtfArticle(hit.ctfId, hit.ctfShard);
+    } else if (hit.labSlug) {
       onSelectLabArticle(hit.labSlug, hit.labShard);
     } else if (hit.vaultArticleId) {
       onSelectVaultArticle(hit.vaultArticleId, hit.vaultArticleShard);

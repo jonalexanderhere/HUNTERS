@@ -31,6 +31,7 @@ interface WriteupVaultHubProps {
   initialSource?: VaultSourceId;
   onSourceLoaded?: (source: Exclude<VaultSourceId, 'all' | 'labs'>, rows: VaultRecord[]) => void;
   onOpenVaultArticle: (id: string, shard?: number) => void;
+  onOpenCtfArticle: (id: string, shard?: number) => void;
   onOpenReport: (reportId: number) => void;
   onOpenLabArticle: (slug: string, shard?: number) => void;
 }
@@ -43,6 +44,7 @@ export function WriteupVaultHub({
   initialSource = 'lampungcysec',
   onSourceLoaded,
   onOpenVaultArticle,
+  onOpenCtfArticle,
   onOpenReport,
   onOpenLabArticle,
 }: WriteupVaultHubProps) {
@@ -75,7 +77,7 @@ export function WriteupVaultHub({
 
     const needed: Exclude<VaultSourceId, 'all' | 'labs'>[] =
       activeSource === 'all'
-        ? ['lampungcysec', 'hackerone', 'pentesterland', 'github']
+        ? ['lampungcysec', 'ctf', 'hackerone', 'pentesterland', 'github']
         : [activeSource];
 
     const missing = needed.filter((s) => !sourceRecords[s]);
@@ -136,18 +138,29 @@ export function WriteupVaultHub({
         year: art.publishedAt ? Number(art.publishedAt.slice(0, 4)) || 0 : 0,
         upvotes: art.codeCount,
         tags: [...art.cves.slice(0, 2), ...art.tags.slice(0, 3)],
+        canonicalKey: art.url ? `lab:${art.url.toLowerCase().replace(/\/+$/, '')}` : `lab:${art.slug}`,
         hasLocalWriteup: true,
         labSlug: art.slug,
         labShard: art.shard,
         codeCount: art.codeCount,
       }));
-      return [
+      const combined = [
+        ...(sourceRecords.ctf ?? []),
         ...(sourceRecords.lampungcysec ?? []),
         ...labRows,
         ...(sourceRecords.hackerone ?? []),
         ...(sourceRecords.pentesterland ?? []),
         ...(sourceRecords.github ?? []),
       ];
+      const seenKeys = new Set<string>();
+      const uniqueList: VaultRecord[] = [];
+      for (const r of combined) {
+        const key = r.canonicalKey || (r.reportId ? `h1:${r.reportId}` : r.url ? r.url.toLowerCase() : r.id);
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
+        uniqueList.push(r);
+      }
+      return uniqueList;
     }
     return sourceRecords[activeSource] ?? [];
   }, [activeSource, sourceRecords, labArticles]);
@@ -167,7 +180,7 @@ export function WriteupVaultHub({
   }, [activeSource, manifest, activeRecords]);
 
   const isInAppReadable = (r: VaultRecord) =>
-    Boolean(r.hasFullArticle || (r.hasLocalWriteup && r.reportId) || r.labSlug);
+    Boolean(r.hasFullCtf || r.hasFullArticle || (r.hasLocalWriteup && r.reportId) || r.labSlug);
 
   const filteredRecords = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -282,10 +295,12 @@ export function WriteupVaultHub({
   };
 
   const openRecordInAppOrExt = (rec: VaultRecord) => {
-    if (rec.labSlug) {
+    if (rec.hasFullCtf) {
+      onOpenCtfArticle(rec.id, rec.ctfShard);
+    } else if (rec.labSlug) {
       onOpenLabArticle(rec.labSlug, rec.labShard);
     } else if (rec.hasFullArticle) {
-      onOpenVaultArticle(rec.id, rec.articleShard);
+      onOpenVaultArticle(rec.fullArticleId ?? rec.id, rec.articleShard);
     } else if (rec.hasLocalWriteup && rec.reportId) {
       onOpenReport(rec.reportId);
     } else if (rec.url) {
@@ -311,17 +326,22 @@ export function WriteupVaultHub({
           </h1>
           <p className="font-mono-code text-xs text-zinc-400">
             <span className="text-zinc-200 font-medium">
-              {(manifest?.totalWriteups ?? 27486).toLocaleString('id-ID')}
+              {(manifest?.totalWriteups ?? 22400).toLocaleString('id-ID')}
             </span>{' '}
-            write-ups ·{' '}
+            write-ups unik ·{' '}
             <span className="text-emerald-400 font-medium">
-              {(manifest?.fullOfflineCount ?? 2200).toLocaleString('id-ID')}
+              {(manifest?.fullOfflineCount ?? 2900).toLocaleString('id-ID')}
             </span>{' '}
             full in-app ·{' '}
-            <span className="text-zinc-200 font-medium">
-              ${Math.round(manifest?.totalBountyUsd ?? 25369905).toLocaleString('en-US')}
+            <span className="text-violet-300 font-medium">
+              {(manifest?.ctfFullCount ?? 407).toLocaleString('id-ID')}
             </span>{' '}
-            bounties
+            CTF ·{' '}
+            <span className="text-zinc-200 font-medium">
+              ${Math.round(manifest?.totalBountyUsd ?? 25000000).toLocaleString('en-US')}
+            </span>{' '}
+            bounties ·{' '}
+            <span className="text-zinc-300">0 duplikat</span>
           </p>
         </div>
 
@@ -356,7 +376,12 @@ export function WriteupVaultHub({
           {
             id: 'lampungcysec' as const,
             label: 'LampungCySec',
-            count: manifest?.sources.find((s) => s.id === 'lampungcysec')?.count ?? 4723,
+            count: manifest?.sources.find((s) => s.id === 'lampungcysec')?.count ?? 4031,
+          },
+          {
+            id: 'ctf' as const,
+            label: 'CTF Write-Ups',
+            count: manifest?.sources.find((s) => s.id === 'ctf')?.count ?? manifest?.ctfFullCount ?? 407,
           },
           {
             id: 'labs' as const,
@@ -371,17 +396,17 @@ export function WriteupVaultHub({
           {
             id: 'pentesterland' as const,
             label: 'PentesterLand',
-            count: manifest?.sources.find((s) => s.id === 'pentesterland')?.count ?? 6421,
+            count: manifest?.sources.find((s) => s.id === 'pentesterland')?.count ?? 6395,
           },
           {
             id: 'github' as const,
             label: 'GitHub Curated',
-            count: manifest?.sources.find((s) => s.id === 'github')?.count ?? 812,
+            count: manifest?.sources.find((s) => s.id === 'github')?.count ?? 809,
           },
           {
             id: 'all' as const,
             label: 'Semua Sumber',
-            count: manifest?.totalWriteups ?? 27486,
+            count: manifest?.totalWriteups ?? 22400,
           },
         ].map((src) => {
           const active = activeSource === src.id;

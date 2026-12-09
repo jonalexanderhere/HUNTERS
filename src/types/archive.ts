@@ -3,6 +3,7 @@ export type PortalTab = 'vault' | 'payloads' | 'bypasses' | 'intel';
 export type VaultSourceId =
   | 'all'
   | 'lampungcysec'
+  | 'ctf'
   | 'labs'
   | 'hackerone'
   | 'pentesterland'
@@ -24,15 +25,38 @@ export interface VaultRecord {
   upvotes: number;
   tags: string[];
   details?: Record<string, string>;
+  canonicalKey?: string;
   reportId?: number;
   hasLocalWriteup?: boolean;
   hasFullArticle?: boolean;
   articleShard?: number;
+  fullArticleId?: string;
+  hasFullCtf?: boolean;
+  ctfShard?: number;
+  ctfEvent?: string;
   readingMinutes?: number;
   excerpt?: string;
   labSlug?: string;
   labShard?: number;
   codeCount?: number;
+}
+
+export interface CtfArticleDetail {
+  id: string;
+  title: string;
+  ctfEvent: string;
+  team: string;
+  category: string;
+  year: number;
+  date: string;
+  author: string;
+  url: string;
+  repo: string;
+  path: string;
+  readingMinutes: number;
+  codeCount: number;
+  tags: string[];
+  markdown: string;
 }
 
 export interface VaultArticleDetail {
@@ -63,6 +87,14 @@ export interface VaultSourceMeta {
   description: string;
 }
 
+export interface VaultDedupReport {
+  rawRowsBeforeDedup: number;
+  internalDuplicatesRemoved: number;
+  crossSourceOverlaps: number;
+  uniqueVaultTotal: number;
+  perSourceRemoved?: Record<string, number>;
+}
+
 export interface VaultManifest {
   totalWriteups: number;
   totalVaultRows: number;
@@ -72,10 +104,12 @@ export interface VaultManifest {
   labPocBlocks: number;
   localReportWriteupCount: number;
   lampungFullCount?: number;
+  ctfFullCount?: number;
   payloadPassageCount: number;
   sources: VaultSourceMeta[];
   lampungCategories: { name: string; count: number; bountyUsd: number }[];
   globalCategories: { name: string; count: number }[];
+  dedupReport?: VaultDedupReport;
 }
 
 export type ArchiveCategory =
@@ -163,7 +197,7 @@ export interface ArchiveSearchEntry {
 
 export interface SavedBookmark {
   id: string;
-  kind?: 'topic' | 'passage' | 'report' | 'lab' | 'vault-article' | 'cve';
+  kind?: 'topic' | 'passage' | 'report' | 'lab' | 'vault-article' | 'ctf' | 'cve';
   topicSlug: string;
   topic: string;
   passageNumber?: number;
@@ -172,6 +206,8 @@ export interface SavedBookmark {
   labShard?: number;
   vaultArticleId?: string;
   vaultArticleShard?: number;
+  ctfId?: string;
+  ctfShard?: number;
   cveId?: string;
   title: string;
   savedAt: string;

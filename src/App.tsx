@@ -5,6 +5,7 @@ import { ArchiveNav } from './components/archive/ArchiveNav';
 import { BookmarksDrawer } from './components/archive/BookmarksDrawer';
 import { BypassLibraryHub } from './components/archive/BypassLibraryHub';
 import { CommandSearchModal } from './components/archive/CommandSearchModal';
+import { CtfArticleReaderView } from './components/archive/CtfArticleReaderView';
 import { DisclosedReportReaderView } from './components/archive/DisclosedReportReaderView';
 import { IntelHub } from './components/archive/IntelHub';
 import { LabWriteupReaderView } from './components/archive/LabWriteupReaderView';
@@ -16,6 +17,7 @@ import { WriteupVaultHub } from './components/archive/WriteupVaultHub';
 import {
   loadArchiveCatalog,
   loadBypasses,
+  loadCtfArticleDetail,
   loadCveLibrary,
   loadDisclosedReportDetail,
   loadLabWriteupDetail,
@@ -37,6 +39,7 @@ import type {
   ArchiveTopicDetail,
   ArchiveTopicSummary,
   BypassCategoryEntry,
+  CtfArticleDetail,
   CveLibraryBundle,
   DisclosedReportDetail,
   LabWriteupDetail,
@@ -62,6 +65,8 @@ interface RouteState {
   labShard?: number;
   vaultArticleId: string | null;
   vaultArticleShard?: number;
+  ctfId: string | null;
+  ctfShard?: number;
 }
 
 function parseRouteFromLocation(): RouteState {
@@ -75,6 +80,7 @@ function parseRouteFromLocation(): RouteState {
       reportId: null,
       labSlug: null,
       vaultArticleId: null,
+      ctfId: null,
     };
   }
   const pathname = window.location.pathname;
@@ -91,6 +97,7 @@ function parseRouteFromLocation(): RouteState {
       reportId: null,
       labSlug: null,
       vaultArticleId: null,
+      ctfId: null,
     };
   }
 
@@ -105,6 +112,36 @@ function parseRouteFromLocation(): RouteState {
       reportId: null,
       labSlug: null,
       vaultArticleId: decodeURIComponent(readMatch[1]),
+      ctfId: null,
+    };
+  }
+
+  const ctfMatch = pathname.match(/^\/ctf\/([^/]+)/);
+  if (ctfMatch) {
+    return {
+      tab: 'vault',
+      vaultSource: 'ctf',
+      intelSubTab: 'cves',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: null,
+      ctfId: decodeURIComponent(ctfMatch[1]),
+    };
+  }
+
+  if (pathname === '/ctf' || pathname === '/ctf/') {
+    return {
+      tab: 'vault',
+      vaultSource: 'ctf',
+      intelSubTab: 'cves',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: null,
+      ctfId: null,
     };
   }
 
@@ -119,6 +156,7 @@ function parseRouteFromLocation(): RouteState {
       reportId: null,
       labSlug: decodeURIComponent(labMatch[1]),
       vaultArticleId: null,
+      ctfId: null,
     };
   }
 
@@ -133,6 +171,7 @@ function parseRouteFromLocation(): RouteState {
       reportId: Number(repMatch[1]),
       labSlug: null,
       vaultArticleId: null,
+      ctfId: null,
     };
   }
 
@@ -146,6 +185,7 @@ function parseRouteFromLocation(): RouteState {
       reportId: null,
       labSlug: null,
       vaultArticleId: null,
+      ctfId: null,
     };
   }
 
@@ -159,6 +199,7 @@ function parseRouteFromLocation(): RouteState {
       reportId: null,
       labSlug: null,
       vaultArticleId: null,
+      ctfId: null,
     };
   }
 
@@ -172,6 +213,7 @@ function parseRouteFromLocation(): RouteState {
       reportId: null,
       labSlug: null,
       vaultArticleId: null,
+      ctfId: null,
     };
   }
 
@@ -185,6 +227,7 @@ function parseRouteFromLocation(): RouteState {
       reportId: null,
       labSlug: null,
       vaultArticleId: null,
+      ctfId: null,
     };
   }
 
@@ -198,6 +241,7 @@ function parseRouteFromLocation(): RouteState {
       reportId: null,
       labSlug: null,
       vaultArticleId: null,
+      ctfId: null,
     };
   }
 
@@ -210,6 +254,7 @@ function parseRouteFromLocation(): RouteState {
     reportId: null,
     labSlug: null,
     vaultArticleId: null,
+    ctfId: null,
   };
 }
 
@@ -243,6 +288,9 @@ export default function App() {
 
   const [activeVaultArticle, setActiveVaultArticle] = useState<VaultArticleDetail | null>(null);
   const [vaultArticleLoading, setVaultArticleLoading] = useState(false);
+
+  const [activeCtfArticle, setActiveCtfArticle] = useState<CtfArticleDetail | null>(null);
+  const [ctfArticleLoading, setCtfArticleLoading] = useState(false);
 
   const [activeReportDetail, setActiveReportDetail] = useState<DisclosedReportDetail | null>(null);
   const [reportLoading, setReportLoading] = useState(false);
@@ -392,6 +440,32 @@ export default function App() {
   }, [route.vaultArticleId, route.vaultArticleShard]);
 
   useEffect(() => {
+    if (!route.ctfId) {
+      setActiveCtfArticle(null);
+      return;
+    }
+    let cancelled = false;
+    setCtfArticleLoading(true);
+    loadCtfArticleDetail(route.ctfId, route.ctfShard)
+      .then((det) => {
+        if (cancelled) return;
+        setActiveCtfArticle(det);
+        document.title = det
+          ? `${det.title} — HUNTERS // CTF Write-Up`
+          : 'CTF Write-Up — HUNTERS // Archive';
+      })
+      .catch(() => {
+        if (!cancelled) setActiveCtfArticle(null);
+      })
+      .finally(() => {
+        if (!cancelled) setCtfArticleLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [route.ctfId, route.ctfShard]);
+
+  useEffect(() => {
     if (!route.reportId) {
       setActiveReportDetail(null);
       return;
@@ -432,6 +506,7 @@ export default function App() {
       reportId: null,
       labSlug: null,
       vaultArticleId: null,
+      ctfId: null,
     });
     document.title = 'HUNTERS // Pustaka Write-Up & PoC Terpadu';
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -452,6 +527,7 @@ export default function App() {
       reportId: null,
       labSlug: null,
       vaultArticleId: null,
+      ctfId: null,
     }));
     if (!passageNumber) {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -474,6 +550,7 @@ export default function App() {
       labSlug: slug,
       labShard: shard,
       vaultArticleId: null,
+      ctfId: null,
     }));
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
@@ -493,6 +570,28 @@ export default function App() {
       labSlug: null,
       vaultArticleId: id,
       vaultArticleShard: shard,
+      ctfId: null,
+    }));
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const navigateToCtfArticle = useCallback((id: string, shard?: number) => {
+    const nextUrl = `/ctf/${encodeURIComponent(id)}`;
+    if (window.location.pathname !== nextUrl) {
+      window.history.pushState(null, '', nextUrl);
+    }
+    setLastHubTab('vault');
+    setRoute((prev) => ({
+      ...prev,
+      tab: 'vault',
+      vaultSource: 'ctf',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: null,
+      ctfId: id,
+      ctfShard: shard,
     }));
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
@@ -503,7 +602,7 @@ export default function App() {
       if (window.location.pathname !== nextUrl) {
         window.history.pushState(null, '', nextUrl);
       }
-      if (!route.topicSlug && !route.reportId && !route.labSlug && !route.vaultArticleId) {
+      if (!route.topicSlug && !route.reportId && !route.labSlug && !route.vaultArticleId && !route.ctfId) {
         setLastHubTab(route.tab);
       }
       setRoute((prev) => ({
@@ -513,14 +612,24 @@ export default function App() {
         reportId,
         labSlug: null,
         vaultArticleId: null,
+        ctfId: null,
       }));
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     },
-    [route.tab, route.topicSlug, route.reportId, route.labSlug, route.vaultArticleId]
+    [route.tab, route.topicSlug, route.reportId, route.labSlug, route.vaultArticleId, route.ctfId]
   );
 
   const handleBackFromReader = useCallback(() => {
-    if (route.labSlug) {
+    if (route.ctfId) {
+      window.history.pushState(null, '', '/ctf');
+      setRoute((prev) => ({
+        ...prev,
+        tab: 'vault',
+        vaultSource: 'ctf',
+        ctfId: null,
+      }));
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    } else if (route.labSlug) {
       window.history.pushState(null, '', '/labs');
       setRoute((prev) => ({
         ...prev,
@@ -536,7 +645,7 @@ export default function App() {
     } else {
       selectTab('payloads');
     }
-  }, [route.labSlug, route.vaultArticleId, route.reportId, lastHubTab, selectTab]);
+  }, [route.ctfId, route.labSlug, route.vaultArticleId, route.reportId, lastHubTab, selectTab]);
 
   const scrollToSection = useCallback((sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -588,10 +697,18 @@ export default function App() {
     []
   );
 
-  const allLoadedVaultRecords = useMemo(
-    () => Object.values(loadedVaultMap).flat(),
-    [loadedVaultMap]
-  );
+  const allLoadedVaultRecords = useMemo(() => {
+    const flat = Object.values(loadedVaultMap).flat();
+    const seen = new Set<string>();
+    const out: VaultRecord[] = [];
+    for (const r of flat) {
+      const key = r.canonicalKey || (r.reportId ? `h1:${r.reportId}` : r.url ? r.url.toLowerCase() : r.id);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(r);
+    }
+    return out;
+  }, [loadedVaultMap]);
 
   const bookmarkedIds = useMemo(
     () => new Set(bookmarks.map((b) => b.id)),
@@ -715,6 +832,31 @@ export default function App() {
     });
   }, [activeVaultArticle, route.vaultArticleShard, showToast]);
 
+  const toggleCtfBookmark = useCallback(() => {
+    if (!activeCtfArticle) return;
+    const id = `ctf:${activeCtfArticle.id}`;
+    setBookmarks((prev) => {
+      if (prev.some((b) => b.id === id)) {
+        showToast('Write-up CTF dihapus dari tersimpan');
+        return prev.filter((b) => b.id !== id);
+      }
+      showToast('Write-up CTF disimpan');
+      return [
+        {
+          id,
+          kind: 'ctf',
+          topicSlug: '',
+          topic: activeCtfArticle.ctfEvent,
+          ctfId: activeCtfArticle.id,
+          ctfShard: route.ctfShard,
+          title: activeCtfArticle.title,
+          savedAt: new Date().toISOString(),
+        },
+        ...prev,
+      ];
+    });
+  }, [activeCtfArticle, route.ctfShard, showToast]);
+
   const activeReportSummary = useMemo(() => {
     if (!route.reportId) return null;
     return (reportsBundle?.reports ?? []).find((r) => r.id === route.reportId) ?? null;
@@ -754,7 +896,9 @@ export default function App() {
 
   const handleOpenBookmark = useCallback(
     (bm: SavedBookmark) => {
-      if (bm.vaultArticleId) {
+      if (bm.ctfId) {
+        navigateToCtfArticle(bm.ctfId, bm.ctfShard);
+      } else if (bm.vaultArticleId) {
         navigateToVaultArticle(bm.vaultArticleId, bm.vaultArticleShard);
       } else if (bm.labSlug) {
         navigateToLabArticle(bm.labSlug, bm.labShard);
@@ -764,23 +908,25 @@ export default function App() {
         navigateToTopic(bm.topicSlug, bm.passageNumber);
       }
     },
-    [navigateToVaultArticle, navigateToLabArticle, navigateToReport, navigateToTopic]
+    [navigateToCtfArticle, navigateToVaultArticle, navigateToLabArticle, navigateToReport, navigateToTopic]
   );
 
   const topics = catalog?.topics ?? [];
   const labArticles = labBundle?.articles ?? [];
   const isReaderMode = Boolean(
-    route.topicSlug || route.reportId || route.labSlug || route.vaultArticleId
+    route.topicSlug || route.reportId || route.labSlug || route.vaultArticleId || route.ctfId
   );
   const activeReaderTitle = route.topicSlug
     ? activeTopic?.topic
-    : route.vaultArticleId
-      ? activeVaultArticle?.title
-      : route.labSlug
-        ? activeLabDetail?.title
-        : route.reportId
-          ? activeReportDetail?.title || `Report #${route.reportId}`
-          : undefined;
+    : route.ctfId
+      ? activeCtfArticle?.title
+      : route.vaultArticleId
+        ? activeVaultArticle?.title
+        : route.labSlug
+          ? activeLabDetail?.title
+          : route.reportId
+            ? activeReportDetail?.title || `Report #${route.reportId}`
+            : undefined;
 
   const relatedLabArticles = useMemo(() => {
     if (!activeLabDetail) return [];
@@ -820,6 +966,16 @@ export default function App() {
             onSelectTopic={navigateToTopic}
             onToggleTopicBookmark={toggleTopicBookmark}
             onTogglePassageBookmark={togglePassageBookmark}
+            onNotify={showToast}
+          />
+        ) : route.ctfId ? (
+          <CtfArticleReaderView
+            ctfId={route.ctfId}
+            article={activeCtfArticle}
+            loading={ctfArticleLoading}
+            isBookmarked={bookmarkedIds.has(`ctf:${route.ctfId}`)}
+            onBack={handleBackFromReader}
+            onToggleBookmark={toggleCtfBookmark}
             onNotify={showToast}
           />
         ) : route.vaultArticleId ? (
@@ -908,6 +1064,7 @@ export default function App() {
             initialSource={route.vaultSource}
             onSourceLoaded={handleVaultSourceLoaded}
             onOpenVaultArticle={navigateToVaultArticle}
+            onOpenCtfArticle={navigateToCtfArticle}
             onOpenReport={navigateToReport}
             onOpenLabArticle={navigateToLabArticle}
           />
@@ -932,6 +1089,7 @@ export default function App() {
         onSelectTopic={navigateToTopic}
         onSelectLabArticle={navigateToLabArticle}
         onSelectVaultArticle={navigateToVaultArticle}
+        onSelectCtfArticle={navigateToCtfArticle}
         onSelectReport={navigateToReport}
         onSelectCveTab={() => selectTab('intel')}
       />
