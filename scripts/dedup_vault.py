@@ -182,6 +182,8 @@ def run_dedup():
                     "url": aobj.get("url", ""),
                     "readingMinutes": aobj.get("readingMinutes"),
                     "excerpt": aobj.get("excerpt", ""),
+                    "coverImage": aobj.get("coverImage", ""),
+                    "imageCount": int(aobj.get("imageCount") or 0),
                 }
 
     # 3. Load all 5 source files and map article URLs to canonicalKeys
@@ -241,6 +243,10 @@ def run_dedup():
                     r["readingMinutes"] = am["readingMinutes"]
                 if not r.get("excerpt") and am.get("excerpt"):
                     r["excerpt"] = am["excerpt"]
+                if not r.get("coverImage") and am.get("coverImage"):
+                    r["coverImage"] = am["coverImage"]
+                if not r.get("imageCount") and am.get("imageCount"):
+                    r["imageCount"] = am["imageCount"]
 
             if ck not in buckets:
                 order_keys.append(ck)

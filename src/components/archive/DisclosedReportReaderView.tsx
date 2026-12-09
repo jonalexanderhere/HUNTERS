@@ -179,8 +179,8 @@ export function DisclosedReportReaderView({
         </div>
       </BezelCard>
 
-      {/* Executive Summary if present */}
-      {detail?.summary && (
+      {/* Executive Summary if full writeup also exists */}
+      {detail?.summary && detail?.writeup && (
         <BezelCard innerClassName="p-6 sm:p-7 space-y-2.5">
           <p className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-rose-300">
             EXECUTIVE SUMMARY
@@ -189,7 +189,7 @@ export function DisclosedReportReaderView({
         </BezelCard>
       )}
 
-      {/* Full Researcher Write-Up */}
+      {/* Full Researcher Write-Up OR Summary-Only Official Disclosure */}
       {detail?.writeup ? (
         <BezelCard innerClassName="p-6 sm:p-8 space-y-4">
           <div className="pb-3 border-b border-white/[0.07] flex items-center justify-between">
@@ -211,30 +211,63 @@ export function DisclosedReportReaderView({
           </div>
           <MarkdownProseRenderer markdown={detail.writeup} onNotify={onNotify} />
         </BezelCard>
+      ) : detail?.summary || detail?.note ? (
+        <BezelCard innerClassName="p-6 sm:p-8 space-y-5">
+          <div className="pb-3 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono-code text-[11px] uppercase tracking-[0.2em] text-emerald-300">
+              PENJELASAN LENGKAP DISCLOSED REPORT
+            </p>
+            <span className="rounded border border-zinc-800 bg-zinc-900 px-2.5 py-0.5 font-mono-code text-[10px] text-zinc-300">
+              Summary-Only Public Disclosure · HackerOne #{reportId}
+            </span>
+          </div>
+
+          {detail.summary && (
+            <div className="max-w-[74ch]">
+              <MarkdownProseRenderer markdown={detail.summary} onNotify={onNotify} />
+            </div>
+          )}
+
+          {detail.cveIds.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-2">
+              {detail.cveIds.map((cve) => (
+                <span
+                  key={cve}
+                  className="rounded bg-amber-500/15 text-amber-300 px-2 py-0.5 font-mono-code text-[10px]"
+                >
+                  {cve}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="rounded-lg border border-zinc-800 bg-[#0C0C0E] px-4 py-3 text-xs text-zinc-400 leading-relaxed">
+            {detail.note ||
+              'Program menerbitkan laporan ini di HackerOne dalam format ringkasan resmi (summary-only disclosure) tanpa lampiran percakapan penuh.'}
+          </div>
+        </BezelCard>
       ) : (
         <BezelCard innerClassName="p-8 text-center space-y-4">
           <p className="text-sm text-zinc-300 max-w-xl mx-auto leading-relaxed">
-            Metadata laporan #{reportId} telah terindeks di katalog lokal. Untuk membaca isi
-            lengkap laporan asli yang berada di luar bundel offline utama, buka langsung
-            melalui tautan Open Data resmi di bawah ini:
+            Metadata laporan #{reportId} telah terindeks. Gunakan tautan referensi resmi di bawah untuk meninjau arsip sumber aslinya:
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <a
               href={`https://hexbrainai.com/report/${reportId}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#F4F4F0] text-[#050505] px-5 py-2.5 text-xs font-semibold"
+              className="inline-flex items-center gap-2 rounded-md bg-[#F4F4F0] text-[#050505] px-4 py-2 text-xs font-semibold"
             >
-              <span>Baca Write-Up Lengkap di HexBrain</span>
+              <span>HexBrain Report #{reportId}</span>
               <ArrowSquareOut size={14} />
             </a>
             <a
               href={`https://hackerone.com/reports/${reportId}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] ring-1 ring-white/[0.12] text-zinc-100 px-5 py-2.5 text-xs font-medium"
+              className="inline-flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 text-zinc-100 px-4 py-2 text-xs font-medium"
             >
-              <span>Buka Laporan Asli HackerOne</span>
+              <span>HackerOne #{reportId}</span>
               <ArrowSquareOut size={14} />
             </a>
           </div>

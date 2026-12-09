@@ -1,4 +1,11 @@
-export type PortalTab = 'vault' | 'payloads' | 'bypasses' | 'intel';
+export type PortalTab =
+  | 'home'
+  | 'vault'
+  | 'tools'
+  | 'payloads'
+  | 'bypasses'
+  | 'intel'
+  | 'creator';
 
 export type VaultSourceId =
   | 'all'
@@ -39,6 +46,8 @@ export interface VaultRecord {
   labSlug?: string;
   labShard?: number;
   codeCount?: number;
+  imageCount?: number;
+  coverImage?: string;
 }
 
 export interface CtfArticleDetail {
@@ -55,6 +64,8 @@ export interface CtfArticleDetail {
   path: string;
   readingMinutes: number;
   codeCount: number;
+  imageCount?: number;
+  coverImage?: string;
   tags: string[];
   markdown: string;
 }
@@ -75,6 +86,8 @@ export interface VaultArticleDetail {
   details?: Record<string, string>;
   readingMinutes: number;
   codeCount: number;
+  imageCount?: number;
+  coverImage?: string;
   excerpt: string;
   blocks: ArchiveContentBlock[];
 }
@@ -135,6 +148,7 @@ export type ArchiveContentBlock =
   | { type: 'blockquote'; blocks: ArchiveContentBlock[] }
   | { type: 'list'; ordered: boolean; items: ArchiveContentBlock[][] }
   | { type: 'code'; language: string; code: string }
+  | { type: 'image'; src: string; alt?: string; caption?: string }
   | { type: 'table'; headers: InlineNode[][]; rows: InlineNode[][][] }
   | { type: 'hr' };
 
@@ -230,6 +244,8 @@ export interface LabWriteupSummary {
   excerpt: string;
   codeCount: number;
   hasPoc: boolean;
+  imageCount?: number;
+  coverImage?: string;
   readingMinutes: number;
 }
 
@@ -304,6 +320,7 @@ export interface DisclosedReportDetail {
   disclosedAt: string;
   summary: string;
   writeup: string;
+  note?: string;
 }
 
 export interface ReportsIndexBundle {
@@ -357,6 +374,18 @@ export interface CveDetailEntry {
   cvss: string;
   epss: string;
   kevNote?: string;
+  isKev?: boolean;
+  kevDateAdded?: string;
+  kevDueDate?: string;
+  ransomwareUse?: string;
+  requiredAction?: string;
+  vendor?: string;
+  product?: string;
+  cwes?: string[];
+  cvssScore?: number;
+  epssScore?: number;
+  epssPercentile?: string;
+  year?: number;
   facts?: FactStat[];
   description?: string;
   impact?: string;
@@ -394,4 +423,69 @@ export interface ProgramsBundle {
   totalCount: number;
   detailed: ProgramDetailedEntry[];
   directory: ProgramDirectoryItem[];
+}
+
+/* === Multi-Source Bug Bounty Directory (BugBountyDirectory + Live Platforms) === */
+
+export interface BountyPlatformSource {
+  id: string;
+  name: string;
+  url: string;
+  description: string;
+  programCount: number;
+  paidCount: number;
+}
+
+export interface BountyDirectoryProgram {
+  id: string;
+  name: string;
+  slug: string;
+  sources: string[];
+  directoryUrl: string;
+  officialUrl: string;
+  description: string;
+  categories: string[];
+  offersBounty: boolean;
+  offersSwag: boolean;
+  rewardType: string;
+  safeHarbor: boolean;
+  maxBounty: number;
+  rewardTiers: Record<string, string>;
+  scopes: string[];
+  scopeCount: number;
+  policyExcerpt: string;
+}
+
+export interface BountyDirectoryBundle {
+  updatedAt: string;
+  totalPrograms: number;
+  paidBountyCount: number;
+  vdpCount: number;
+  totalScopes: number;
+  platforms: BountyPlatformSource[];
+  programs: BountyDirectoryProgram[];
+}
+
+/* === Security & Bug Bounty Tools Directory === */
+
+export interface ToolDirectoryEntry {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  tags: string[];
+  description: string;
+  officialUrl: string;
+  directoryUrl: string;
+  imageUrl: string;
+  installCmd: string;
+  usageExample: string;
+  source: string;
+}
+
+export interface ToolsDirectoryBundle {
+  updatedAt: string;
+  totalTools: number;
+  categories: { name: string; count: number }[];
+  tools: ToolDirectoryEntry[];
 }

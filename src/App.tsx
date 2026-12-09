@@ -5,17 +5,21 @@ import { ArchiveNav } from './components/archive/ArchiveNav';
 import { BookmarksDrawer } from './components/archive/BookmarksDrawer';
 import { BypassLibraryHub } from './components/archive/BypassLibraryHub';
 import { CommandSearchModal } from './components/archive/CommandSearchModal';
+import { CreatorProfileView } from './components/archive/CreatorProfileView';
 import { CtfArticleReaderView } from './components/archive/CtfArticleReaderView';
 import { DisclosedReportReaderView } from './components/archive/DisclosedReportReaderView';
 import { IntelHub } from './components/archive/IntelHub';
 import { LabWriteupReaderView } from './components/archive/LabWriteupReaderView';
+import { LandingPageView } from './components/archive/LandingPageView';
 import { PassageExplorerSection } from './components/archive/PassageExplorerSection';
+import { ToolsDirectoryHub } from './components/archive/ToolsDirectoryHub';
 import { TopicDirectorySection } from './components/archive/TopicDirectorySection';
 import { VaultArticleReaderView } from './components/archive/VaultArticleReaderView';
 import { WriteupReaderView } from './components/archive/WriteupReaderView';
 import { WriteupVaultHub } from './components/archive/WriteupVaultHub';
 import {
   loadArchiveCatalog,
+  loadBountyDirectory,
   loadBypasses,
   loadCtfArticleDetail,
   loadCveLibrary,
@@ -25,6 +29,7 @@ import {
   loadPrograms,
   loadReportsIndex,
   loadSearchIndex,
+  loadToolsDirectory,
   loadTopicDetail,
   loadVaultArticleDetail,
   loadVaultManifest,
@@ -38,6 +43,7 @@ import type {
   ArchiveSearchEntry,
   ArchiveTopicDetail,
   ArchiveTopicSummary,
+  BountyDirectoryBundle,
   BypassCategoryEntry,
   CtfArticleDetail,
   CveLibraryBundle,
@@ -48,6 +54,7 @@ import type {
   ProgramsBundle,
   ReportsIndexBundle,
   SavedBookmark,
+  ToolsDirectoryBundle,
   VaultArticleDetail,
   VaultManifest,
   VaultRecord,
@@ -57,7 +64,7 @@ import type {
 interface RouteState {
   tab: PortalTab;
   vaultSource: VaultSourceId;
-  intelSubTab: 'cves' | 'programs';
+  intelSubTab: 'cves' | 'bounty-sources' | 'programs';
   topicSlug: string | null;
   passageNumber: number | null;
   reportId: number | null;
@@ -203,6 +210,20 @@ function parseRouteFromLocation(): RouteState {
     };
   }
 
+  if (pathname.startsWith('/bounty-sources')) {
+    return {
+      tab: 'intel',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'bounty-sources',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: null,
+      ctfId: null,
+    };
+  }
+
   if (pathname.startsWith('/programs')) {
     return {
       tab: 'intel',
@@ -245,8 +266,50 @@ function parseRouteFromLocation(): RouteState {
     };
   }
 
+  if (pathname.startsWith('/vault') || pathname.startsWith('/writeups')) {
+    return {
+      tab: 'vault',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'cves',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: null,
+      ctfId: null,
+    };
+  }
+
+  if (pathname.startsWith('/tools')) {
+    return {
+      tab: 'tools',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'cves',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: null,
+      ctfId: null,
+    };
+  }
+
+  if (pathname.startsWith('/creator') || pathname.startsWith('/about')) {
+    return {
+      tab: 'creator',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'cves',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: null,
+      ctfId: null,
+    };
+  }
+
   return {
-    tab: 'vault',
+    tab: 'home',
     vaultSource: 'lampungcysec',
     intelSubTab: 'cves',
     topicSlug: null,
@@ -273,6 +336,8 @@ export default function App() {
   const [reportsBundle, setReportsBundle] = useState<ReportsIndexBundle | null>(null);
   const [bypasses, setBypasses] = useState<BypassCategoryEntry[]>([]);
   const [cveBundle, setCveBundle] = useState<CveLibraryBundle | null>(null);
+  const [bountyDirectory, setBountyDirectory] = useState<BountyDirectoryBundle | null>(null);
+  const [toolsBundle, setToolsBundle] = useState<ToolsDirectoryBundle | null>(null);
   const [programsBundle, setProgramsBundle] = useState<ProgramsBundle | null>(null);
   const [hubsLoading, setHubsLoading] = useState(true);
 
@@ -330,13 +395,17 @@ export default function App() {
       loadReportsIndex().catch(() => null),
       loadBypasses().catch(() => []),
       loadCveLibrary().catch(() => null),
+      loadBountyDirectory().catch(() => null),
+      loadToolsDirectory().catch(() => null),
       loadPrograms().catch(() => null),
     ])
-      .then(([labs, reps, byp, cve, prog]) => {
+      .then(([labs, reps, byp, cve, bdir, tls, prog]) => {
         setLabBundle(labs);
         setReportsBundle(reps);
         setBypasses(byp);
         setCveBundle(cve);
+        setBountyDirectory(bdir);
+        setToolsBundle(tls);
         setProgramsBundle(prog);
       })
       .finally(() => setHubsLoading(false));
@@ -492,7 +561,7 @@ export default function App() {
   }, [route.reportId]);
 
   const selectTab = useCallback((tab: PortalTab) => {
-    const path = tab === 'vault' ? '/' : `/${tab}`;
+    const path = tab === 'home' ? '/' : `/${tab}`;
     if (window.location.pathname !== path || window.location.hash) {
       window.history.pushState(null, '', path);
     }
@@ -508,7 +577,54 @@ export default function App() {
       vaultArticleId: null,
       ctfId: null,
     });
-    document.title = 'HUNTERS // Pustaka Write-Up & PoC Terpadu';
+    document.title =
+      tab === 'creator'
+        ? 'Naura Ghifari Azhar — Creator // HUNTERS Archive'
+        : tab === 'tools'
+          ? 'Security & Bug Bounty Tools — HUNTERS // Archive'
+          : 'HUNTERS // Pustaka Write-Up & PoC Terpadu';
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const openVaultSource = useCallback(
+    (src: 'lampungcysec' | 'ctf' | 'labs' | 'hackerone' | 'all') => {
+      const path = src === 'ctf' ? '/ctf' : src === 'labs' ? '/labs' : '/vault';
+      if (window.location.pathname !== path) {
+        window.history.pushState(null, '', path);
+      }
+      setLastHubTab('vault');
+      setRoute({
+        tab: 'vault',
+        vaultSource: src,
+        intelSubTab: 'cves',
+        topicSlug: null,
+        passageNumber: null,
+        reportId: null,
+        labSlug: null,
+        vaultArticleId: null,
+        ctfId: null,
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    },
+    []
+  );
+
+  const openBountySources = useCallback(() => {
+    if (window.location.pathname !== '/bounty-sources') {
+      window.history.pushState(null, '', '/bounty-sources');
+    }
+    setLastHubTab('intel');
+    setRoute({
+      tab: 'intel',
+      vaultSource: 'lampungcysec',
+      intelSubTab: 'bounty-sources',
+      topicSlug: null,
+      passageNumber: null,
+      reportId: null,
+      labSlug: null,
+      vaultArticleId: null,
+      ctfId: null,
+    });
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
@@ -1010,6 +1126,36 @@ export default function App() {
             onToggleBookmark={toggleReportBookmark}
             onNotify={showToast}
           />
+        ) : route.tab === 'home' ? (
+          <LandingPageView
+            manifest={vaultManifest}
+            catalog={catalog}
+            labArticles={labArticles}
+            cveBundle={cveBundle}
+            bountyDirectory={bountyDirectory}
+            toolsBundle={toolsBundle}
+            onNavigateTab={selectTab}
+            onOpenVaultSource={openVaultSource}
+            onOpenBountySources={openBountySources}
+            onOpenLabArticle={navigateToLabArticle}
+            onOpenSearch={() => setCommandSearchOpen(true)}
+          />
+        ) : route.tab === 'tools' ? (
+          <ToolsDirectoryHub
+            bundle={toolsBundle}
+            loading={hubsLoading}
+            onNotify={showToast}
+          />
+        ) : route.tab === 'creator' ? (
+          <CreatorProfileView
+            manifest={vaultManifest}
+            cveBundle={cveBundle}
+            bountyDirectory={bountyDirectory}
+            toolsBundle={toolsBundle}
+            onNavigateTab={selectTab}
+            onOpenCtf={() => openVaultSource('ctf')}
+            onOpenBountySources={openBountySources}
+          />
         ) : route.tab === 'payloads' ? (
           <>
             <ArchiveHero
@@ -1051,6 +1197,7 @@ export default function App() {
         ) : route.tab === 'intel' ? (
           <IntelHub
             cveBundle={cveBundle}
+            bountyDirectory={bountyDirectory}
             programsBundle={programsBundle}
             loading={hubsLoading}
             initialSubTab={route.intelSubTab}
@@ -1075,6 +1222,7 @@ export default function App() {
         catalog={catalog}
         manifest={vaultManifest}
         onOpenSearch={() => setCommandSearchOpen(true)}
+        onOpenCreator={() => selectTab('creator')}
       />
 
       <CommandSearchModal

@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { Check, Code, Copy } from '@phosphor-icons/react';
 import type { ArchiveContentBlock, InlineNode } from '../../types/archive';
+import { FigureImage } from './FigureImage';
 
 export function CopyActionPill({
   content,
@@ -239,6 +240,16 @@ export function SemanticBlocksRenderer({
                 language={block.language}
                 code={block.code}
                 onNotify={onNotify}
+              />
+            );
+
+          case 'image':
+            return (
+              <FigureImage
+                key={idx}
+                src={block.src}
+                alt={block.alt}
+                caption={block.caption}
               />
             );
 

@@ -1,0 +1,1247 @@
+{
+  "updatedAt": "2026-12-09",
+  "totalTools": 69,
+  "categories": [
+    {
+      "name": "Exploit",
+      "count": 19
+    },
+    {
+      "name": "Recon",
+      "count": 16
+    },
+    {
+      "name": "Fuzzing",
+      "count": 11
+    },
+    {
+      "name": "Scanner",
+      "count": 8
+    },
+    {
+      "name": "Proxy",
+      "count": 5
+    },
+    {
+      "name": "Misc",
+      "count": 3
+    },
+    {
+      "name": "Mobile/Reverse",
+      "count": 3
+    },
+    {
+      "name": "Network",
+      "count": 2
+    },
+    {
+      "name": "Web3",
+      "count": 2
+    }
+  ],
+  "tools": [
+    {
+      "id": "tool-amass",
+      "slug": "amass",
+      "name": "Amass",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory",
+        "Network"
+      ],
+      "description": "The OWASP Amass Project performs network mapping of attack surfaces and external asset discovery using open source information gathering and active reconnaissance techniques. Use this tool only on systems you own or have explicit permission to test. The OWASP Amass Project has developed a framework to help information security professionals perform network mapping of attack surfaces and external asset discovery using",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/amass",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/amass",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/amass.48bd41c6.png",
+      "installCmd": "go install -v github.com/owasp-amass/amass/v4/...@master",
+      "usageExample": "amass enum -passive -d target.com -o amass_subs.txt",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-arjun",
+      "slug": "arjun",
+      "name": "Arjun",
+      "category": "Fuzzing",
+      "tags": [
+        "Fuzzing",
+        "BugBountyDirectory"
+      ],
+      "description": "Arjun is an open-source tool that can find query parameters for URL endpoints. Use this tool only on systems you own or have explicit permission to test. Arjun can find query parameters for URL endpoints. Web applications use parameters (or queries) to accept user input, take the following example into consideration http://api.example.com/v1/userinfo?id=751634589",
+      "officialUrl": "https://github.com/s0md3v/Arjun/wiki/How-Arjun-works%3F",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/arjun",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/arjun.f76790aa.png",
+      "installCmd": "pip install arjun",
+      "usageExample": "arjun -u https://api.target.com/v1/user -m GET,POST",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-assetfinder",
+      "slug": "assetfinder",
+      "name": "assetfinder",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory"
+      ],
+      "description": "assetfinder is a command-line tool designed to find domains and subdomains associated with a specific domain. Use this tool only on systems you own or have explicit permission to test. The main objective of the tool is to help security researchers and IT professionals discover and understand how the domains and sub-domains of a given organization are distributed, trying to find possible security flaws and vulnerabili",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/assetfinder",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/assetfinder",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/assetfinder.bf24081c.jpg",
+      "installCmd": "go install github.com/tomnomnom/assetfinder@latest",
+      "usageExample": "assetfinder --subs-only target.com | sort -u",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-burp-suite",
+      "slug": "burp-suite",
+      "name": "Burp Suite",
+      "category": "Proxy",
+      "tags": [
+        "Proxy",
+        "BugBountyDirectory"
+      ],
+      "description": "Burp Suite is the world's #1 web penetration testing toolkit. It has all the tools required for performing security testing. Use this tool only on systems you own or have explicit permission to test. web penetration testing toolkit. It has all the tools required for performing security testing of web applications. Its various tools work seamlessly together to support the entire testing process, from initial mapping a",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/burp-suite",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/burp-suite",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/burpsuite.8a2f32f0.png",
+      "installCmd": "Download installer dari https://portswigger.net/burp/releases",
+      "usageExample": "Set browser proxy ke 127.0.0.1:8080 -> Intercept / Repeater / Intruder",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-dalfox",
+      "slug": "dalfox",
+      "name": "Dalfox",
+      "category": "Scanner",
+      "tags": [
+        "Scanner",
+        "BugBountyDirectory"
+      ],
+      "description": "Dalfox is a powerful open-source XSS scanner and utility focused on automation making it ideal for quickly scanning for XSS flaws. Use this tool only on systems you own or have explicit permission to test. Dalfox is a powerful open-source tool that focuses on automation, making it ideal for quickly scanning for XSS flaws and analyzing parameters. Its advanced testing engine and niche features are designed to streamli",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/dalfox",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/dalfox",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/dalfox.ec4b7e62.png",
+      "installCmd": "go install github.com/hahwul/dalfox/v2@latest",
+      "usageExample": "cat params.txt | dalfox pipe --silence --skip-bav -o xss_hits.txt",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-ffuf",
+      "slug": "ffuf",
+      "name": "ffuf",
+      "category": "Fuzzing",
+      "tags": [
+        "Fuzzing",
+        "BugBountyDirectory"
+      ],
+      "description": "ffuf is a fast web fuzzer written in Go that allows typical directory discovery, virtual host discovery and GET and POST parameter fuzzing. Use this tool only on systems you own or have explicit permission to test. ffuf is a fast web fuzzer written in Go that allows typical directory discovery, virtual host discovery (without DNS records) and GET and POST parameter fuzzing.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/ffuf",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/ffuf",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/ffuf.a525318b.png",
+      "installCmd": "go install github.com/ffuf/ffuf/v2@latest",
+      "usageExample": "ffuf -u https://target.com/FUZZ -w wordlist.txt -mc 200,204,301,302,403 -ac",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-katana",
+      "slug": "katana",
+      "name": "Katana",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory"
+      ],
+      "description": "Katana is a command-line interface (CLI) web crawling tool written in Golang, designed to be fast, efficient, and provide simple output. Use this tool only on systems you own or have explicit permission to test. Katana is a command-line interface (CLI) web crawling tool written in Golang, designed to be fast, efficient, and provide simple output. It is designed to crawl websites to gather information and endpoints.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/katana",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/katana",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/katana.2ea6772e.png",
+      "installCmd": "go install github.com/projectdiscovery/katana/cmd/katana@latest",
+      "usageExample": "katana -u https://target.com -jc -kf all -d 3 -o endpoints.txt",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-metasploit",
+      "slug": "metasploit",
+      "name": "Metasploit",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "Metasploit is a open-source tool and is the world's most used penetration testing framework for finding security issues. Use this tool only on systems you own or have explicit permission to test. The Metasploit Framework is a Ruby-based, modular penetration testing platform that enables you to write, test, and execute exploit code. The Metasploit Framework contains a suite of tools that you can use to test security v",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/metasploit",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/metasploit",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/metasploit.43396fad.png",
+      "installCmd": "curl https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/config/templates/metasploit-framework-wrappers/msfupdate.erb > msfinstall",
+      "usageExample": "msfconsole -q -x 'search cve:2024; exit'",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-nmap",
+      "slug": "nmap",
+      "name": "Nmap",
+      "category": "Network",
+      "tags": [
+        "Network",
+        "BugBountyDirectory"
+      ],
+      "description": "Nmap ('Network Mapper') is a free and open source utility for network discovery and security auditing. Use this tool only on systems you own or have explicit permission to test. Nmap is a utility for network exploration or security auditing. It supports ping scanning (determine which hosts are up), many port scanning techniques, version detection (determine service protocols and application versions listening behind ",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/nmap",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/nmap",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/nmap.435152b8.jpg",
+      "installCmd": "apt install nmap  # atau winget install Insecure.Nmap",
+      "usageExample": "nmap -sC -sV -Pn -T4 --top-ports 1000 target.com -oA scan",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-nuclei",
+      "slug": "nuclei",
+      "name": "Nuclei",
+      "category": "Scanner",
+      "tags": [
+        "Scanner",
+        "BugBountyDirectory"
+      ],
+      "description": "Nuclei is a modern, high-performance vulnerability scanner that leverages simple YAML-based templates. Use this tool only on systems you own or have explicit permission to test. Nuclei is a fast, customizable vulnerability scanner powered by the global security community and built on a simple YAML-based DSL, enabling collaboration to tackle trending vulnerabilities on the internet.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/nuclei",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/nuclei",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/nuclei.7d582fd3.jpg",
+      "installCmd": "go install -v github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest",
+      "usageExample": "nuclei -l live-urls.txt -t cves/ -severity critical,high -rl 50",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-sqlmap",
+      "slug": "sqlmap",
+      "name": "sqlmap",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "sqlmap is an open source penetration testing tool that automates the process of detecting and exploiting SQL injection flaws and taking over of database servers. Use this tool only on systems you own or have explicit permission to test. sqlmap goal is to detect and take advantage of SQL injection vulnerabilities in web applications. Once it detects one or more SQL injections on the target host, the user can choose am",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/sqlmap",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/sqlmap",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/sqlmap.e36a3174.png",
+      "installCmd": "pip install sqlmap  # atau apt install sqlmap",
+      "usageExample": "sqlmap -r request.txt --batch --level=3 --risk=2 --dbs",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-subfinder",
+      "slug": "subfinder",
+      "name": "subfinder",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory"
+      ],
+      "description": "subfinder is a subdomain discovery tool that returns valid subdomains for websites, using passive online sources. Use this tool only on systems you own or have explicit permission to test. subfinder is a subdomain discovery tool that returns valid subdomains for websites, using passive online sources. It has a simple, modular architecture and is optimized for speed. subfinder is built for doing one thing only - passi",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/subfinder",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/subfinder",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/subfinder.7d582fd3.jpg",
+      "installCmd": "go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest",
+      "usageExample": "subfinder -d target.com -all -silent -o subs.txt",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-sublist3r",
+      "slug": "sublist3r",
+      "name": "Sublist3r",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory",
+        "OSINT"
+      ],
+      "description": "Sublist3r is a python tool designed to enumerate subdomains of websites using OSINT. Use this tool only on systems you own or have explicit permission to test. Sublist3r is a python tool designed to enumerate subdomains of websites using OSINT. It helps penetration testers and bug hunters collect and gather subdomains for the domain they are targeting. Sublist3r enumerates subdomains using many search engines such as",
+      "officialUrl": "https://github.com/TheRook/subbrute",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/sublist3r",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/Sublist3r.87c07b6a.jpg",
+      "installCmd": "git clone https://github.com/aboul3la/Sublist3r.git && pip install -r requirements.txt",
+      "usageExample": "python3 sublist3r.py -d target.com -o subs.txt",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-waybackurls",
+      "slug": "waybackurls",
+      "name": "waybackurls",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory"
+      ],
+      "description": "Fetch all the URLs that the Wayback Machine knows about for a domain. Use this tool only on systems you own or have explicit permission to test. Waybackurls is a command-line tool used for scraping URLs from the Wayback Machine. It is a great too for cybersecurity professionals because it allows them to uncover historical data about a website, identify potential vulnerabilities, and assess the security posture of a t",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/waybackurls",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/waybackurls",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/waybackurls.bf24081c.jpg",
+      "installCmd": "go install github.com/tomnomnom/waybackurls@latest",
+      "usageExample": "echo target.com | waybackurls | grep -E '\\.js|api|admin'",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-caido",
+      "slug": "caido",
+      "name": "Caido",
+      "category": "Proxy",
+      "tags": [
+        "Proxy",
+        "Web2",
+        "Interception"
+      ],
+      "description": "Lightweight modern web security auditing proxy written in Rust, alternative cepat untuk Burp Suite dengan workflow HTTPQL & Automate.",
+      "officialUrl": "https://caido.io/",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "Download binary / desktop app dari https://caido.io/download",
+      "usageExample": "caido-cli --listen 127.0.0.1:8080",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-cyberchef",
+      "slug": "cyberchef",
+      "name": "CyberChef",
+      "category": "Misc",
+      "tags": [
+        "Crypto",
+        "Encoding",
+        "Forensics",
+        "CTF"
+      ],
+      "description": "The Cyber Swiss Army Knife dari GCHQ untuk decoding, kriptografi, kompresi, parsing JWT/protobuf, dan analisis forensik langsung di browser.",
+      "officialUrl": "https://gchq.github.io/CyberChef/",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "Akses langsung di https://gchq.github.io/CyberChef/ atau self-host Docker",
+      "usageExample": "Drag-and-drop recipe: From Base64 -> Gunzip -> JWT Decode",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-feroxbuster",
+      "slug": "feroxbuster",
+      "name": "Feroxbuster",
+      "category": "Fuzzing",
+      "tags": [
+        "Fuzzing",
+        "Recursive",
+        "Rust"
+      ],
+      "description": "Recursive content discovery tool super cepat berbasis Rust dengan auto-filtering wildcard dan dukungan ekstraksi link.",
+      "officialUrl": "https://github.com/epi052/feroxbuster",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "cargo install feroxbuster",
+      "usageExample": "feroxbuster -u https://target.com -w common.txt -x php,js,json --auto-tune",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-foundry",
+      "slug": "foundry",
+      "name": "Foundry (Forge & Cast)",
+      "category": "Web3",
+      "tags": [
+        "Web3",
+        "Smart Contract",
+        "PoC",
+        "EVM"
+      ],
+      "description": "Toolchain pengembangan & pengujian Smart Contract berbasis Rust super cepat untuk menulis PoC eksploitasi DeFi dengan mainnet forking.",
+      "officialUrl": "https://book.getfoundry.sh/",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "curl -L https://foundry.paradigm.xyz | bash && foundryup",
+      "usageExample": "forge test --fork-url $ETH_RPC_URL -vvvv --match-test testExploit",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-frida",
+      "slug": "frida",
+      "name": "Frida",
+      "category": "Mobile/Reverse",
+      "tags": [
+        "Mobile",
+        "Android",
+        "iOS",
+        "Hooking"
+      ],
+      "description": "Dynamic instrumentation toolkit untuk menyuntikkan JavaScript ke proses native/Android/iOS, SSL pinning bypass, dan root detection bypass.",
+      "officialUrl": "https://frida.re/",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "pip install frida-tools",
+      "usageExample": "frida -U -f com.target.app -l ssl-pinning-bypass.js",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-gau",
+      "slug": "gau",
+      "name": "gau (GetAllURLs)",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "Archive",
+        "Wayback"
+      ],
+      "description": "Mengambil seluruh URL historis domain dari AlienVault OTX, Wayback Machine, Common Crawl, dan URLScan.",
+      "officialUrl": "https://github.com/lc/gau",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "go install github.com/lc/gau/v2/cmd/gau@latest",
+      "usageExample": "gau target.com --blacklist png,jpg,gif,css,woff | sort -u > urls.txt",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-ghidra",
+      "slug": "ghidra",
+      "name": "Ghidra",
+      "category": "Mobile/Reverse",
+      "tags": [
+        "Reverse",
+        "Decompiler",
+        "CTF",
+        "Binary"
+      ],
+      "description": "Software Reverse Engineering (SRE) suite open-source buatan NSA lengkap dengan decompiler C multi-arsitektur untuk riset binary & CTF.",
+      "officialUrl": "https://ghidra-sre.org/",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "Download rilis resmi JDK + Ghidra dari https://github.com/NationalSecurityAgency/ghidra/releases",
+      "usageExample": "./ghidraRun  # atau analyzeHeadless untuk batch decompile",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-httpx",
+      "slug": "httpx",
+      "name": "httpx",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "Probing",
+        "HTTP"
+      ],
+      "description": "Multi-purpose HTTP toolkit cepat untuk probing live hosts, title, status code, tech stack, TLS/CDN, dan response hash.",
+      "officialUrl": "https://github.com/projectdiscovery/httpx",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "go install -v github.com/projectdiscovery/httpx/cmd/httpx@latest",
+      "usageExample": "cat subs.txt | httpx -sc -title -td -cl -silent -o live.txt",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-interactsh",
+      "slug": "interactsh",
+      "name": "Interactsh",
+      "category": "Exploit",
+      "tags": [
+        "OOB",
+        "SSRF",
+        "Blind-XSS",
+        "DNS"
+      ],
+      "description": "Out-of-band (OOB) interaction gathering server & client open-source untuk mendeteksi Blind SSRF, XXE, RCE, dan SQLi via DNS/HTTP/SMTP.",
+      "officialUrl": "https://github.com/projectdiscovery/interactsh",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "go install -v github.com/projectdiscovery/interactsh/cmd/interactsh-client@latest",
+      "usageExample": "interactsh-client -v",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-jadx",
+      "slug": "jadx",
+      "name": "JADX",
+      "category": "Mobile/Reverse",
+      "tags": [
+        "Android",
+        "APK",
+        "Decompiler"
+      ],
+      "description": "Dex to Java decompiler dengan GUI & CLI untuk menganalisis source code APK Android, mencari hardcoded API key, dan exported components.",
+      "officialUrl": "https://github.com/skylot/jadx",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "brew install jadx  # atau download rilis GitHub skylot/jadx",
+      "usageExample": "jadx -d out_src/ target.apk",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-pwntools",
+      "slug": "pwntools",
+      "name": "Pwntools",
+      "category": "Exploit",
+      "tags": [
+        "CTF",
+        "Pwn",
+        "ROP",
+        "Binary"
+      ],
+      "description": "Framework eksploitasi Python standar industri untuk lomba CTF Pwn, pengembangan shellcode, ROP chain otomatis, dan ELF/GDB scripting.",
+      "officialUrl": "https://github.com/Gallopsled/pwntools",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "pip install pwntools",
+      "usageExample": "python3 -c 'from pwn import *; p = remote(\"ctf.host\", 1337); p.interactive()'",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-seclists",
+      "slug": "seclists",
+      "name": "SecLists",
+      "category": "Fuzzing",
+      "tags": [
+        "Wordlists",
+        "Payloads",
+        "Fuzzing"
+      ],
+      "description": "Koleksi wordlist terlengkap untuk security tester: username, password, URL discovery, subdomain, fuzzing payload, dan sensitive data patterns.",
+      "officialUrl": "https://github.com/danielmiessler/SecLists",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "git clone --depth 1 https://github.com/danielmiessler/SecLists.git",
+      "usageExample": "ffuf -u https://target.com/FUZZ -w SecLists/Discovery/Web-Content/raft-medium-directories.txt",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-slither",
+      "slug": "slither",
+      "name": "Slither",
+      "category": "Web3",
+      "tags": [
+        "Web3",
+        "Solidity",
+        "Smart Contract",
+        "Audit"
+      ],
+      "description": "Static analysis framework untuk Smart Contract Solidity buatan Trail of Bits guna mendeteksi reentrancy, access control, dan accounting bugs.",
+      "officialUrl": "https://github.com/crytic/slither",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "pip install slither-analyzer",
+      "usageExample": "slither . --detect reentrancy-eth,arbitrary-send-eth",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-trufflehog",
+      "slug": "trufflehog",
+      "name": "TruffleHog",
+      "category": "Scanner",
+      "tags": [
+        "Secrets",
+        "Git",
+        "Leak"
+      ],
+      "description": "Secret scanner dengan verifikasi live credential otomatis di repository Git, S3 buckets, Docker images, dan filesystem.",
+      "officialUrl": "https://github.com/trufflesecurity/trufflehog",
+      "directoryUrl": "",
+      "imageUrl": "",
+      "installCmd": "brew install trufflehog  # atau docker run trufflesecurity/trufflehog",
+      "usageExample": "trufflehog git https://github.com/org/repo --only-verified",
+      "source": "Curated Arsenal"
+    },
+    {
+      "id": "tool-commix",
+      "slug": "commix",
+      "name": "commix",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "Commix is an open source penetration testing tool that automates the detection and exploitation of command injection vulnerabilities. Use this tool only on systems you own or have explicit permission to test. Commix (short for [comm]and [i]njection e[x]ploiter) is an open source penetration testing tool, written by ), that automates the detection and exploitation of command injection vulnerabilities.",
+      "officialUrl": "https://github.com/stasinopoulos",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/commix",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/commix.b41738d7.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-corsy",
+      "slug": "corsy",
+      "name": "Corsy",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "Corsy is a lightweight program that scans for all known misconfigurations in CORS implementations. Use this tool only on systems you own or have explicit permission to test. Corsy is a lightweight program that scans for all known misconfigurations in CORS implementations. Sourcemapper is a bit of golang to parse a sourcemap, as generated by webpack or similar, and spit out the original JavaScript files.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/corsy",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/corsy",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/corsy.dface5d4.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-default-credentials",
+      "slug": "default-credentials",
+      "name": "Default Credentials",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "One place for all the default credentials to assist the Blue/Red teamers identifying devices with default password. Use this tool only on systems you own or have explicit permission to test. One place for all the default credentials to assist pentesters/blue Teamers during engagements, featuring default login/password details for various products sourced from multiple references.",
+      "officialUrl": "https://github.com/ztgrace/changeme",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/default-credentials",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/default-credentials.e7a0beab.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-dirsearch",
+      "slug": "dirsearch",
+      "name": "dirsearch",
+      "category": "Fuzzing",
+      "tags": [
+        "Fuzzing",
+        "BugBountyDirectory"
+      ],
+      "description": "dirsearch is an open-source command-line tool designed to brute force directories and files in webservers. Use this tool only on systems you own or have explicit permission to test. As a feature-rich tool, dirsearch gives users the opportunity to perform a complex web content discovering, with many vectors for the wordlist, high accuracy, impressive performance, advanced connection/request settings, modern brute-forc",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/dirsearch",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/dirsearch",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/dirsearch.33977d38.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-dnsreaper",
+      "slug": "dnsreaper",
+      "name": "dnsReaper",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory"
+      ],
+      "description": "DNS Reaper is yet another sub-domain takeover tool, but with an emphasis on accuracy, speed and the number of signatures in our arsenal. Use this tool only on systems you own or have explicit permission to test. DNS Reaper is subdomain takeover tool for attackers, bug bounty hunters and the blue team It can scan around 50 subdomains per second, testing each one with over 50 takeover signatures. This means most organi",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/dnsreaper",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/dnsreaper",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/dnsreaper.851c4d57.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-dotdotpwn",
+      "slug": "dotdotpwn",
+      "name": "DotDotPwn",
+      "category": "Fuzzing",
+      "tags": [
+        "Fuzzing",
+        "BugBountyDirectory"
+      ],
+      "description": "DotDotPwn is a very flexible intelligent fuzzer to discover traversal directory vulnerabilities written in perl. Use this tool only on systems you own or have explicit permission to test. DotDotPwn is a very flexible intelligent fuzzer to discover traversal directory vulnerabilities in software such as HTTP/FTP/TFTP servers, Web platforms such as CMSs, ERPs, Blogs, etc.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/dotdotpwn",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/dotdotpwn",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/dotdotpwn.798b9f84.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-eyewitness",
+      "slug": "eyewitness",
+      "name": "EyeWitness",
+      "category": "Scanner",
+      "tags": [
+        "Scanner",
+        "BugBountyDirectory"
+      ],
+      "description": "EyeWitness is designed to take screenshots of websites, provide some server header info, and identify default credentials if possible. Use this tool only on systems you own or have explicit permission to test. EyeWitness is designed to take screenshots of websites provide some server header info, and identify default credentials if known. EyeWitness is designed to run on Kali Linux. It will auto detect the file you g",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/eyewitness",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/eyewitness",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/eyewitness.38ddaf63.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-fofa",
+      "slug": "fofa",
+      "name": "FOFA",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory",
+        "Network"
+      ],
+      "description": "FOFA is a search engine that helps researchers match network assets, such as vulnerability impact range analysis, application distribution statistics and more. Use this tool only on systems you own or have explicit permission to test. FOFA is a search engine for global cyberspace mapping belonging to Beijing Huashun Xin'an Technology Co., Ltd.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/fofa",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/fofa",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/fofa.8fc96eac.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-getallurls-(gau)",
+      "slug": "getallurls-(gau)",
+      "name": "getallurls (gau)",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory"
+      ],
+      "description": "Fetch known URLs from AlienVault's Open Threat Exchange, the Wayback Machine, and Common Crawl. Use this tool only on systems you own or have explicit permission to test. getallurls (gau) fetches known URLs from AlienVault's , the Wayback Machine, Common Crawl, and URLScan for any given domain. Inspired by Tomnomnom's subfinder is a subdomain discovery tool that returns valid subdomains for websites, using passive on",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/getallurls-(gau)",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/getallurls-(gau)",
+      "imageUrl": "https://res.cloudinary.com/dmcdxwicd/image/upload//v1759756913/gau_qvxv08.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-ghauri",
+      "slug": "ghauri",
+      "name": "Ghauri",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "Ghauri is an advanced cross-platform tool that automates the process of detecting and exploiting SQL injection security flaws. Use this tool only on systems you own or have explicit permission to test. An advanced cross-platform tool that automates the process of detecting and exploiting SQL injection security flaws. Ghauri operates both in a browser-like manner and with its own unique methods, automatically switchin",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/ghauri",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/ghauri",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/ghauri.521578ed.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-gitleaks",
+      "slug": "gitleaks",
+      "name": "Gitleaks",
+      "category": "Scanner",
+      "tags": [
+        "Scanner",
+        "BugBountyDirectory"
+      ],
+      "description": "Gitleaks is a tool for detecting secrets like passwords, API keys, and tokens in git repos, files, and whatever else you wanna throw at it via stdin. Use this tool only on systems you own or have explicit permission to test. Gitleaks is a tool for detecting secrets like passwords, API keys, and tokens in git repos, files, and whatever else you wanna throw at it via stdin.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/gitleaks",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/gitleaks",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/gitleaks.737f5f3b.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-gobuster",
+      "slug": "gobuster",
+      "name": "Gobuster",
+      "category": "Fuzzing",
+      "tags": [
+        "Fuzzing",
+        "BugBountyDirectory"
+      ],
+      "description": "Gobuster is a open-source, high-performance directory/file, DNS and virtual host brute-forcing tool written in Go. Use this tool only on systems you own or have explicit permission to test. Gobuster is a tool used to brute-force: URIs (directories and files) in web sites, DNS subdomains (with wildcard support), Virtual Host names on target web servers, Open Amazon S3 buckets, Open Google Cloud buckets and TFTP server",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/gobuster",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/gobuster",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/gobuster.2e6d3d58.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-gopherus",
+      "slug": "gopherus",
+      "name": "Gopherus",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "Gopherus is a tool that generates gopher link for exploiting SSRF and gaining RCE in various servers. Use this tool only on systems you own or have explicit permission to test. If you know a place which is SSRF vulnerable then, this tool will help you to generate Gopher payload for exploiting SSRF (Server Side Request Forgery) and gaining RCE (Remote Code Execution). And also it will help you to get the Reverse shell",
+      "officialUrl": "https://spyclub.tech/2018/08/14/2018-08-14-blog-on-gopherus",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/gopherus",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/gopherus.ff54cf7b.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-graphqlmap",
+      "slug": "graphqlmap",
+      "name": "GraphQLmap",
+      "category": "Fuzzing",
+      "tags": [
+        "Fuzzing",
+        "BugBountyDirectory"
+      ],
+      "description": "GraphQLmap is a scripting engine to interact with a graphql endpoint for pentesting purposes. Use this tool only on systems you own or have explicit permission to test. GraphQLmap is a powerful tool that automates common attacks on GraphQL endpoints, including schema enumeration and fuzzing for injection vulnerabilities. Photon is an open-source, incredibly fast and flexible crawler designed for open source intellige",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/graphqlmap",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/graphqlmap",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/graphqlmap.1592d0e7.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-hydra",
+      "slug": "hydra",
+      "name": "Hydra",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "Hydra is a parallelized login cracker which supports numerous protocols to attack. It is very fast and flexible. Use this tool only on systems you own or have explicit permission to test. Hydra is a parallelized login cracker which supports numerous protocols to attack. It is very fast and flexible, and new modules are easy to add. This tool makes it possible for researchers and security consultants to show how easy ",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/hydra",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/hydra",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/hydra.4b7df3dd.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-inql",
+      "slug": "inql",
+      "name": "InQL",
+      "category": "Proxy",
+      "tags": [
+        "Proxy",
+        "BugBountyDirectory"
+      ],
+      "description": "InQL is a robust, open-source Burp Suite extension for advanced GraphQL testing, offering intuitive vulnerability detection and customizable scans. Use this tool only on systems you own or have explicit permission to test. InQL is a robust, open-source Burp Suite extension for advanced GraphQL testing, offering intuitive vulnerability detection, customizable scans, and seamless Burp integration.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/inql",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/inql",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/inql.b988434e.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-lfi-suite",
+      "slug": "lfi-suite",
+      "name": "LFI Suite",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "LFI Suite is a totally automatic tool able to scan and exploit Local File Inclusion vulnerabilities using many different methods of attack Use this tool only on systems you own or have explicit permission to test. LFI Suite is a totally automatic tool able to scan and exploit Local File Inclusion vulnerabilities using many different methods of attack",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/lfi-suite",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/lfi-suite",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/lfisuite.a736815a.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-liffy",
+      "slug": "liffy",
+      "name": "Liffy",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "A powerful Python tool for Local File Inclusion (LFI) exploitation with advanced features including WAF bypass. Use this tool only on systems you own or have explicit permission to test. liffy is a powerful Python tool for Local File Inclusion (LFI) exploitation with advanced features including WAF bypass, encoding techniques, and comprehensive vulnerability detection.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/liffy",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/liffy",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/liffy.d95c6500.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-linkfinder",
+      "slug": "linkfinder",
+      "name": "LinkFinder",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "LinkFinder is a open-source python script that finds endpoints in JavaScript files. Use this tool only on systems you own or have explicit permission to test. LinkFinder is a python script written to discover endpoints and their parameters in JavaScript files. This way penetration testers and bug hunters are able to gather new, hidden endpoints on the websites they are testing. Resulting in new testing ground, possib",
+      "officialUrl": "https://twitter.com/karel_origin",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/linkfinder",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/linkfinder.2862d60a.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-masscan",
+      "slug": "masscan",
+      "name": "MASSCAN",
+      "category": "Network",
+      "tags": [
+        "Network",
+        "BugBountyDirectory",
+        "Scanner"
+      ],
+      "description": "MASSCAN can scan the entire Internet in under 5 minutes, transmitting 10 million packets per second, from a single machine. Use this tool only on systems you own or have explicit permission to test. This is an Internet-scale port scanner. It can scan the entire Internet in under 5 minutes, transmitting 10 million packets per second, from a single machine.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/masscan",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/masscan",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/masscan.f6a9a4ca.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-nosey-parker",
+      "slug": "nosey-parker",
+      "name": "Nosey Parker",
+      "category": "Scanner",
+      "tags": [
+        "Scanner",
+        "BugBountyDirectory"
+      ],
+      "description": "Nosey Parker is a command-line tool that finds secrets and sensitive information in textual data and Git history. Use this tool only on systems you own or have explicit permission to test. Nosey Parker is a CLI tool that finds secrets and sensitive information in textual data. It is essentially a special-purpose grep-like tool for detection of secrets.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/nosey-parker",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/nosey-parker",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/noseyparker.3ebb8111.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-nosqlmap",
+      "slug": "nosqlmap",
+      "name": "NoSQLMap",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "NoSQLMap is an open-source tool that automates NoSQL database enumeration and web application exploitation tool. Use this tool only on systems you own or have explicit permission to test. NoSQLMap is an open source Python tool designed to audit for as well as automate injection attacks and exploit default configuration weaknesses in NoSQL databases and web applications using NoSQL in order to disclose or clone data f",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/nosqlmap",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/nosqlmap",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/nosqlmap.834ee025.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-oralyzer",
+      "slug": "oralyzer",
+      "name": "Oralyzer",
+      "category": "Fuzzing",
+      "tags": [
+        "Fuzzing",
+        "BugBountyDirectory"
+      ],
+      "description": "Oralyzer is a simple python script that probes for Open Redirection vulnerability in a website. Use this tool only on systems you own or have explicit permission to test. Oralyzer, a simple python script that probes for Open Redirection vulnerability in a website. It does that by fuzzing the URL that is provided in the input. Also, Oralyzer has its own module to fetch URLs from web.archive.org, it then separates the ",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/oralyzer",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/oralyzer",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/oralyzer.3240c4bd.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-osmedeus",
+      "slug": "osmedeus",
+      "name": "Osmedeus",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory"
+      ],
+      "description": "Osmedeus is a Workflow Engine for Offensive Security that allows you to build and run a reconnaissance system on a wide range of targets. Use this tool only on systems you own or have explicit permission to test. Osmedeus is a Workflow Engine for Offensive Security. It was designed to build a foundation with the capability and flexibility that allows you to build your own reconnaissance system and run it on a large n",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/osmedeus",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/osmedeus",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/osmedeus.052b76b7.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-photon",
+      "slug": "photon",
+      "name": "Photon",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory",
+        "OSINT"
+      ],
+      "description": "Photon is an open-source, incredibly fast and flexible crawler designed for open source intelligence (OSINT). Use this tool only on systems you own or have explicit permission to test. Photon is a web crawler written in python which aims at flexible data extraction. It can be used to extract website accounts, secret keys such as API keys, endpoints from JS files, emails, strings based on custom regex pattern etc.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/photon",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/photon",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/photon.113020ed.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-react2shell-scanner",
+      "slug": "react2shell-scanner",
+      "name": "react2shell scanner",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "A High Fidelity Detection Mechanism for RSC/Next.js RCE (CVE-2025-55182 & CVE-2025-66478) Use this tool only on systems you own or have explicit permission to test. A command-line tool for detecting CVE-2025-55182 and CVE-2025-66478 in Next.js applications using React Server Components. For technical details on the vulnerability and detection methodology, see our blog post -",
+      "officialUrl": "https://slcyber.io/research-center/high-fidelity-detection-mechanism-for-rsc-next-js-rce-cve-2025-55182-cve-2025-66478",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/react2shell-scanner",
+      "imageUrl": "https://avatars.githubusercontent.com/u/35264812?s=48&v=4",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-retire.js",
+      "slug": "retire.js",
+      "name": "Retire.js",
+      "category": "Scanner",
+      "tags": [
+        "Scanner",
+        "BugBountyDirectory"
+      ],
+      "description": "A scanner detecting the use of JavaScript libraries with known vulnerabilities. Can also generate an SBOM of the libraries it finds. Use this tool only on systems you own or have explicit permission to test. There is a plethora of JavaScript libraries for use on the Web and in Node.JS apps out there. This greatly simplifies development,but we need to stay up-to-date on security fixes. \"Using Components with Known Vul",
+      "officialUrl": "https://github.com/RetireJS/retire.js/tree/master/node",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/retire.js",
+      "imageUrl": "https://res.cloudinary.com/dmcdxwicd/image/upload//v1759591188/retirejs_ytb3jh.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-s3scanner",
+      "slug": "s3scanner",
+      "name": "S3Scanner",
+      "category": "Fuzzing",
+      "tags": [
+        "Fuzzing",
+        "BugBountyDirectory",
+        "Exploit"
+      ],
+      "description": "A tool to scan misconfigured S3 buckets in AWS or other cloud providers. Use this tool only on systems you own or have explicit permission to test. A tool to scan misconfigured S3 buckets in AWS or other cloud providers. It is a simple tool that can be used to scan for misconfigured S3 buckets in AWS or other cloud providers. SSRFmap is an open-source automatic SSRF fuzzer and exploitation tool.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/s3scanner",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/s3scanner",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/s3scanner.2c45e087.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-shodan",
+      "slug": "shodan",
+      "name": "Shodan",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory"
+      ],
+      "description": "Shodan is a search engine that lets users search for various types of servers (webcams, routers, servers, etc.) connected to the internet. Use this tool only on systems you own or have explicit permission to test. Shodan is a search engine that lets users search for various types of servers (webcams, routers, servers, etc.) connected to the internet using a variety of filters.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/shodan",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/shodan",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/shodan.426ea037.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-smap",
+      "slug": "smap",
+      "name": "Smap",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory",
+        "Scanner"
+      ],
+      "description": "Smap is a port scanner and a drop-in replacement for Nmap powered by shodan.io's free API. Use this tool only on systems you own or have explicit permission to test. Smap is a port scanner built with shodan.io's free API. It takes same command line arguments as Nmap and produces the same output which makes it a drop-in replacament for Nmap.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/smap",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/smap",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/smap.d1d8d684.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-sn1per",
+      "slug": "sn1per",
+      "name": "Sn1per",
+      "category": "Misc",
+      "tags": [
+        "Misc",
+        "BugBountyDirectory"
+      ],
+      "description": "Sn1per is a next-generation information gathering tool that provides automated, deep, and continuous security for organizations of all sizes. Use this tool only on systems you own or have explicit permission to test. Sn1per is a next-generation information gathering tool that provides automated, deep, and continuous security for organizations of all sizes.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/sn1per",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/sn1per",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/sn1per.e095f7f2.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-sourcemapper",
+      "slug": "sourcemapper",
+      "name": "Sourcemapper",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "Sourcemapper is a bit of golang to parse a sourcemap, as generated by webpack or similar, and spit out the original JavaScript files. Use this tool only on systems you own or have explicit permission to test. Sourcemapper is a bit of golang to parse a sourcemap, as generated by webpack or similar, and spit out the original JavaScript files, recreating the source tree based on the file paths in the sourcemap.",
+      "officialUrl": "https://pulsesecurity.co.nz/articles/javascript-from-sourcemaps",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/sourcemapper",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/sourcemapper.5185cdca.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-ssrfmap",
+      "slug": "ssrfmap",
+      "name": "SSRFmap",
+      "category": "Proxy",
+      "tags": [
+        "Proxy",
+        "BugBountyDirectory",
+        "Exploit"
+      ],
+      "description": "SSRFmap is an open-source automatic SSRF fuzzer and exploitation tool. Use this tool only on systems you own or have explicit permission to test. SSRF are often used to leverage actions on other services, this framework aims to find and exploit these services easily. SSRFmap takes a Burp request file as input and a parameter to fuzz. Fetch all the URLs that the Wayback Machine knows about for a domain.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/ssrfmap",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/ssrfmap",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/ssrfmap.1592d0e7.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-sstimap",
+      "slug": "sstimap",
+      "name": "SSTImap",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "SSTImap is a penetration testing software that can check websites for Code Injection and Server-Side Template Injection vulnerabilities. Use this tool only on systems you own or have explicit permission to test. SSTImap is a penetration testing software that can check websites for Code Injection and Server-Side Template Injection vulnerabilities and exploit them, giving access to the operating system itself.",
+      "officialUrl": "https://github.com/epinna/tplmap",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/sstimap",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/sstimap.9991c832.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-whatweb",
+      "slug": "whatweb",
+      "name": "WhatWeb",
+      "category": "Misc",
+      "tags": [
+        "Misc",
+        "BugBountyDirectory"
+      ],
+      "description": "WhatWeb identifies websites. Its goal is to answer the question, 'What is that Website?' Use this tool only on systems you own or have explicit permission to test. WhatWeb identifies websites. Its goal is to answer the question, \"What is that Website?\". WhatWeb recognises web technologies including content management systems (CMS), blogging platforms, statistic/analytics packages, JavaScript libraries, web servers, a",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/whatweb",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/whatweb",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/whatweb.9ba9b5d6.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-wpscan",
+      "slug": "wpscan",
+      "name": "WPScan",
+      "category": "Scanner",
+      "tags": [
+        "Scanner",
+        "BugBountyDirectory"
+      ],
+      "description": "WPScan scans remote WordPress installations to find security issues. Use this tool only on systems you own or have explicit permission to test. The WPScan CLI tool is a black box WordPress security scanner written for security professionals and WordPress site maintainers to test the security of their sites. The WPScan CLI tool uses our database of 43,472 WordPress vulnerabilities.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/wpscan",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/wpscan",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/wpscan.6a674c9a.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-xsrfprobe",
+      "slug": "xsrfprobe",
+      "name": "XSRFProbe",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "XSRFProbe is a open-source, Cross Site Request Forgery (CSRF) Audit and Exploitation Toolkit. Use this tool only on systems you own or have explicit permission to test. (CSRF/XSRF) Audit and Exploitation Toolkit. Equipped with a powerful crawling engine and numerous systematic checks, it is able to detect most cases of CSRF vulnerabilities, their related bypasses and futher generate (maliciously) exploitable proof of",
+      "officialUrl": "https://www.owasp.org/index.php/Cross-Site_Request_Forgery_(CSRF)",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/xsrfprobe",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/xsrfprobe.bc9a4133.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-xsstrike",
+      "slug": "xsstrike",
+      "name": "XSStrike",
+      "category": "Fuzzing",
+      "tags": [
+        "Fuzzing",
+        "BugBountyDirectory"
+      ],
+      "description": "XSStrike is a Cross Site Scripting detection suite equipped with four hand written parsers, an intelligent payload generator, a powerful fuzzing engine and an incredibly fast crawler. Use this tool only on systems you own or have explicit permission to test. Instead of injecting payloads and checking it works like all the other tools do, XSStrike analyses the response with multiple parsers and then crafts payloads th",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/xsstrike",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/xsstrike",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/xsstrike.9b4da72f.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-xxeinjector",
+      "slug": "xxeinjector",
+      "name": "XXEinjector",
+      "category": "Exploit",
+      "tags": [
+        "Exploit",
+        "BugBountyDirectory"
+      ],
+      "description": "A Tool for automatic exploitation of XXE vulnerability using direct and different out of band methods. Use this tool only on systems you own or have explicit permission to test. XXEinjector automates retrieving files using direct and out of band methods. Directory listing only works in Java applications. Bruteforcing method needs to be used for other applications.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/xxeinjector",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/xxeinjector",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/xxeinjector.ee311b31.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-zap",
+      "slug": "zap",
+      "name": "ZAP",
+      "category": "Proxy",
+      "tags": [
+        "Proxy",
+        "BugBountyDirectory",
+        "Scanner"
+      ],
+      "description": "Zed Attack Proxy (ZAP) by Checkmarx is a free, open-source and world's most widely used penetration testing tool. Use this tool only on systems you own or have explicit permission to test. The Zed Attack Proxy (ZAP) by Checkmarx is the world's most widely used web app scanner. It is free and open source. A community based GitHub Top 1000 project that anyone can contribute to.",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/zap",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/zap",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/zaproxy.ead652b2.png",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    },
+    {
+      "id": "tool-zoomeye",
+      "slug": "zoomeye",
+      "name": "ZoomEye",
+      "category": "Recon",
+      "tags": [
+        "Recon",
+        "BugBountyDirectory"
+      ],
+      "description": "ZoomEye is a cyberspace search engine for IPs, domains, internet asset discovery, and exposure analysis of servers, routers, and webcams. Use this tool only on systems you own or have explicit permission to test. ZoomEye is an advanced cyberspace search engine developed and maintained by KnownSec Hong Kong. As a leader in the field of cybersecurity, ZoomEye is dedicated to mapping the global cyberspace, offering in-d",
+      "officialUrl": "https://www.bugbountydirectory.com/tools/zoomeye",
+      "directoryUrl": "https://www.bugbountydirectory.com/tools/zoomeye",
+      "imageUrl": "https://www.bugbountydirectory.com/_next/static/media/zoomeye.64d2f5b5.jpg",
+      "installCmd": "",
+      "usageExample": "",
+      "source": "BugBountyDirectory"
+    }
+  ]
+}

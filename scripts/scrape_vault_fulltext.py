@@ -63,7 +63,24 @@ BLOCK_TAGS = {
     "div",
     "section",
     "article",
+    "img",
+    "picture",
 }
+
+BAD_IMG_SUBSTRINGS = (
+    "gravatar.com",
+    "avatar",
+    "emoji",
+    "pixel",
+    "analytics",
+    "doubleclick",
+    "shields.io",
+    "badge",
+    "favicon",
+    "1x1",
+    "spinner",
+    "ads",
+)
 
 NOISE_CLASS_RE = re.compile(
     r"(comment|sidebar|related|share|social|newsletter|cookie|menu|nav|breadcrumb|author-bio|pagination|footer|header)",
@@ -216,7 +233,36 @@ def detect_code_lang(tag: Tag, code_str: str) -> str:
     return "code"
 
 
-def html_to_blocks(container: Tag) -> list[dict]:
+def extract_img_block(img_tag: Tag, base_url: str = "", caption: str = "") -> dict | None:
+    raw = (
+        img_tag.get("data-src")
+        or img_tag.get("data-lazy-src")
+        or img_tag.get("data-original")
+        or img_tag.get("src")
+        or ""
+    ).strip()
+    if not raw and img_tag.get("srcset"):
+        raw = str(img_tag.get("srcset")).split(",")[0].strip().split(" ")[0].strip()
+    if not raw or raw.startswith(("data:", "blob:", "javascript:")):
+        return None
+    full_url = urllib.parse.urljoin(base_url, raw) if base_url else raw
+    if not full_url.startswith(("http://", "https://")):
+        return None
+    low = full_url.lower()
+    if low.endswith(".svg") or any(b in low for b in BAD_IMG_SUBSTRINGS):
+        return None
+    try:
+        w = int(re.sub(r"[^\d]", "", str(img_tag.get("width") or "")) or "0")
+        h = int(re.sub(r"[^\d]", "", str(img_tag.get("height") or "")) or "0")
+        if (0 < w < 80) or (0 < h < 50):
+            return None
+    except ValueError:
+        pass
+    alt = (img_tag.get("alt") or "").strip()[:180]
+    return {"type": "image", "src": full_url, "alt": alt, "caption": caption.strip()[:220]}
+
+
+def html_to_blocks(container: Tag, base_url: str = "") -> list[dict]:
     blocks: list[dict] = []
     pending = []
 
@@ -255,6 +301,16 @@ def html_to_blocks(container: Tag) -> list[dict]:
             inlines = merge_inlines(parse_inlines(child.children))
             if inlines:
                 blocks.append({"type": "paragraph", "inlines": inlines})
+            for img in child.find_all("img"):
+                ib = extract_img_block(img, base_url)
+                if ib:
+                    blocks.append(ib)
+        elif name in ("img", "picture"):
+            img = child if name == "img" else child.find("img")
+            if img:
+                ib = extract_img_block(img, base_url)
+                if ib:
+                    blocks.append(ib)
         elif name == "pre":
             for g in child.find_all(class_=re.compile(r"gutter|line-numbers|lineno")):
                 g.decompose()
@@ -271,19 +327,25 @@ def html_to_blocks(container: Tag) -> list[dict]:
                     blocks.append({"type": "code", "language": detect_code_lang(pre, code_txt), "code": code_txt})
             else:
                 fc = child.find("figcaption")
-                if fc:
-                    cap = fc.get_text(" ", strip=True)
-                    if cap:
-                        blocks.append({"type": "paragraph", "inlines": [{"t": "em", "c": [{"t": "text", "v": cap}]}]})
+                cap = fc.get_text(" ", strip=True) if fc else ""
+                imgs = child.find_all("img")
+                emitted_img = False
+                for idx_i, img in enumerate(imgs):
+                    ib = extract_img_block(img, base_url, cap if idx_i == 0 else "")
+                    if ib:
+                        blocks.append(ib)
+                        emitted_img = True
+                if cap and not emitted_img:
+                    blocks.append({"type": "paragraph", "inlines": [{"t": "em", "c": [{"t": "text", "v": cap}]}]})
         elif name == "blockquote":
-            inner = html_to_blocks(child)
+            inner = html_to_blocks(child, base_url)
             if inner:
                 blocks.append({"type": "blockquote", "blocks": inner})
         elif name in ("ul", "ol"):
             ordered = name == "ol"
             items = []
             for li in child.find_all("li", recursive=False):
-                li_b = html_to_blocks(li)
+                li_b = html_to_blocks(li, base_url)
                 if li_b:
                     items.append(li_b)
             if items:
@@ -316,7 +378,7 @@ def html_to_blocks(container: Tag) -> list[dict]:
                 if code_txt:
                     blocks.append({"type": "code", "language": detect_code_lang(child, code_txt), "code": code_txt})
             else:
-                blocks.extend(html_to_blocks(child))
+                blocks.extend(html_to_blocks(child, base_url))
 
     flush()
     return blocks
@@ -365,7 +427,7 @@ def summarize_blocks(blocks: list[dict]) -> tuple[str, int, int, int]:
     return excerpt, code_count, read_mins, char_count
 
 
-def parse_article_html(raw_html: str) -> list[dict]:
+def parse_article_html(raw_html: str, base_url: str = "") -> list[dict]:
     soup = BeautifulSoup(raw_html, "html.parser")
     for el in soup.find_all(attrs={"data-cfemail": True}):
         el.replace_with(NavigableString(decode_cfemail(el["data-cfemail"])))
@@ -388,7 +450,7 @@ def parse_article_html(raw_html: str) -> list[dict]:
         or soup.body
         or soup
     )
-    return html_to_blocks(container)
+    return html_to_blocks(container, base_url)
 
 
 def part_a_hackerone(lampung: list[dict], hackerone: list[dict]) -> tuple[int, int]:
@@ -530,7 +592,7 @@ def scrape_single_record(rec: dict) -> tuple[dict, dict | None]:
     if not raw or len(raw) < 600:
         return rec, None
 
-    blocks = parse_article_html(raw)
+    blocks = parse_article_html(raw, url)
     if len(blocks) < 3:
         return rec, None
 
@@ -538,6 +600,7 @@ def scrape_single_record(rec: dict) -> tuple[dict, dict | None]:
     if char_count < 500:
         return rec, None
 
+    img_srcs = [b["src"] for b in blocks if b.get("type") == "image"]
     shard_idx = zlib.crc32(rec["id"].encode("utf-8")) % 20
     article_obj = {
         "id": rec["id"],
@@ -555,6 +618,8 @@ def scrape_single_record(rec: dict) -> tuple[dict, dict | None]:
         "details": rec.get("details"),
         "readingMinutes": read_mins,
         "codeCount": code_count,
+        "imageCount": len(img_srcs),
+        "coverImage": img_srcs[0] if img_srcs else "",
         "excerpt": excerpt,
         "blocks": blocks,
     }
@@ -613,6 +678,8 @@ def part_b_open_blogs(lampung: list[dict], target_articles: int = 450, max_attem
                     rec["hasFullArticle"] = True
                     rec["articleShard"] = s_idx
                     rec["codeCount"] = art["codeCount"]
+                    rec["imageCount"] = art.get("imageCount", 0)
+                    rec["coverImage"] = art.get("coverImage", "")
                     rec["readingMinutes"] = art["readingMinutes"]
                     rec["excerpt"] = art["excerpt"]
                     accepted += 1
@@ -628,36 +695,34 @@ def part_b_open_blogs(lampung: list[dict], target_articles: int = 450, max_attem
 
 
 def main() -> None:
+    import sys
+
+    blogs_only = "--blogs-only" in sys.argv
     lampung_path = VAULT_DIR / "lampungcysec.json"
+    pentester_path = VAULT_DIR / "pentesterland.json"
     hackerone_path = VAULT_DIR / "hackerone.json"
     manifest_path = VAULT_DIR / "manifest.json"
 
     lampung = json.loads(lampung_path.read_text(encoding="utf-8"))
+    pentester = json.loads(pentester_path.read_text(encoding="utf-8"))
     hackerone = json.loads(hackerone_path.read_text(encoding="utf-8"))
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
-    local_h1_count, _ = part_a_hackerone(lampung, hackerone)
-    lampung_full_blogs = part_b_open_blogs(lampung, target_articles=450, max_attempts=900)
+    if not blogs_only:
+        local_h1_count, _ = part_a_hackerone(lampung, hackerone)
+    else:
+        local_h1_count = int(manifest.get("localReportWriteupCount", 0))
 
-    lampung_h1_local = sum(1 for r in lampung if r.get("hasLocalWriteup"))
-    lampung_total_full = lampung_full_blogs + lampung_h1_local
+    # Pool eligible open blog records from BOTH lampungcysec + pentesterland to reach ~850 full visual writeups!
+    combined_blog_pool = lampung + [r for r in pentester if not r.get("hasLocalWriteup")]
+    lampung_full_blogs = part_b_open_blogs(combined_blog_pool, target_articles=850, max_attempts=1700)
 
     lampung_path.write_text(json.dumps(lampung, ensure_ascii=False), encoding="utf-8")
-    hackerone_path.write_text(json.dumps(hackerone, ensure_ascii=False), encoding="utf-8")
+    pentester_path.write_text(json.dumps(pentester, ensure_ascii=False), encoding="utf-8")
+    if not blogs_only:
+        hackerone_path.write_text(json.dumps(hackerone, ensure_ascii=False), encoding="utf-8")
 
-    lab_count = int(manifest.get("labArticleCount", 0))
-    payload_count = int(manifest.get("payloadPassageCount", 0))
-    manifest["localReportWriteupCount"] = local_h1_count
-    manifest["lampungFullCount"] = lampung_full_blogs
-    manifest["fullOfflineCount"] = lab_count + local_h1_count + lampung_full_blogs + payload_count
-
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    print(
-        f"\nALL DONE! LampungCySec Full In-App={lampung_total_full} "
-        f"({lampung_full_blogs} blogs + {lampung_h1_local} H1 reports) | "
-        f"Total Local H1={local_h1_count} | Total Offline Full={manifest['fullOfflineCount']}"
-    )
+    print(f"\nALL DONE! Full visual blog articles saved across 20 shards: {lampung_full_blogs}")
 
 
 if __name__ == "__main__":

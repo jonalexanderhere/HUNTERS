@@ -22,7 +22,7 @@ REPOS = [
         "team": "TCP1P",
         "defaultEvent": "TCP1P CTF 2023",
         "defaultYear": 2023,
-        "limit": 160,
+        "limit": 260,
     },
     {
         "owner": "DownUnderCTF",
@@ -40,7 +40,7 @@ REPOS = [
         "team": "p4-team",
         "defaultEvent": "p4-team CTF",
         "defaultYear": 2022,
-        "limit": 180,
+        "limit": 420,
     },
     {
         "owner": "perfectblue",
@@ -49,7 +49,7 @@ REPOS = [
         "team": "perfectblue",
         "defaultEvent": "perfectblue CTF",
         "defaultYear": 2023,
-        "limit": 150,
+        "limit": 202,
     },
 ]
 
@@ -349,6 +349,17 @@ def scrape_all_ctf():
         category = normalize_category(rel_path, fm.get("category", ""), body_clean)
         author = fm.get("author") or cfg["team"]
         code_count = len(re.findall(r"```", body_clean)) // 2
+        img_urls = [
+            m[0] or m[1]
+            for m in re.findall(
+                r"!\[[^\]]*\]\((https?://[^\)\s]+)\)|<img[^>]+src=[\"'](https?://[^\"']+)[\"']",
+                body_clean,
+                flags=re.I,
+            )
+            if not any(bad in (m[0] or m[1]).lower() for bad in ("shields.io", "badge", ".svg", "gravatar"))
+        ]
+        cover_image = img_urls[0] if img_urls else ""
+        image_count = len(img_urls)
         reading_minutes = max(2, round(len(words) / 180))
         excerpt = extract_excerpt(body_clean)
 
@@ -388,6 +399,8 @@ def scrape_all_ctf():
             "path": rel_path,
             "readingMinutes": reading_minutes,
             "codeCount": code_count,
+            "imageCount": image_count,
+            "coverImage": cover_image,
             "tags": tags,
             "markdown": body_clean,
         }
@@ -405,13 +418,15 @@ def scrape_all_ctf():
             "url": github_url,
             "date": date_str,
             "year": year,
-            "upvotes": code_count * 10 + min(reading_minutes, 20),
+            "upvotes": code_count * 10 + min(reading_minutes, 20) + (15 if image_count > 0 else 0),
             "tags": tags,
             "hasFullCtf": True,
             "ctfShard": shard_idx,
             "ctfEvent": ctf_event,
             "readingMinutes": reading_minutes,
             "codeCount": code_count,
+            "imageCount": image_count,
+            "coverImage": cover_image,
             "excerpt": excerpt,
         })
 

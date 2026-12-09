@@ -22,10 +22,13 @@ interface ArchiveNavProps {
 }
 
 const PORTAL_TABS: { id: PortalTab; label: string }[] = [
+  { id: 'home', label: 'Home' },
   { id: 'vault', label: 'Write-Ups' },
+  { id: 'tools', label: 'Tools' },
   { id: 'payloads', label: 'Payloads' },
   { id: 'bypasses', label: 'Bypasses' },
-  { id: 'intel', label: 'CVE & Programs' },
+  { id: 'intel', label: 'CVE & Bounty' },
+  { id: 'creator', label: 'Creator' },
 ];
 
 export function ArchiveNav({
@@ -49,7 +52,7 @@ export function ArchiveNav({
             type="button"
             onClick={() => {
               setMenuOpen(false);
-              onSelectTab('vault');
+              onSelectTab('home');
             }}
             className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
           >

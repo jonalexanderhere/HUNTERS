@@ -2,6 +2,7 @@ import hashlib
 import json
 import re
 import time
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -143,10 +144,56 @@ BLOCK_TAGS = {
     "div",
     "section",
     "article",
+    "img",
+    "picture",
 }
 
+BAD_IMG_SUBSTRINGS = (
+    "gravatar.com",
+    "avatar",
+    "emoji",
+    "pixel",
+    "analytics",
+    "doubleclick",
+    "shields.io",
+    "badge",
+    "favicon",
+    "1x1",
+    "spinner",
+    "logo-small",
+)
 
-def html_to_blocks(container: Tag) -> list[dict]:
+
+def extract_img_block(img_tag: Tag, base_url: str = "", caption: str = "") -> dict | None:
+    raw = (
+        img_tag.get("data-src")
+        or img_tag.get("data-lazy-src")
+        or img_tag.get("data-original")
+        or img_tag.get("src")
+        or ""
+    ).strip()
+    if not raw and img_tag.get("srcset"):
+        raw = str(img_tag.get("srcset")).split(",")[0].strip().split(" ")[0].strip()
+    if not raw or raw.startswith(("data:", "blob:", "javascript:")):
+        return None
+    full_url = urllib.parse.urljoin(base_url, raw) if base_url else raw
+    if not full_url.startswith(("http://", "https://")):
+        return None
+    low = full_url.lower()
+    if low.endswith(".svg") or any(b in low for b in BAD_IMG_SUBSTRINGS):
+        return None
+    try:
+        w = int(re.sub(r"[^\d]", "", str(img_tag.get("width") or "")) or "0")
+        h = int(re.sub(r"[^\d]", "", str(img_tag.get("height") or "")) or "0")
+        if (0 < w < 80) or (0 < h < 50):
+            return None
+    except ValueError:
+        pass
+    alt = (img_tag.get("alt") or "").strip()[:180]
+    return {"type": "image", "src": full_url, "alt": alt, "caption": caption.strip()[:220]}
+
+
+def html_to_blocks(container: Tag, base_url: str = "") -> list[dict]:
     blocks: list[dict] = []
     pending = []
 
@@ -185,10 +232,19 @@ def html_to_blocks(container: Tag) -> list[dict]:
                 lvl = min(int(name[1]), 4)
                 blocks.append({"type": "heading", "level": lvl, "text": txt})
         elif name == "p":
-            # Check if paragraph only wraps a code block
             inlines = merge_inlines(parse_inlines(child.children))
             if inlines:
                 blocks.append({"type": "paragraph", "inlines": inlines})
+            for img in child.find_all("img"):
+                ib = extract_img_block(img, base_url)
+                if ib:
+                    blocks.append(ib)
+        elif name in ("img", "picture"):
+            img = child if name == "img" else child.find("img")
+            if img:
+                ib = extract_img_block(img, base_url)
+                if ib:
+                    blocks.append(ib)
         elif name == "pre":
             for g in child.find_all(class_=re.compile(r"gutter|line-numbers|lineno")):
                 g.decompose()
@@ -207,19 +263,25 @@ def html_to_blocks(container: Tag) -> list[dict]:
                     blocks.append({"type": "code", "language": lang, "code": code_txt})
             else:
                 fc = child.find("figcaption")
-                if fc:
-                    cap = fc.get_text(" ", strip=True)
-                    if cap:
-                        blocks.append({"type": "paragraph", "inlines": [{"t": "em", "c": [{"t": "text", "v": cap}]}]})
+                cap = fc.get_text(" ", strip=True) if fc else ""
+                imgs = child.find_all("img")
+                emitted_img = False
+                for idx_i, img in enumerate(imgs):
+                    ib = extract_img_block(img, base_url, cap if idx_i == 0 else "")
+                    if ib:
+                        blocks.append(ib)
+                        emitted_img = True
+                if cap and not emitted_img:
+                    blocks.append({"type": "paragraph", "inlines": [{"t": "em", "c": [{"t": "text", "v": cap}]}]})
         elif name == "blockquote":
-            inner = html_to_blocks(child)
+            inner = html_to_blocks(child, base_url)
             if inner:
                 blocks.append({"type": "blockquote", "blocks": inner})
         elif name in ("ul", "ol"):
             ordered = name == "ol"
             items = []
             for li in child.find_all("li", recursive=False):
-                li_b = html_to_blocks(li)
+                li_b = html_to_blocks(li, base_url)
                 if li_b:
                     items.append(li_b)
             if items:
@@ -253,7 +315,7 @@ def html_to_blocks(container: Tag) -> list[dict]:
                 if code_txt:
                     blocks.append({"type": "code", "language": detect_code_lang(child, code_txt), "code": code_txt})
             else:
-                blocks.extend(html_to_blocks(child))
+                blocks.extend(html_to_blocks(child, base_url))
 
     flush()
     return blocks
@@ -506,10 +568,11 @@ def build_article_objects(source_name: str, source_badge: str, raw_items: list[t
         seen_urls.add(key)
 
         soup = BeautifulSoup(html_body, "html.parser")
-        blocks = html_to_blocks(soup)
+        blocks = html_to_blocks(soup, link)
         if not blocks:
             continue
         excerpt, code_count, read_mins = summarize_blocks(blocks)
+        img_srcs = [b["src"] for b in blocks if b.get("type") == "image"]
         cves, clean_tags = extract_cves_and_tags(title, html_body, tags)
 
         short_hash = hashlib.sha1(key.encode("utf-8")).hexdigest()[:8]
@@ -529,6 +592,8 @@ def build_article_objects(source_name: str, source_badge: str, raw_items: list[t
             "excerpt": excerpt,
             "codeCount": code_count,
             "hasPoc": code_count > 0,
+            "imageCount": len(img_srcs),
+            "coverImage": img_srcs[0] if img_srcs else "",
             "readingMinutes": read_mins,
             "blocks": blocks,
         })
@@ -732,6 +797,8 @@ def main():
             "excerpt": art["excerpt"],
             "codeCount": art["codeCount"],
             "hasPoc": art["hasPoc"],
+            "imageCount": art.get("imageCount", 0),
+            "coverImage": art.get("coverImage", ""),
             "readingMinutes": art["readingMinutes"],
         })
 

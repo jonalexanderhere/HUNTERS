@@ -5,10 +5,16 @@ interface ArchiveFooterProps {
   catalog: ArchiveCatalog | null;
   manifest?: VaultManifest | null;
   onOpenSearch: () => void;
+  onOpenCreator?: () => void;
 }
 
-export function ArchiveFooter({ catalog, manifest, onOpenSearch }: ArchiveFooterProps) {
-  const totalCount = manifest?.totalWriteups ?? 27486;
+export function ArchiveFooter({
+  catalog,
+  manifest,
+  onOpenSearch,
+  onOpenCreator,
+}: ArchiveFooterProps) {
+  const totalCount = manifest?.totalWriteups ?? 22636;
 
   return (
     <footer className="border-t border-zinc-800/80 py-8 mt-12">
@@ -22,9 +28,20 @@ export function ArchiveFooter({ catalog, manifest, onOpenSearch }: ArchiveFooter
             <span>{catalog?.topicCount ?? 64} modul payloads</span>
           </div>
           <p className="text-xs text-zinc-500 max-w-2xl">
-            Agregasi dokumentasi riset keamanan publik (LampungCySec, HexBrain,
-            PayloadsAllTheThings, PentesterLand, HackerOne, GitHub &amp; Research Labs) untuk
-            edukasi dan pengujian resmi.
+            Agregasi dokumentasi riset keamanan publik (LampungCySec, HexBrain, CTF Write-Ups,
+            BugBountyDirectory, CISA KEV, PentesterLand, HackerOne &amp; Research Labs). Dibuat oleh{' '}
+            {onOpenCreator ? (
+              <button
+                type="button"
+                onClick={onOpenCreator}
+                className="text-zinc-200 hover:text-white underline underline-offset-2 cursor-pointer font-medium"
+              >
+                Naura Ghifari Azhar
+              </button>
+            ) : (
+              <strong className="text-zinc-200">Naura Ghifari Azhar</strong>
+            )}
+            .
           </p>
         </div>
 

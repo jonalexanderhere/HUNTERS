@@ -1,5 +1,6 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { Check, Copy } from '@phosphor-icons/react';
+import { FigureImage } from './FigureImage';
 
 function CopySnippetBtn({ code, onCopied }: { code: string; onCopied?: () => void }) {
   const [copied, setCopied] = useState(false);
@@ -29,9 +30,15 @@ function CopySnippetBtn({ code, onCopied }: { code: string; onCopied?: () => voi
 }
 
 function renderInlineMarkdown(text: string): ReactNode[] {
-  const tokens = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g);
+  const tokens = text.split(
+    /(`[^`]+`|\*\*[^*]+\*\*|!\[[^\]]*\]\(https?:\/\/[^)\s]+\)|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g
+  );
   return tokens.map((tok, idx) => {
     if (!tok) return null;
+    const imgMatch = tok.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/);
+    if (imgMatch) {
+      return <FigureImage key={idx} src={imgMatch[2]} alt={imgMatch[1]} />;
+    }
     if (tok.startsWith('`') && tok.endsWith('`') && tok.length > 2) {
       return (
         <code
@@ -133,6 +140,20 @@ export function MarkdownProseRenderer({
       continue;
     }
 
+    const trimmedLine = line.trim();
+    const mdImgMatch =
+      trimmedLine.match(/^\[?!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\]?(?:\([^)]*\))?$/) ||
+      trimmedLine.match(/^<img[^>]+src=["'](https?:\/\/[^"']+)["'][^>]*>$/i);
+    if (mdImgMatch) {
+      const isHtml = trimmedLine.toLowerCase().startsWith('<img');
+      const srcUrl = isHtml ? mdImgMatch[1] : mdImgMatch[2];
+      const altMatch = isHtml ? trimmedLine.match(/alt=["']([^"']*)["']/i) : null;
+      const altTxt = isHtml ? altMatch?.[1] ?? '' : mdImgMatch[1];
+      elements.push(<FigureImage key={keyCounter++} src={srcUrl} alt={altTxt} />);
+      i++;
+      continue;
+    }
+
     const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
     if (headingMatch) {
       const level = headingMatch[1].length;
@@ -220,6 +241,8 @@ export function MarkdownProseRenderer({
       i < lines.length &&
       lines[i].trim() &&
       !lines[i].trimStart().startsWith('```') &&
+      !/^\[?!\[[^\]]*\]\(https?:\/\/[^)\s]+\)/.test(lines[i].trim()) &&
+      !/^<img\s/i.test(lines[i].trim()) &&
       !/^(#{1,4})\s+/.test(lines[i]) &&
       !lines[i].trimStart().startsWith('>') &&
       !/^\s*\d+[.)]\s+/.test(lines[i]) &&

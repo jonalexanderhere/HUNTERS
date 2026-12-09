@@ -639,34 +639,54 @@ export function WriteupVaultHub({
                   key={art.slug}
                   type="button"
                   onClick={() => onOpenLabArticle(art.slug, art.shard)}
-                  className="text-left rounded-md border border-zinc-800 bg-[#0C0C0E] hover:border-zinc-700 hover:bg-[#141417] p-4 flex flex-col justify-between gap-3 transition-colors cursor-pointer"
+                  className="text-left rounded-md border border-zinc-800 bg-[#0C0C0E] hover:border-zinc-700 hover:bg-[#141417] overflow-hidden flex flex-col justify-between transition-colors cursor-pointer"
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2 font-mono-code text-[11px]">
-                      <span className="text-zinc-300">{art.sourceBadge}</span>
-                      <div className="flex items-center gap-2 text-zinc-500">
-                        {art.codeCount > 0 && (
-                          <span className="text-emerald-400">{art.codeCount} PoC</span>
-                        )}
-                        <span className="inline-flex items-center gap-1">
-                          <Clock size={11} weight="light" />
-                          {art.readingMinutes}m
-                        </span>
+                  <div>
+                    {art.coverImage && (
+                      <div className="h-36 w-full bg-[#09090B] border-b border-zinc-800/80 overflow-hidden">
+                        <img
+                          src={art.coverImage}
+                          alt={art.title}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            const parent = e.currentTarget.parentElement;
+                            if (parent) parent.style.display = 'none';
+                          }}
+                          className="w-full h-full object-cover object-top"
+                        />
                       </div>
-                    </div>
-
-                    <h3 className="font-display text-base font-medium text-zinc-100 line-clamp-2">
-                      {art.title}
-                    </h3>
-
-                    {art.excerpt && (
-                      <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
-                        {art.excerpt}
-                      </p>
                     )}
+                    <div className="p-4 space-y-2">
+                      <div className="flex items-center justify-between gap-2 font-mono-code text-[11px]">
+                        <span className="text-zinc-300">{art.sourceBadge}</span>
+                        <div className="flex items-center gap-2 text-zinc-500">
+                          {art.codeCount > 0 && (
+                            <span className="text-emerald-400">{art.codeCount} PoC</span>
+                          )}
+                          {(art.imageCount ?? 0) > 0 && (
+                            <span className="text-sky-400">{art.imageCount} foto</span>
+                          )}
+                          <span className="inline-flex items-center gap-1">
+                            <Clock size={11} weight="light" />
+                            {art.readingMinutes}m
+                          </span>
+                        </div>
+                      </div>
+
+                      <h3 className="font-display text-base font-medium text-zinc-100 line-clamp-2">
+                        {art.title}
+                      </h3>
+
+                      {art.excerpt && (
+                        <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+                          {art.excerpt}
+                        </p>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="pt-2.5 border-t border-zinc-800/80 flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
+                  <div className="px-4 py-2.5 border-t border-zinc-800/80 flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
                     <span className="truncate">
                       {art.publishedAt || 'Research'} · {art.author}
                     </span>
@@ -875,40 +895,62 @@ export function WriteupVaultHub({
               return (
                 <div
                   key={rec.id}
-                  className="rounded-md border border-zinc-800 bg-[#0C0C0E] p-4 flex flex-col justify-between gap-3"
+                  className="rounded-md border border-zinc-800 bg-[#0C0C0E] overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2 font-mono-code text-[10px]">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {inApp && (
-                          <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-emerald-400">
-                            FULL
+                  <div>
+                    {rec.coverImage && (
+                      <div className="h-32 w-full bg-[#09090B] border-b border-zinc-800/80 overflow-hidden">
+                        <img
+                          src={rec.coverImage}
+                          alt={rec.title}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            const parent = e.currentTarget.parentElement;
+                            if (parent) parent.style.display = 'none';
+                          }}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </div>
+                    )}
+                    <div className="p-4 space-y-2">
+                      <div className="flex items-center justify-between gap-2 font-mono-code text-[10px]">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {inApp && (
+                            <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-emerald-400">
+                              FULL
+                            </span>
+                          )}
+                          {(rec.imageCount ?? 0) > 0 && (
+                            <span className="rounded border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 text-sky-300">
+                              {rec.imageCount} foto
+                            </span>
+                          )}
+                          <span className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-300">
+                            {rec.category}
                           </span>
-                        )}
-                        <span className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-300">
-                          {rec.category}
-                        </span>
-                        {rec.program && (
-                          <span className="text-zinc-400 truncate max-w-[160px]">
-                            {rec.program}
-                          </span>
+                          {rec.program && (
+                            <span className="text-zinc-400 truncate max-w-[160px]">
+                              {rec.program}
+                            </span>
+                          )}
+                        </div>
+                        {rec.bounty && (
+                          <span className="font-semibold text-emerald-400">{rec.bounty}</span>
                         )}
                       </div>
-                      {rec.bounty && (
-                        <span className="font-semibold text-emerald-400">{rec.bounty}</span>
+
+                      <h3 className="font-medium text-sm text-zinc-100 leading-snug">
+                        {rec.title}
+                      </h3>
+
+                      {rec.excerpt && (
+                        <p className="text-xs text-zinc-400 line-clamp-2">{rec.excerpt}</p>
                       )}
                     </div>
-
-                    <h3 className="font-medium text-sm text-zinc-100 leading-snug">
-                      {rec.title}
-                    </h3>
-
-                    {rec.excerpt && (
-                      <p className="text-xs text-zinc-400 line-clamp-2">{rec.excerpt}</p>
-                    )}
                   </div>
 
-                  <div className="pt-2.5 border-t border-zinc-800/80 flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
+                  <div className="px-4 py-2.5 border-t border-zinc-800/80 flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
                     <span className="truncate">
                       {rec.authors || rec.sourceLabel} {rec.date ? `· ${rec.date}` : ''}
                     </span>

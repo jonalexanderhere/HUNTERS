@@ -1,13 +1,13 @@
 {
-  "totalWriteups": 22636,
-  "totalVaultRows": 26958,
-  "totalBountyUsd": 16587103.78,
-  "fullOfflineCount": 3514,
+  "totalWriteups": 23018,
+  "totalVaultRows": 27340,
+  "totalBountyUsd": 16611962.78,
+  "fullOfflineCount": 6197,
   "labArticleCount": 214,
   "labPocBlocks": 1196,
-  "localReportWriteupCount": 1320,
-  "lampungFullCount": 961,
-  "ctfFullCount": 407,
+  "localReportWriteupCount": 3172,
+  "lampungFullCount": 1094,
+  "ctfFullCount": 719,
   "payloadPassageCount": 1123,
   "sources": [
     {
@@ -15,14 +15,14 @@
       "label": "LampungCySec",
       "count": 4031,
       "bountyUsd": 7535374.15,
-      "description": "4,031 write-up unik terkurasi (961 full offline artikel & H1 report) lintas kategori payload & bypass."
+      "description": "4,031 write-up unik terkurasi (1,094 full offline artikel & H1 report) lintas kategori payload & bypass."
     },
     {
       "id": "ctf",
       "label": "CTF Write-Ups",
-      "count": 407,
+      "count": 719,
       "bountyUsd": 0,
-      "description": "407 write-up lomba CTF open-source (TCP1P, DownUnderCTF, p4-team, perfectblue) lengkap dengan penjelasan Markdown & solver script."
+      "description": "719 write-up lomba CTF open-source (TCP1P, DownUnderCTF, p4-team, perfectblue) lengkap dengan penjelasan Markdown & solver script."
     },
     {
       "id": "labs",
@@ -36,14 +36,14 @@
       "label": "HackerOne",
       "count": 15316,
       "bountyUsd": 4948980.52,
-      "description": "15,316 laporan publik HackerOne (1,320 dilengkapi full write-up & timeline lokal)."
+      "description": "15,316 laporan publik HackerOne (3,172 dilengkapi full write-up & timeline lokal)."
     },
     {
       "id": "pentesterland",
       "label": "PentesterLand",
-      "count": 6395,
-      "bountyUsd": 10905727.56,
-      "description": "6,395 arsip write-up bug bounty komunitas lintas program & peneliti."
+      "count": 6465,
+      "bountyUsd": 10930586.56,
+      "description": "6,465 arsip write-up bug bounty komunitas lintas program & peneliti."
     },
     {
       "id": "github",
@@ -107,7 +107,7 @@
     },
     {
       "name": "XSS",
-      "count": 3852
+      "count": 3859
     },
     {
       "name": "Auth Bypass",
@@ -119,23 +119,23 @@
     },
     {
       "name": "RCE",
-      "count": 1573
+      "count": 1579
     },
     {
       "name": "Privilege Escalation",
-      "count": 1160
+      "count": 1168
     },
     {
       "name": "IDOR",
-      "count": 755
+      "count": 760
     },
     {
       "name": "CSRF",
-      "count": 668
+      "count": 669
     },
     {
       "name": "File Disclosure",
-      "count": 655
+      "count": 656
     },
     {
       "name": "Business Logic",
@@ -143,15 +143,15 @@
     },
     {
       "name": "Account Takeover",
-      "count": 612
+      "count": 622
     },
     {
       "name": "SQL Injection",
-      "count": 566
+      "count": 571
     },
     {
       "name": "SSRF",
-      "count": 514
+      "count": 516
     },
     {
       "name": "Open Redirect",
@@ -163,50 +163,58 @@
     },
     {
       "name": "Misc",
-      "count": 168
+      "count": 291
+    },
+    {
+      "name": "Web",
+      "count": 152
+    },
+    {
+      "name": "Crypto",
+      "count": 113
     },
     {
       "name": "GraphQL",
       "count": 101
     },
     {
-      "name": "Web",
-      "count": 92
-    },
-    {
-      "name": "Crypto",
-      "count": 55
-    },
-    {
       "name": "Pwn",
-      "count": 48
+      "count": 78
     },
     {
       "name": "Forensics",
-      "count": 27
+      "count": 34
+    },
+    {
+      "name": "Bug Bounty",
+      "count": 23
+    },
+    {
+      "name": "AI/LLM",
+      "count": 22
     },
     {
       "name": "Reverse",
-      "count": 11
+      "count": 19
     },
     {
       "name": "Hardware",
-      "count": 2
+      "count": 8
     },
     {
       "name": "Blockchain",
       "count": 2
     },
     {
-      "name": "AI/LLM",
+      "name": "Injection",
       "count": 2
     }
   ],
   "dedupReport": {
-    "rawRowsBeforeDedup": 26958,
+    "rawRowsBeforeDedup": 27340,
     "internalDuplicatesRemoved": 0,
     "crossSourceOverlaps": 4536,
-    "uniqueVaultTotal": 22422,
+    "uniqueVaultTotal": 22804,
     "perSourceRemoved": {
       "lampungcysec": 0,
       "ctf": 0,
@@ -214,6 +222,6 @@
       "pentesterland": 0,
       "github": 0
     },
-    "previousInternalRemoved": 721
+    "previousInternalRemoved": 0
   }
 }

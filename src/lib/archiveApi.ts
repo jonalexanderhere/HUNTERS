@@ -3,6 +3,7 @@ import type {
   ArchiveCategory,
   ArchiveSearchEntry,
   ArchiveTopicDetail,
+  BountyDirectoryBundle,
   BypassCategoryEntry,
   CommunityWriteupsBundle,
   CtfArticleDetail,
@@ -13,6 +14,7 @@ import type {
   ProgramsBundle,
   ReportsIndexBundle,
   SavedBookmark,
+  ToolsDirectoryBundle,
   VaultArticleDetail,
   VaultManifest,
   VaultRecord,
@@ -36,6 +38,8 @@ let classesCache: VulnClassEntry[] | null = null;
 let bypassesCache: BypassCategoryEntry[] | null = null;
 let cvesCache: CveLibraryBundle | null = null;
 let programsCache: ProgramsBundle | null = null;
+let bountyDirectoryCache: BountyDirectoryBundle | null = null;
+let toolsDirectoryCache: ToolsDirectoryBundle | null = null;
 let reportsIndexCache: ReportsIndexBundle | null = null;
 let labWriteupsIndexCache: LabWriteupsIndexBundle | null = null;
 let communityWriteupsCache: CommunityWriteupsBundle | null = null;
@@ -253,6 +257,24 @@ export async function loadPrograms(): Promise<ProgramsBundle> {
   if (!res.ok) throw new Error(`Gagal memuat direktori program (${res.status})`);
   const data = (await res.json()) as ProgramsBundle;
   programsCache = data;
+  return data;
+}
+
+export async function loadBountyDirectory(): Promise<BountyDirectoryBundle> {
+  if (bountyDirectoryCache) return bountyDirectoryCache;
+  const res = await fetch('/archive/bounty-directory.json');
+  if (!res.ok) throw new Error(`Gagal memuat sumber bug bounty (${res.status})`);
+  const data = (await res.json()) as BountyDirectoryBundle;
+  bountyDirectoryCache = data;
+  return data;
+}
+
+export async function loadToolsDirectory(): Promise<ToolsDirectoryBundle> {
+  if (toolsDirectoryCache) return toolsDirectoryCache;
+  const res = await fetch('/archive/tools.json');
+  if (!res.ok) throw new Error(`Gagal memuat daftar tools keamanan (${res.status})`);
+  const data = (await res.json()) as ToolsDirectoryBundle;
+  toolsDirectoryCache = data;
   return data;
 }
 
