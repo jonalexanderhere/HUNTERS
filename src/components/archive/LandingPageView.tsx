@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  ArrowSquareOut,
   ArrowUpRight,
   BookOpenText,
   Broadcast,
@@ -40,6 +41,93 @@ interface LandingPageViewProps {
   onOpenLabArticle: (slug: string, shard?: number) => void;
   onOpenSearch: () => void;
 }
+
+const AGGREGATED_SOURCE_GROUPS: {
+  group: string;
+  items: { name: string; url: string }[];
+}[] = [
+  {
+    group: 'Write-Ups & Research Labs',
+    items: [
+      { name: 'LampungCySec Writeups', url: 'https://www.lampungcysec.id/id/writeups' },
+      { name: 'HexBrain Open Data', url: 'https://hexbrainai.com/' },
+      { name: 'HackerOne Hacktivity', url: 'https://hackerone.com/hacktivity' },
+      { name: 'PentesterLand Writeups', url: 'https://pentester.land/writeups/' },
+      { name: 'PayloadsAllTheThings', url: 'https://github.com/swisskyrepo/PayloadsAllTheThings' },
+      { name: 'InfoSec Write-Ups (Medium)', url: 'https://infosecwriteups.com/' },
+      { name: 'PortSwigger Research', url: 'https://portswigger.net/research' },
+      { name: 'Google Project Zero', url: 'https://googleprojectzero.blogspot.com/' },
+      { name: 'GitHub Security Lab', url: 'https://securitylab.github.com/' },
+      { name: 'Trail of Bits Blog', url: 'https://blog.trailofbits.com/' },
+      { name: 'Assetnote Research', url: 'https://www.assetnote.io/resources/research' },
+      { name: 'Synacktiv Publications', url: 'https://www.synacktiv.com/publications' },
+      { name: 'Doyensec Research', url: 'https://blog.doyensec.com/' },
+    ],
+  },
+  {
+    group: 'CTF Competition Repos (2014–2026)',
+    items: [
+      { name: 'HTB Cyber Apocalypse 2026', url: 'https://github.com/hackthebox/cyber-apocalypse-ctf-2026' },
+      { name: 'HTB Business CTF', url: 'https://github.com/hackthebox/business-ctf-2025' },
+      { name: 'TCP1P CTF', url: 'https://github.com/TCP1P' },
+      { name: 'Project Sekai CTF', url: 'https://github.com/project-sekai-ctf' },
+      { name: 'DownUnderCTF', url: 'https://github.com/DownUnderCTF' },
+      { name: 'XDSEC MoeCTF 2026', url: 'https://github.com/XDSEC/MoeCTF_2026' },
+      { name: 'MapleBacon (UBC CTF)', url: 'https://github.com/ubcctf' },
+      { name: 'CTFtime Writeups', url: 'https://ctftime.org/writeups' },
+    ],
+  },
+  {
+    group: 'Security & Pentest Tools (28 Sumber)',
+    items: [
+      { name: 'BugBountyDirectory Tools', url: 'https://www.bugbountydirectory.com/tools' },
+      { name: 'Awesome BugBounty Tools', url: 'https://github.com/vavkamil/awesome-bugbounty-tools' },
+      { name: 'Awesome Pentest', url: 'https://github.com/enaqx/awesome-pentest' },
+      { name: 'Awesome OSINT', url: 'https://github.com/jivoi/awesome-osint' },
+      { name: 'Awesome CTF', url: 'https://github.com/apsdehal/awesome-ctf' },
+      { name: 'Awesome Web Security', url: 'https://github.com/qazbnm456/awesome-web-security' },
+      { name: 'Awesome Red Teaming', url: 'https://github.com/yeyintminthuhtut/Awesome-Red-Teaming' },
+      { name: 'Awesome Threat Intel', url: 'https://github.com/hslatman/awesome-threat-intelligence' },
+      { name: 'Awesome Blue Team', url: 'https://github.com/fabacab/awesome-cybersecurity-blueteam' },
+      { name: 'WiFi Arsenal', url: 'https://github.com/0x90/wifi-arsenal' },
+      { name: 'Awesome Malware Analysis', url: 'https://github.com/rshipp/awesome-malware-analysis' },
+      { name: 'Awesome AI Security', url: 'https://github.com/ottosulin/awesome-ai-security' },
+      { name: 'Awesome Cloud Security', url: 'https://github.com/4ndersonLin/awesome-cloud-security' },
+      { name: 'Awesome Web3 Security', url: 'https://github.com/Anugrahsr/Awesome-web3-Security' },
+    ],
+  },
+  {
+    group: 'Berita Breach Realtime (ID & Global)',
+    items: [
+      { name: 'Detik Inet Security', url: 'https://inet.detik.com/security' },
+      { name: 'CNN Indonesia Teknologi', url: 'https://www.cnnindonesia.com/teknologi' },
+      { name: 'CNBC Indonesia Tech', url: 'https://www.cnbcindonesia.com/tech' },
+      { name: 'Antara Tekno', url: 'https://www.antaranews.com/tekno' },
+      { name: 'The Hacker News', url: 'https://thehackernews.com/' },
+      { name: 'BleepingComputer', url: 'https://www.bleepingcomputer.com/' },
+      { name: 'Dark Reading', url: 'https://www.darkreading.com/' },
+      { name: 'SecurityWeek', url: 'https://www.securityweek.com/' },
+      { name: 'The Record', url: 'https://therecord.media/' },
+      { name: 'Krebs on Security', url: 'https://krebsonsecurity.com/' },
+      { name: 'DataBreaches.net', url: 'https://www.databreaches.net/' },
+      { name: 'RansomWatch / Ransomware.live', url: 'https://www.ransomware.live/' },
+    ],
+  },
+  {
+    group: 'CVE, Program Bounty & CSIRT Indonesia',
+    items: [
+      { name: 'CISA KEV Catalog', url: 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog' },
+      { name: 'CISA Advisories', url: 'https://www.cisa.gov/news-events/cybersecurity-advisories' },
+      { name: 'FIRST.org EPSS', url: 'https://www.first.org/epss/' },
+      { name: 'NVD NIST', url: 'https://nvd.nist.gov/' },
+      { name: 'BugBountyDirectory Programs', url: 'https://www.bugbountydirectory.com/programs' },
+      { name: 'BSSN / Id-SIRTII Indonesia', url: 'https://www.bssn.go.id/' },
+      { name: 'CSIRT-Tld Directory', url: 'https://github.com/Rhyru9/CSIRT-Tld' },
+      { name: 'CSIRT Indo Gov Directory', url: 'https://github.com/atoz-chevara/csirt-indo-gov' },
+      { name: 'HUNTERS GitHub Repository', url: GITHUB_REPO_URL },
+    ],
+  },
+];
 
 function SimpleLabCard({
   article,
@@ -132,8 +220,8 @@ export function LandingPageView({
   const cveCount = cveBundle?.cves.length ?? 1834;
   const bountyCount = bountyDirectory?.totalPrograms ?? 1158;
   const csirtCount = csirtBundle?.totalCsirts ?? 279;
-  const breachCount = breachNews?.totalItems ?? 373;
-  const toolsCount = toolsBundle?.totalTools ?? 3116;
+  const breachCount = breachNews?.totalItems ?? 331;
+  const toolsCount = toolsBundle?.totalTools ?? 5322;
 
   const sections = [
     {
@@ -146,7 +234,7 @@ export function LandingPageView({
     {
       title: 'Berita Breach Dunia & Indonesia',
       meta: `${breachCount} live`,
-      desc: 'Pantau dan baca artikel penuh beserta foto editorial dari Detik Security, CNN/CNBC ID, The Hacker News, CISA & RansomWatch.',
+      desc: 'Pantau dan baca artikel penuh beserta foto editorial dari Detik Security, CNN/CNBC ID, The Hacker News, BleepingComputer, CISA & RansomWatch.',
       icon: Broadcast,
       action: () => onNavigateTab('breach-news'),
     },
@@ -167,7 +255,7 @@ export function LandingPageView({
     {
       title: 'Security & Pentest Tools',
       meta: `${toolsCount.toLocaleString('id-ID')} tools`,
-      desc: 'Direktori tools Recon, OSINT, Scanner, Fuzzing, Exploit, Reverse & Web3 lengkap perintah CLI siap salin.',
+      desc: 'Direktori ribuan tools Recon, OSINT, Scanner, Fuzzing, Red Team, WiFi, AI Security, Reverse & Web3 lengkap CLI siap salin.',
       icon: Wrench,
       action: () => onNavigateTab('tools'),
     },
@@ -196,7 +284,7 @@ export function LandingPageView({
           <p className="text-base text-zinc-400 leading-[1.75] max-w-2xl">
             Satu tempat yang bersih dan nyaman dibaca untuk mempelajari ribuan write-up bug bounty
             &amp; CTF, memantau berita kebocoran data Dunia &amp; Indonesia secara realtime, serta
-            mengakses direktori CSIRT Indonesia.
+            mengakses ribuan security tools dan direktori CSIRT Indonesia.
           </p>
         </div>
 
@@ -306,7 +394,7 @@ export function LandingPageView({
                   </div>
                 </div>
                 <div className="px-5 pb-4 font-mono-code text-[11px] text-zinc-400 group-hover:text-emerald-300 inline-flex items-center gap-1">
-                  <span>Baca artikel penuh</span>
+                  <span>Baca</span>
                   <ArrowUpRight size={12} weight="light" />
                 </div>
               </button>
@@ -381,37 +469,88 @@ export function LandingPageView({
         </section>
       )}
 
-      {/* 5. Simple Creator & GitHub Strip */}
+      {/* 5. Seluruh Sumber Data & Tautan Resmi */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 border-t border-white/[0.07] space-y-6">
+        <div className="space-y-1">
+          <h2 className="font-display text-xl sm:text-2xl font-medium text-white">
+            Seluruh Sumber Data &amp; Referensi Resmi
+          </h2>
+          <p className="text-xs sm:text-sm text-zinc-400">
+            Daftar lengkap seluruh portal, repositori, dan media intelijen publik yang diagregasi di
+            platform ini beserta tautan resminya.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {AGGREGATED_SOURCE_GROUPS.map((grp) => (
+            <div
+              key={grp.group}
+              className="rounded-2xl border border-white/[0.075] bg-[#101014] p-5 space-y-3"
+            >
+              <h3 className="font-mono-code text-[11px] uppercase tracking-[0.12em] text-emerald-400 pb-2 border-b border-white/[0.06]">
+                {grp.group}
+              </h3>
+              <ul className="space-y-1.5">
+                {grp.items.map((src) => (
+                  <li key={src.url + src.name}>
+                    <a
+                      href={src.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 -mx-2 text-xs text-zinc-300 hover:text-white hover:bg-white/[0.04] transition-colors"
+                    >
+                      <span className="truncate">{src.name}</span>
+                      <ArrowSquareOut
+                        size={12}
+                        weight="light"
+                        className="text-zinc-500 group-hover:text-emerald-300 shrink-0"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 6. Creator Profile Strip with Real Portrait — Naura Ghifari Azhar */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-12 border-t border-white/[0.07]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <p className="font-mono-code text-[11px] text-zinc-500">PEMBUAT PLATFORM</p>
-            <p className="text-sm text-zinc-300">
-              Dirancang dan dibangun oleh{' '}
-              <button
-                type="button"
-                onClick={() => onNavigateTab('creator')}
-                className="text-white hover:text-emerald-300 underline underline-offset-4 decoration-white/25 font-medium cursor-pointer"
-              >
+        <div className="rounded-2xl border border-white/[0.075] bg-[#101014] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <img
+              src="/creator-naura.jpg"
+              alt="Naura Ghifari Azhar"
+              loading="lazy"
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover object-[50%_58%] border border-white/[0.14] shrink-0"
+            />
+            <div className="space-y-1">
+              <p className="font-mono-code text-[10px] uppercase tracking-[0.16em] text-emerald-400">
+                CREATOR &amp; ARCHIVE ARCHITECT
+              </p>
+              <h3 className="font-display text-lg sm:text-xl font-medium text-white">
                 Naura Ghifari Azhar
-              </button>
-              .
-            </p>
+              </h3>
+              <p className="text-xs sm:text-sm text-zinc-400 max-w-xl leading-relaxed">
+                Dirancang dan dibangun oleh Naura Ghifari Azhar untuk komunitas riset keamanan, bug
+                bounty hunter, dan pemain CTF Indonesia.
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => onNavigateTab('creator')}
-              className="rounded-lg border border-white/[0.1] bg-[#101014] hover:bg-[#17171D] px-3.5 py-2 text-xs text-zinc-200 transition-colors cursor-pointer"
+              className="rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 px-4 py-2 text-xs font-medium transition-colors cursor-pointer"
             >
-              Tentang Creator
+              Profil Creator
             </button>
             <a
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#101014] hover:bg-[#17171D] px-3.5 py-2 text-xs text-zinc-200 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#09090B] hover:border-white/[0.2] px-3.5 py-2 text-xs text-zinc-200 transition-colors"
             >
               <GithubLogo size={14} weight="light" />
               <span>GitHub</span>

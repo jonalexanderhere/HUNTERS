@@ -22,6 +22,27 @@ AWESOME_LISTS = [
     ("Awesome-Web-Security", "https://raw.githubusercontent.com/qazbnm456/awesome-web-security/master/README.md", "Web & Bug Bounty"),
     ("Awesome-Malware", "https://raw.githubusercontent.com/rshipp/awesome-malware-analysis/main/README.md", "Forensics & Malware"),
     ("Awesome-Security", "https://raw.githubusercontent.com/sbilly/awesome-security/master/README.md", "Defense & Resources"),
+    ("Awesome-Red-Teaming", "https://raw.githubusercontent.com/yeyintminthuhtut/Awesome-Red-Teaming/master/README.md", "Exploitation & Red Team"),
+    ("Awesome-Threat-Intel", "https://raw.githubusercontent.com/hslatman/awesome-threat-intelligence/main/README.md", "Recon & OSINT"),
+    ("Awesome-Blueteam", "https://raw.githubusercontent.com/fabacab/awesome-cybersecurity-blueteam/main/README.md", "Defense & Resources"),
+    ("Awesome-Wifi-Arsenal", "https://raw.githubusercontent.com/0x90/wifi-arsenal/master/README.md", "Network & Wireless"),
+    ("Awesome-Pcap-Tools", "https://raw.githubusercontent.com/caesar0301/awesome-pcaptools/master/README.md", "Network & Wireless"),
+    ("Awesome-Hacking-Res", "https://raw.githubusercontent.com/vitalysim/Awesome-Hacking-Resources/master/README.md", "Exploitation & Red Team"),
+    ("Awesome-Hacking", "https://raw.githubusercontent.com/carpedm20/awesome-hacking/master/README.md", "Exploitation & Red Team"),
+    ("Awesome-SOC", "https://raw.githubusercontent.com/cyb3rxp/awesome-soc/main/README.md", "Defense & Resources"),
+    ("Awesome-ICS-Security", "https://raw.githubusercontent.com/hslatman/awesome-industrial-control-system-security/main/README.md", "Mobile & IoT"),
+    ("Awesome-AppSec", "https://raw.githubusercontent.com/paragonie/awesome-appsec/master/README.md", "Web & Bug Bounty"),
+    ("Awesome-Android-Sec", "https://raw.githubusercontent.com/ashishb/android-security-awesome/master/README.md", "Mobile & IoT"),
+    ("Awesome-Cloud-Sec", "https://raw.githubusercontent.com/4ndersonLin/awesome-cloud-security/master/README.md", "Cloud & DevSecOps"),
+    ("Awesome-Incident-Response", "https://raw.githubusercontent.com/meirwah/awesome-incident-response/master/README.md", "Forensics & Malware"),
+    ("Awesome-Forensics", "https://raw.githubusercontent.com/cugu/awesome-forensics/master/README.md", "Forensics & Malware"),
+    ("Awesome-Threat-Detection", "https://raw.githubusercontent.com/0x4D31/awesome-threat-detection/master/README.md", "Defense & Resources"),
+    ("Awesome-AI-Security", "https://raw.githubusercontent.com/ottosulin/awesome-ai-security/main/README.md", "AI & LLM Security"),
+    ("Awesome-Reverse-Eng", "https://raw.githubusercontent.com/wtsxDev/reverse-engineering/master/README.md", "Reverse & Binary (CTF)"),
+    ("Awesome-IoT-Hacks", "https://raw.githubusercontent.com/nebgnahz/awesome-iot-hacks/master/README.md", "Mobile & IoT"),
+    ("Awesome-Web3-Security", "https://raw.githubusercontent.com/Anugrahsr/Awesome-web3-Security/main/README.md", "Web3 & Smart Contracts"),
+    ("Awesome-K8s-Security", "https://raw.githubusercontent.com/magnologan/awesome-k8s-security/master/README.md", "Cloud & DevSecOps"),
+    ("Awesome-Social-Eng", "https://raw.githubusercontent.com/v2-dev/awesome-social-engineering/master/README.md", "Exploitation & Red Team"),
 ]
 
 CLI_SNIPPETS: dict[str, dict] = {
@@ -508,13 +529,18 @@ def _parse_awesome_markdown(source_name: str, md: str, default_cat: str) -> list
         if skip_section:
             continue
 
-        m_item = re.match(r"^[-*+]\s+\[([^\]]{2,90})\]\((https?://[^\)\s]+)\)(.*)$", line)
-        if not m_item:
-            continue
-
-        raw_name = re.sub(r"[`*_]", "", m_item.group(1)).strip()
-        raw_url = _clean_ref_url(m_item.group(2))
-        rest = m_item.group(3).strip()
+        m_item = re.match(r"^[-*+]\s+(?:\*\*|__|`)?\[([^\]]{2,90})\]\((https?://[^\)\s]+)\)(?:\*\*|__|`)?(.*)$", line)
+        if m_item:
+            raw_name = re.sub(r"[`*_]", "", m_item.group(1)).strip()
+            raw_url = _clean_ref_url(m_item.group(2))
+            rest = m_item.group(3).strip()
+        else:
+            m_html = re.search(r'<a[^>]+href=["\'](https?://[^"\']+)["\'][^>]*>([^<]{2,90})</a>(.*)', line, re.I)
+            if not m_html or "img.shields.io" in m_html.group(1) or "badge" in m_html.group(1).lower():
+                continue
+            raw_url = _clean_ref_url(m_html.group(1))
+            raw_name = re.sub(r"\s+", " ", m_html.group(2)).strip()
+            rest = re.sub(r"<[^>]+>", " ", m_html.group(3)).strip()
 
         low_url = raw_url.lower()
         if any(bad in low_url for bad in SKIP_DOMAINS):

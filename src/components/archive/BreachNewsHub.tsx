@@ -25,7 +25,7 @@ interface BreachNewsHubProps {
 type FeedFilter = 'all' | 'indonesia' | 'global' | 'ransomware' | 'advisory';
 
 const PAGE_SIZE = 18;
-const AUTO_REFRESH_SECONDS = 90;
+const AUTO_REFRESH_SECONDS = 60;
 
 const LIVE_RSS_ENDPOINTS: {
   source: string;
@@ -53,10 +53,23 @@ const LIVE_RSS_ENDPOINTS: {
     rss: 'https://therecord.media/feed',
   },
   {
+    source: 'SecurityWeek',
+    region: 'global',
+    kind: 'breach-news',
+    rss: 'https://www.securityweek.com/feed/',
+  },
+  {
+    source: 'Dark Reading',
+    region: 'global',
+    kind: 'breach-news',
+    rss: 'https://www.darkreading.com/rss.xml',
+  },
+  {
     source: 'Detik Inet Security',
     region: 'indonesia',
     kind: 'breach-news',
     rss: 'https://inet.detik.com/security/rss',
+    cyberFilter: true,
   },
   {
     source: 'CNN Indonesia Tekno',
@@ -65,22 +78,49 @@ const LIVE_RSS_ENDPOINTS: {
     rss: 'https://www.cnnindonesia.com/teknologi/rss',
     cyberFilter: true,
   },
+  {
+    source: 'CNBC Indonesia Tech',
+    region: 'indonesia',
+    kind: 'breach-news',
+    rss: 'https://www.cnbcindonesia.com/tech/rss',
+    cyberFilter: true,
+  },
 ];
 
 const ID_CYBER_RE =
-  /(siber|cyber|kebocoran|data bocor|retas|peretas|hacker|hack|ransomware|malware|phishing|scam|bssn|csirt|breach|ddos|trojan|spyware|keamanan|kerentanan|zero-day|cve-|bobol|dibobol|enkripsi|dark web|pdns)/i;
+  /(serangan siber|keamanan siber|kebocoran data|data bocor|diretas|peretas|peretasan|hacker|ransomware|malware|phishing|scam|bssn|csirt|data breach|ddos|trojan|spyware|celah keamanan|kerentanan|zero-day|cve-|bobol|dibobol|enkripsi|dark web|pdns|botnet|pegasus|sim swap|penyadapan|pencurian data|infostealer)/i;
 
-function stripHtml(html: string): string {
-  return html
+const EXCLUDE_IRRELEVANT_RE =
+  /(cyberbullying|meme tanpa izin|kulkas|buzzer|kanal youtube|jebakan cinta|ceo nvidia|koper sadap|sim dicabut|galaxy s2|iphone 1|emerges from stealth|series [a-d] funding|raises \$\d+|webinar|podcast|whitepaper|black hat usa|sponsored|partner content)/i;
+
+function sanitizeLiveText(raw: string): string {
+  return (raw || '')
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;|&#160;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#8217;|&#x2019;/gi, '’')
+    .replace(/&#8216;|&#x2018;/gi, '‘')
+    .replace(/&#8220;|&#8221;|&quot;/gi, '"')
+    .replace(/&#8211;|&#8212;|&mdash;|&ndash;/gi, '—')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&#39;|&apos;/gi, "'")
+    // Strip LaTeX / MathJax / CSS / JS artifacts cleanly
+    .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+    .replace(/\\\[[\s\S]*?\\\]/g, ' ')
+    .replace(/\\\([\s\S]*?\\\)/g, ' ')
+    .replace(/\\(?:frac|text|mathbf|mathrm|mathit|texttt|mathcal|mathbb|sqrt|sum|prod|int)\{[^}]*\}(?:\{[^}]*\})?/g, ' ')
+    .replace(/\\[a-zA-Z]{2,}\b/g, ' ')
+    .replace(/@media\s*\([^)]*\)\s*\{[^}]*\}/g, ' ')
+    .replace(/\b(?:window\.|document\.|googletag\.)[^;]{0,160};?/g, ' ')
+    .replace(/\s+([.,;:!?])/g, '$1')
+    .replace(/\s*\[\.\.\.\]\s*$/g, '…')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function stripHtml(html: string): string {
+  return sanitizeLiveText(html);
 }
 
 function extractImageFromHtml(htmlStr: string): string {
@@ -133,33 +173,90 @@ function parseJinaMarkdown(md: string): { paragraphs: string[]; images: BreachNe
       continue;
     }
 
-    // Skip navigation / boilerplate link lines
+    // Skip navigation / boilerplate / sidebar link lines
     if (line.startsWith('[') && line.endsWith(')') && line.length < 110) continue;
-    if (/^(advertisement|share|follow us|subscribe|baca juga|related|copyright|sign in|log in)/i.test(line)) {
+    if (/^(berita terkait|baca juga|related articles?|related stories|more from|black hat|upcoming events|about the author)/i.test(line)) {
+      break;
+    }
+    if (/^(advertisement|share|follow us|subscribe|related|copyright|sign in|log in|cookie)/i.test(line)) {
       continue;
     }
 
     if (line.startsWith('## ') || line.startsWith('### ')) {
-      const h = line.replace(/^#{2,3}\s+/, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();
-      if (h.length >= 8 && h.length <= 130) paragraphs.push(`## ${h}`);
+      const h = sanitizeLiveText(line.replace(/^#{2,3}\s+/, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'));
+      if (h.length >= 8 && h.length <= 125) paragraphs.push(`## ${h}`);
       continue;
     }
 
-    const cleaned = line
-      .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
-      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-      .replace(/\*\*([^*]+)\*\*/g, '$1')
-      .replace(/__([^_]+)__/g, '$1')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const cleaned = sanitizeLiveText(
+      line
+        .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/__([^_]+)__/g, '$1')
+    );
 
-    if (cleaned.length >= 42 && !cleaned.startsWith('http')) {
+    if (cleaned.length >= 40 && !cleaned.startsWith('http')) {
       paragraphs.push(cleaned);
     }
     if (paragraphs.length >= 34) break;
   }
 
-  return { paragraphs, images: images.slice(0, 6) };
+  while (paragraphs.length > 0 && paragraphs[paragraphs.length - 1].startsWith('## ')) {
+    paragraphs.pop();
+  }
+
+  return { paragraphs, images: images.slice(0, 5) };
+}
+
+function parseLiveHtmlDocument(htmlStr: string, articleUrl: string): { paragraphs: string[]; images: BreachNewsImage[] } {
+  if (!htmlStr || typeof DOMParser === 'undefined') return { paragraphs: [], images: [] };
+  const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+  const images: BreachNewsImage[] = [];
+  const seenImg = new Set<string>();
+
+  const ogImg = doc.querySelector('meta[property="og:image"], meta[name="twitter:image"]')?.getAttribute('content') || '';
+  if (ogImg.startsWith('http') && !/(favicon|pixel|1x1|logo|\.svg)/i.test(ogImg)) {
+    seenImg.add(ogImg);
+    images.push({ src: ogImg, alt: doc.title || 'Editorial Photo' });
+  }
+
+  const container =
+    doc.querySelector('.detail__body-text, .detail-text, .articlebody, .articleBody, .zox-post-body, .entry-content, .post-content, article, main') ||
+    doc.body;
+
+  const paragraphs: string[] = [];
+  if (container) {
+    container
+      .querySelectorAll('script, style, nav, footer, aside, form, .related, .baca-juga, .lihatjg, .ads, .advertisement')
+      .forEach((n) => n.remove());
+
+    for (const img of Array.from(container.querySelectorAll('img')).slice(0, 6)) {
+      const rawSrc = img.getAttribute('data-src') || img.getAttribute('src') || '';
+      try {
+        const abs = new URL(rawSrc, articleUrl).href;
+        if (abs.startsWith('http') && !seenImg.has(abs) && !/(favicon|pixel|1x1|logo|avatar|\.svg)/i.test(abs)) {
+          seenImg.add(abs);
+          images.push({ src: abs, alt: img.getAttribute('alt') || 'Foto Artikel' });
+        }
+      } catch {
+        // ignore invalid relative urls
+      }
+    }
+
+    for (const el of Array.from(container.querySelectorAll('h2, h3, p, blockquote'))) {
+      if ((el.tagName === 'H2' || el.tagName === 'H3') && el.querySelector('a')) continue;
+      const txt = sanitizeLiveText(el.textContent || '');
+      if (/^(berita terkait|baca juga|related articles?|black hat|upcoming events)/i.test(txt)) break;
+      if (txt.length < 32) continue;
+      if (el.tagName === 'H2' || el.tagName === 'H3') paragraphs.push(`## ${txt}`);
+      else if (el.tagName === 'BLOCKQUOTE') paragraphs.push(`> ${txt}`);
+      else paragraphs.push(txt);
+      if (paragraphs.length >= 34) break;
+    }
+  }
+
+  return { paragraphs, images: images.slice(0, 5) };
 }
 
 function formatDateBadge(iso: string): string {
@@ -306,6 +403,7 @@ export function BreachNewsHub({ bundle, loading, onNotify }: BreachNewsHubProps)
               if (!item.title || !item.link) continue;
               const title = stripHtml(item.title);
               const desc = stripHtml(item.description || '').slice(0, 320);
+              if (EXCLUDE_IRRELEVANT_RE.test(`${title} ${desc}`)) continue;
               if (ep.cyberFilter && !ID_CYBER_RE.test(`${title} ${desc}`)) continue;
 
               const rawHtml = item.content || item.description || '';
@@ -522,12 +620,42 @@ export function BreachNewsHub({ bundle, loading, onNotify }: BreachNewsHubProps)
 
       setHydratingId(item.id);
       try {
-        const res = await fetch(`https://r.jina.ai/${item.url}`, {
-          headers: { Accept: 'text/plain' },
-        });
-        if (!res.ok) return;
-        const md = await res.text();
-        const parsed = parseJinaMarkdown(md);
+        let parsed: { paragraphs: string[]; images: BreachNewsImage[] } = {
+          paragraphs: [],
+          images: [],
+        };
+
+        // Strategy 1: r.jina.ai CORS reader
+        try {
+          const res = await fetch(`https://r.jina.ai/${item.url}`, {
+            headers: { Accept: 'text/plain' },
+          });
+          if (res.ok) {
+            const md = await res.text();
+            parsed = parseJinaMarkdown(md);
+          }
+        } catch {
+          // fall through to Strategy 2
+        }
+
+        // Strategy 2: allorigins raw HTML fallback + browser DOMParser
+        if (parsed.paragraphs.length < 3) {
+          try {
+            const res2 = await fetch(
+              `https://api.allorigins.win/raw?url=${encodeURIComponent(item.url)}`
+            );
+            if (res2.ok) {
+              const rawHtml = await res2.text();
+              const parsed2 = parseLiveHtmlDocument(rawHtml, item.url);
+              if (parsed2.paragraphs.length > parsed.paragraphs.length) {
+                parsed = parsed2;
+              }
+            }
+          } catch {
+            // graceful fallback
+          }
+        }
+
         if (parsed.paragraphs.length >= 2) {
           setHydratedMap((prev) => ({
             ...prev,
@@ -540,8 +668,6 @@ export function BreachNewsHub({ bundle, loading, onNotify }: BreachNewsHubProps)
             },
           }));
         }
-      } catch {
-        // Keep graceful summary fallback
       } finally {
         setHydratingId((prev) => (prev === item.id ? null : prev));
       }
