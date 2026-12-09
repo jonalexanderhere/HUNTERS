@@ -5,7 +5,7 @@ interface BookmarksDrawerProps {
   open: boolean;
   bookmarks: SavedBookmark[];
   onClose: () => void;
-  onOpenBookmark: (topicSlug: string, passageNumber?: number) => void;
+  onOpenBookmark: (bm: SavedBookmark) => void;
   onRemoveBookmark: (id: string) => void;
   onClearAll: () => void;
 }
@@ -54,8 +54,8 @@ export function BookmarksDrawer({
               <BookmarkSimple size={32} className="mx-auto text-zinc-600 mb-3" />
               <p className="text-sm font-medium text-zinc-300">Belum ada write-up tersimpan</p>
               <p className="mt-1.5 text-xs text-zinc-500 leading-relaxed">
-                Klik ikon bookmark pada kartu modul atau pada bab write-up mana pun untuk
-                menyimpannya di browser Anda.
+                Klik ikon bookmark pada modul payload, bab write-up, atau laporan bug bounty
+                mana pun untuk menyimpannya di browser Anda.
               </p>
             </div>
           ) : (
@@ -67,7 +67,7 @@ export function BookmarksDrawer({
                 <button
                   type="button"
                   onClick={() => {
-                    onOpenBookmark(bm.topicSlug, bm.passageNumber);
+                    onOpenBookmark(bm);
                     onClose();
                   }}
                   className="text-left min-w-0 flex-1 cursor-pointer group"
@@ -81,6 +81,11 @@ export function BookmarksDrawer({
                         Bab #{bm.passageNumber}
                       </span>
                     )}
+                    {bm.reportId && (
+                      <span className="font-mono-code text-[10px] text-amber-300">
+                        Report #{bm.reportId}
+                      </span>
+                    )}
                   </div>
                   <p className="text-sm font-medium text-zinc-100 group-hover:text-rose-300 transition-colors truncate">
                     {bm.title}
@@ -91,7 +96,7 @@ export function BookmarksDrawer({
                   <button
                     type="button"
                     onClick={() => {
-                      onOpenBookmark(bm.topicSlug, bm.passageNumber);
+                      onOpenBookmark(bm);
                       onClose();
                     }}
                     className="w-7 h-7 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-zinc-300 cursor-pointer"

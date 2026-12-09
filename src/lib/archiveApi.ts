@@ -3,7 +3,16 @@ import type {
   ArchiveCategory,
   ArchiveSearchEntry,
   ArchiveTopicDetail,
+  BypassCategoryEntry,
+  CommunityWriteupsBundle,
+  CveLibraryBundle,
+  DisclosedReportDetail,
+  LabWriteupDetail,
+  LabWriteupsIndexBundle,
+  ProgramsBundle,
+  ReportsIndexBundle,
   SavedBookmark,
+  VulnClassEntry,
 } from '../types/archive';
 
 export const ARCHIVE_CATEGORIES: ArchiveCategory[] = [
@@ -18,15 +27,23 @@ export const ARCHIVE_CATEGORIES: ArchiveCategory[] = [
 
 let catalogCache: ArchiveCatalog | null = null;
 let searchIndexCache: ArchiveSearchEntry[] | null = null;
+let classesCache: VulnClassEntry[] | null = null;
+let bypassesCache: BypassCategoryEntry[] | null = null;
+let cvesCache: CveLibraryBundle | null = null;
+let programsCache: ProgramsBundle | null = null;
+let reportsIndexCache: ReportsIndexBundle | null = null;
+let labWriteupsIndexCache: LabWriteupsIndexBundle | null = null;
+let communityWriteupsCache: CommunityWriteupsBundle | null = null;
+
 const topicCache = new Map<string, ArchiveTopicDetail>();
 const markdownCache = new Map<string, string>();
+const reportShardCache = new Map<number, Record<string, DisclosedReportDetail>>();
+const labShardCache = new Map<number, Record<string, LabWriteupDetail>>();
 
 export async function loadArchiveCatalog(): Promise<ArchiveCatalog> {
   if (catalogCache) return catalogCache;
   const res = await fetch('/archive/catalog.json');
-  if (!res.ok) {
-    throw new Error(`Gagal memuat katalog write-up (${res.status})`);
-  }
+  if (!res.ok) throw new Error(`Gagal memuat katalog write-up (${res.status})`);
   const data = (await res.json()) as ArchiveCatalog;
   catalogCache = data;
   return data;
@@ -35,9 +52,7 @@ export async function loadArchiveCatalog(): Promise<ArchiveCatalog> {
 export async function loadSearchIndex(): Promise<ArchiveSearchEntry[]> {
   if (searchIndexCache) return searchIndexCache;
   const res = await fetch('/archive/search-index.json');
-  if (!res.ok) {
-    throw new Error(`Gagal memuat indeks pencarian (${res.status})`);
-  }
+  if (!res.ok) throw new Error(`Gagal memuat indeks pencarian (${res.status})`);
   const data = (await res.json()) as ArchiveSearchEntry[];
   searchIndexCache = data;
   return data;
@@ -47,9 +62,7 @@ export async function loadTopicDetail(slug: string): Promise<ArchiveTopicDetail>
   const cached = topicCache.get(slug);
   if (cached) return cached;
   const res = await fetch(`/archive/topics/${encodeURIComponent(slug)}.json`);
-  if (!res.ok) {
-    throw new Error(`Topik write-up "${slug}" tidak ditemukan (${res.status})`);
-  }
+  if (!res.ok) throw new Error(`Topik write-up "${slug}" tidak ditemukan (${res.status})`);
   const data = (await res.json()) as ArchiveTopicDetail;
   topicCache.set(slug, data);
   return data;
@@ -59,20 +72,129 @@ export async function loadTopicMarkdown(slug: string): Promise<string> {
   const cached = markdownCache.get(slug);
   if (cached) return cached;
   const res = await fetch(`/archive/markdown/${encodeURIComponent(slug)}.md`);
-  if (!res.ok) {
-    throw new Error(`Dokumen Markdown "${slug}" tidak tersedia (${res.status})`);
-  }
+  if (!res.ok) throw new Error(`Dokumen Markdown "${slug}" tidak tersedia (${res.status})`);
   const text = await res.text();
   markdownCache.set(slug, text);
   return text;
 }
 
-const BOOKMARK_STORAGE_KEY = 'hunters_wu_bookmarks_v1';
+export async function loadLabWriteupsIndex(): Promise<LabWriteupsIndexBundle> {
+  if (labWriteupsIndexCache) return labWriteupsIndexCache;
+  const res = await fetch('/archive/lab-writeups-index.json');
+  if (!res.ok) throw new Error(`Gagal memuat indeks Lab Write-Ups (${res.status})`);
+  const data = (await res.json()) as LabWriteupsIndexBundle;
+  labWriteupsIndexCache = data;
+  return data;
+}
+
+export async function loadLabWriteupDetail(
+  slug: string,
+  shardHint?: number
+): Promise<LabWriteupDetail | null> {
+  if (shardHint != null) {
+    let shard = labShardCache.get(shardHint);
+    if (!shard) {
+      const res = await fetch(`/archive/lab-writeups/shard-${shardHint}.json`);
+      if (res.ok) {
+        shard = (await res.json()) as Record<string, LabWriteupDetail>;
+        labShardCache.set(shardHint, shard);
+      }
+    }
+    if (shard?.[slug]) return shard[slug];
+  }
+
+  // Fallback: look up shard from index
+  const idx = await loadLabWriteupsIndex().catch(() => null);
+  const found = idx?.articles.find((a) => a.slug === slug);
+  if (!found) return null;
+  let shard = labShardCache.get(found.shard);
+  if (!shard) {
+    const res = await fetch(`/archive/lab-writeups/shard-${found.shard}.json`);
+    if (res.ok) {
+      shard = (await res.json()) as Record<string, LabWriteupDetail>;
+      labShardCache.set(found.shard, shard);
+    }
+  }
+  return shard?.[slug] ?? null;
+}
+
+export async function loadCommunityWriteups(): Promise<CommunityWriteupsBundle> {
+  if (communityWriteupsCache) return communityWriteupsCache;
+  const res = await fetch('/archive/community-writeups.json');
+  if (!res.ok) throw new Error(`Gagal memuat indeks komunitas (${res.status})`);
+  const data = (await res.json()) as CommunityWriteupsBundle;
+  communityWriteupsCache = data;
+  return data;
+}
+
+export async function loadVulnClasses(): Promise<VulnClassEntry[]> {
+  if (classesCache) return classesCache;
+  const res = await fetch('/archive/classes.json');
+  if (!res.ok) throw new Error(`Gagal memuat kelas kerentanan (${res.status})`);
+  const data = (await res.json()) as VulnClassEntry[];
+  classesCache = data;
+  return data;
+}
+
+export async function loadBypasses(): Promise<BypassCategoryEntry[]> {
+  if (bypassesCache) return bypassesCache;
+  const res = await fetch('/archive/bypasses.json');
+  if (!res.ok) throw new Error(`Gagal memuat bypass library (${res.status})`);
+  const data = (await res.json()) as BypassCategoryEntry[];
+  bypassesCache = data;
+  return data;
+}
+
+export async function loadCveLibrary(): Promise<CveLibraryBundle> {
+  if (cvesCache) return cvesCache;
+  const res = await fetch('/archive/cves.json');
+  if (!res.ok) throw new Error(`Gagal memuat CVE library (${res.status})`);
+  const data = (await res.json()) as CveLibraryBundle;
+  cvesCache = data;
+  return data;
+}
+
+export async function loadPrograms(): Promise<ProgramsBundle> {
+  if (programsCache) return programsCache;
+  const res = await fetch('/archive/programs.json');
+  if (!res.ok) throw new Error(`Gagal memuat direktori program (${res.status})`);
+  const data = (await res.json()) as ProgramsBundle;
+  programsCache = data;
+  return data;
+}
+
+export async function loadReportsIndex(): Promise<ReportsIndexBundle> {
+  if (reportsIndexCache) return reportsIndexCache;
+  const res = await fetch('/archive/reports-index.json');
+  if (!res.ok) throw new Error(`Gagal memuat indeks laporan (${res.status})`);
+  const data = (await res.json()) as ReportsIndexBundle;
+  reportsIndexCache = data;
+  return data;
+}
+
+export async function loadDisclosedReportDetail(
+  reportId: number
+): Promise<DisclosedReportDetail | null> {
+  const shardIdx = reportId % 20;
+  let shard = reportShardCache.get(shardIdx);
+  if (!shard) {
+    const res = await fetch(`/archive/reports/shard-${shardIdx}.json`);
+    if (res.ok) {
+      shard = (await res.json()) as Record<string, DisclosedReportDetail>;
+      reportShardCache.set(shardIdx, shard);
+    }
+  }
+  return shard?.[String(reportId)] ?? null;
+}
+
+const BOOKMARK_STORAGE_KEY = 'hunters_wu_bookmarks_v2';
 
 export function readStoredBookmarks(): SavedBookmark[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(BOOKMARK_STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(BOOKMARK_STORAGE_KEY) ||
+      window.localStorage.getItem('hunters_wu_bookmarks_v1');
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as SavedBookmark[]) : [];

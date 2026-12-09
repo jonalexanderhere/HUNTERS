@@ -47,7 +47,7 @@ export function PassageExplorerSection({
   const shown = filtered.slice(0, visibleLimit);
 
   return (
-    <section id="passages" className="py-14 sm:py-20 border-t border-white/[0.05]">
+    <section id="passages" className="py-24 sm:py-28 border-t border-white/[0.05]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div>

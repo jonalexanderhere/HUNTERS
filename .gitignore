@@ -9,3 +9,4 @@ dist-ssr
 .DS_Store
 tsconfig.tsbuildinfo
 __pycache__/
+.hexbrain_cache/

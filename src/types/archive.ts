@@ -1,3 +1,11 @@
+export type PortalTab =
+  | 'labs'
+  | 'payloads'
+  | 'reports'
+  | 'bypasses'
+  | 'cves'
+  | 'programs';
+
 export type ArchiveCategory =
   | 'All'
   | 'Injection & Parsing'
@@ -16,6 +24,7 @@ export type InlineNode =
   | { t: 'link'; href: string; c: InlineNode[] };
 
 export type ArchiveContentBlock =
+  | { type: 'heading'; level: number; text: string }
   | { type: 'paragraph'; inlines: InlineNode[] }
   | { type: 'blockquote'; blocks: ArchiveContentBlock[] }
   | { type: 'list'; ordered: boolean; items: ArchiveContentBlock[][] }
@@ -82,9 +91,197 @@ export interface ArchiveSearchEntry {
 
 export interface SavedBookmark {
   id: string;
+  kind?: 'topic' | 'passage' | 'report' | 'lab' | 'cve';
   topicSlug: string;
   topic: string;
   passageNumber?: number;
+  reportId?: number;
+  labSlug?: string;
+  labShard?: number;
+  cveId?: string;
   title: string;
   savedAt: string;
+}
+
+/* === External Research Lab Full Write-Ups & PoCs === */
+
+export interface LabWriteupSummary {
+  id: string;
+  slug: string;
+  shard: number;
+  source: string;
+  sourceBadge: string;
+  title: string;
+  url: string;
+  publishedAt: string;
+  author: string;
+  cves: string[];
+  tags: string[];
+  excerpt: string;
+  codeCount: number;
+  hasPoc: boolean;
+  readingMinutes: number;
+}
+
+export interface LabWriteupDetail extends LabWriteupSummary {
+  blocks: ArchiveContentBlock[];
+}
+
+export interface LabWriteupsIndexBundle {
+  totalArticles: number;
+  totalPocBlocks: number;
+  sources: Record<string, number>;
+  articles: LabWriteupSummary[];
+}
+
+export interface CommunityWriteupItem {
+  id: number;
+  title: string;
+  url: string;
+  authors: string[];
+  programs: string[];
+  bugs: string[];
+  bounty: string;
+  publishedAt: string;
+}
+
+export interface CommunityWriteupsBundle {
+  totalCount: number;
+  items: CommunityWriteupItem[];
+}
+
+/* === Disclosed Reports & Vulnerability Classes === */
+
+export interface FactStat {
+  value: string;
+  label: string;
+}
+
+export interface ReportSummaryItem {
+  id: number;
+  title: string;
+  weakness: string;
+  severity: string;
+  program: string;
+  bounty: string;
+  votes: number;
+  classSlug?: string;
+  className?: string;
+  bypassTags?: string[];
+  hasLocalWriteup?: boolean;
+  summaryPreview?: string;
+  reporter?: string;
+  disclosedAt?: string;
+}
+
+export interface DisclosedReportDetail {
+  id: number;
+  title: string;
+  url: string;
+  source: string;
+  program: string;
+  weakness: string;
+  vulnClass: string;
+  severity: string;
+  bountyUsd: number | null;
+  votes: number;
+  status: string;
+  reporter: string;
+  asset: string;
+  assetType: string;
+  cveIds: string[];
+  submittedAt: string;
+  disclosedAt: string;
+  summary: string;
+  writeup: string;
+}
+
+export interface ReportsIndexBundle {
+  totalDisclosedOnSite: number;
+  indexedCount: number;
+  fullLocalWriteupCount: number;
+  reports: ReportSummaryItem[];
+}
+
+export interface VulnClassEntry {
+  slug: string;
+  name: string;
+  reportCount: number;
+  weaknessCount: number;
+  bountyTotal: string;
+  facts: FactStat[];
+  weaknesses: { name: string; count: number }[];
+  coOccurring: { name: string; count: number }[];
+  topReports: ReportSummaryItem[];
+}
+
+/* === Bypass Library === */
+
+export interface BypassCategoryEntry {
+  slug: string;
+  title: string;
+  heading: string;
+  description: string;
+  reportCount: number;
+  reports: ReportSummaryItem[];
+}
+
+/* === CVE Library === */
+
+export interface CveCodeCheck {
+  language: string;
+  code: string;
+}
+
+export interface CveExploitRef {
+  source: string;
+  title: string;
+  url: string;
+}
+
+export interface CveDetailEntry {
+  id: string;
+  title: string;
+  meta: string;
+  severity: string;
+  cvss: string;
+  epss: string;
+  kevNote?: string;
+  facts?: FactStat[];
+  description?: string;
+  impact?: string;
+  fix?: string;
+  checks?: CveCodeCheck[];
+  exploits?: CveExploitRef[];
+  references?: string[];
+}
+
+export interface CveLibraryBundle {
+  facts: FactStat[];
+  topProducts: { product: string; checks: number }[];
+  cves: CveDetailEntry[];
+}
+
+/* === Programs & Attack Surface === */
+
+export interface ProgramDirectoryItem {
+  name: string;
+  slug: string;
+  path: string;
+  reportCount: number;
+}
+
+export interface ProgramDetailedEntry extends ProgramDirectoryItem {
+  bountyTotal: string;
+  subdomainCount: number;
+  facts: FactStat[];
+  subdomainsSample: string[];
+  classBreakdown: { name: string; count: number }[];
+  topReports: ReportSummaryItem[];
+}
+
+export interface ProgramsBundle {
+  totalCount: number;
+  detailed: ProgramDetailedEntry[];
+  directory: ProgramDirectoryItem[];
 }

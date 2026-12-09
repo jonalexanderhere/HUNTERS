@@ -11,7 +11,7 @@ export function Reveal({
   children,
   className = '',
   delayMs = 0,
-  yOffset = 28,
+  yOffset = 32,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
@@ -34,7 +34,7 @@ export function Reveal({
           }
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.06, rootMargin: '0px 0px -20px 0px' }
     );
 
     observer.observe(node);
@@ -49,7 +49,7 @@ export function Reveal({
         transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${yOffset}px, 0)`,
         opacity: visible ? 1 : 0,
       }}
-      className={`transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] ${className}`}
+      className={`transition-[transform,opacity] duration-800 ease-[cubic-bezier(0.32,0.72,0,1)] ${className}`}
     >
       {children}
     </div>
