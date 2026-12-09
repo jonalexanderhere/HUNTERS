@@ -1114,7 +1114,11 @@ export default function App() {
   }, [activeLabDetail, labArticles]);
 
   return (
-    <div className="min-h-[100dvh] bg-[#09090B] text-[#F4F4F5] flex flex-col">
+    <div className="min-h-[100dvh] bg-[#050505] text-[#F4F4F5] flex flex-col relative">
+      {/* Fixed GPU-safe Ambient Obsidian Atmosphere & Physical Film Grain */}
+      <div className="vanguard-atmosphere" aria-hidden="true" />
+      <div className="vanguard-grain" aria-hidden="true" />
+
       <ArchiveNav
         activeTab={route.tab}
         isReaderMode={isReaderMode}
@@ -1127,7 +1131,7 @@ export default function App() {
         onOpenRandomTopic={openRandomWriteup}
       />
 
-      <main className="flex-1">
+      <main className="flex-1 relative z-10">
         {route.topicSlug ? (
           <WriteupReaderView
             topic={activeTopic}
@@ -1325,9 +1329,11 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="no-print fixed bottom-5 right-5 z-50 rounded-md border border-zinc-700 bg-zinc-900 px-4 py-2 font-mono-code text-xs text-zinc-100 shadow-lg"
+          className="no-print fixed bottom-6 right-6 z-50 rounded-full p-1 bg-white/[0.06] ring-1 ring-white/[0.14] backdrop-blur-2xl"
         >
-          {toast}
+          <div className="rounded-full bg-[#09090D]/95 px-4 py-2 font-mono-code text-xs text-zinc-100 shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]">
+            {toast}
+          </div>
         </div>
       )}
     </div>

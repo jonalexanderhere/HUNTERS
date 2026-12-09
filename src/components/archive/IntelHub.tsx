@@ -6,6 +6,7 @@ import type {
   CveLibraryBundle,
   ProgramsBundle,
 } from '../../types/archive';
+import { BezelCard, EyebrowPill, Reveal } from '../ui/VanguardPrimitives';
 import { BountySourcesHub } from './BountySourcesHub';
 import { CsirtIndonesiaHub } from './CsirtIndonesiaHub';
 import { CveLibraryHub } from './CveLibraryHub';
@@ -40,83 +41,91 @@ export function IntelHub({
     setSubTab(initialSubTab);
   }, [initialSubTab]);
 
-  return (
-    <section className="pb-20 space-y-6">
-      {/* Modern Hero Banner */}
-      <div className="border-b border-white/[0.07] bg-dot-grid hero-horizon">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-10 pb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-2.5 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px]">
-              <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-0.5 text-rose-300">
-                CVE KEV &amp; EPSS
-              </span>
-              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-emerald-300">
-                {(bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID')} Bounty ·{' '}
-                {csirtBundle?.totalCsirts ?? 279} CSIRT Indonesia
-              </span>
-            </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-              Intelijen CVE, Sumber Bounty &amp; CSIRT Indonesia
-            </h1>
-            <p className="text-sm text-zinc-400 leading-relaxed">
-              Pusat intelijen CISA KEV + EPSS, dossier detail program bug bounty global, direktori
-              resmi CSIRT Indonesia (email + PGP + sertifikat apresiasi), serta peta attack surface.
-            </p>
-          </div>
+  const tabs: { id: IntelSubTab; label: string; count: string; icon: typeof Fire }[] = [
+    {
+      id: 'cves',
+      label: 'CVE KEV',
+      count: (cveBundle?.cves.length ?? 1834).toLocaleString('id-ID'),
+      icon: Fire,
+    },
+    {
+      id: 'bounty-sources',
+      label: 'Bounty',
+      count: (bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID'),
+      icon: Target,
+    },
+    {
+      id: 'csirt-id',
+      label: 'CSIRT ID',
+      count: String(csirtBundle?.totalCsirts ?? 279),
+      icon: Certificate,
+    },
+    {
+      id: 'programs',
+      label: 'Surface',
+      count: String(programsBundle?.totalCount ?? 430),
+      icon: Buildings,
+    },
+  ];
 
-          <div className="inline-flex flex-wrap rounded-xl border border-white/[0.09] bg-[#0C0C0F]/90 p-1 self-start gap-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-            <button
-              type="button"
-              onClick={() => setSubTab('cves')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
-                subTab === 'cves'
-                  ? 'bg-white text-zinc-950 font-semibold shadow-sm'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
-              }`}
-            >
-              <Fire size={14} weight="light" />
-              <span>CVE ({(cveBundle?.cves.length ?? 1834).toLocaleString('id-ID')})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab('bounty-sources')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
-                subTab === 'bounty-sources'
-                  ? 'bg-white text-zinc-950 font-semibold shadow-sm'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
-              }`}
-            >
-              <Target size={14} weight="light" />
-              <span>
-                Bounty ({(bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID')})
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab('csirt-id')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
-                subTab === 'csirt-id'
-                  ? 'bg-white text-zinc-950 font-semibold shadow-sm'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
-              }`}
-            >
-              <Certificate size={14} weight="light" />
-              <span>CSIRT ID ({csirtBundle?.totalCsirts ?? 279})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab('programs')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
-                subTab === 'programs'
-                  ? 'bg-white text-zinc-950 font-semibold shadow-sm'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
-              }`}
-            >
-              <Buildings size={14} weight="light" />
-              <span>Surface ({programsBundle?.totalCount ?? 430})</span>
-            </button>
+  return (
+    <section className="min-h-[100dvh] pb-28 space-y-10">
+      {/* Vanguard Editorial Header */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-12 sm:pt-16 pb-6">
+        <Reveal>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+            <div className="space-y-4 max-w-3xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <EyebrowPill tone="rose" pulse>
+                  CVE KEV &amp; EPSS Intelligence
+                </EyebrowPill>
+                <EyebrowPill tone="emerald">
+                  {(bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID')} Bounty ·{' '}
+                  {csirtBundle?.totalCsirts ?? 279} CSIRT Indonesia
+                </EyebrowPill>
+              </div>
+              <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-white leading-[1.06]">
+                Intelijen CVE, Dossier Bounty &amp;{' '}
+                <span className="text-zinc-400">CSIRT Indonesia.</span>
+              </h1>
+              <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-2xl">
+                Pusat intelijen CISA KEV + EPSS, dossier detail program bug bounty global, direktori
+                resmi CSIRT Indonesia (email + PGP + sertifikat apresiasi), serta peta attack surface.
+              </p>
+            </div>
+
+            <BezelCard size="md" className="self-start shrink-0">
+              <div className="p-1.5 flex flex-wrap items-center gap-1">
+                {tabs.map((t) => {
+                  const Icon = t.icon;
+                  const active = subTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setSubTab(t.id)}
+                      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium cursor-pointer active:scale-[0.98] transition-[transform,background-color,color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+                        active
+                          ? 'bg-[#F4F4F5] text-[#050505] font-semibold'
+                          : 'text-zinc-400 hover:text-white hover:bg-white/[0.06]'
+                      }`}
+                    >
+                      <Icon size={14} weight="light" />
+                      <span>{t.label}</span>
+                      <span
+                        className={`font-mono-code text-[10px] ${
+                          active ? 'text-zinc-600' : 'text-zinc-500'
+                        }`}
+                      >
+                        {t.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </BezelCard>
           </div>
-        </div>
+        </Reveal>
       </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6">

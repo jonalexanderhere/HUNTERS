@@ -513,6 +513,11 @@ export interface ToolsDirectoryBundle {
 
 /* === Live Breach & Cyber Incident News (Global + Indonesia) === */
 
+export interface BreachNewsImage {
+  src: string;
+  alt?: string;
+}
+
 export interface BreachNewsItem {
   id: string;
   title: string;
@@ -523,6 +528,13 @@ export interface BreachNewsItem {
   publishedAt: string;
   summary: string;
   tags: string[];
+  coverImage?: string;
+  images?: BreachNewsImage[];
+  author?: string;
+  readMinutes?: number;
+  content?: string[];
+  hasFullContent?: boolean;
+  isRealtime?: boolean;
   victim?: string;
   group?: string;
   country?: string;
@@ -536,6 +548,8 @@ export interface BreachNewsBundle {
   indonesiaCount: number;
   ransomwareCount: number;
   advisoryCount: number;
+  withImagesCount?: number;
+  fullArticleCount?: number;
   items: BreachNewsItem[];
 }
 

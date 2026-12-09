@@ -7,6 +7,7 @@ import {
   Certificate,
   FlagBanner,
   GithubLogo,
+  Globe,
   Image as ImageIcon,
   MagnifyingGlass,
   Target,
@@ -26,6 +27,7 @@ import type {
   ToolsDirectoryBundle,
   VaultManifest,
 } from '../../types/archive';
+import { BezelCard, EyebrowPill, IslandButton, Reveal } from '../ui/VanguardPrimitives';
 
 interface LandingPageViewProps {
   manifest: VaultManifest | null;
@@ -46,9 +48,11 @@ interface LandingPageViewProps {
 
 function FeaturedLabCard({
   article,
+  featured = false,
   onOpen,
 }: {
   article: LabWriteupSummary;
+  featured?: boolean;
   onOpen: () => void;
 }) {
   const [imgErr, setImgErr] = useState(false);
@@ -57,65 +61,76 @@ function FeaturedLabCard({
     <button
       type="button"
       onClick={onOpen}
-      className="group modern-panel modern-card rounded-xl overflow-hidden text-left flex flex-col justify-between cursor-pointer"
+      className="group w-full h-full bezel-shell-md text-left cursor-pointer transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1 active:scale-[0.99]"
     >
-      <div>
-        {article.coverImage && !imgErr ? (
-          <div className="relative h-44 w-full bg-[#09090B] border-b border-white/[0.07] overflow-hidden">
-            <img
-              src={article.coverImage}
-              alt={article.title}
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              onError={() => setImgErr(true)}
-              className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-300"
-            />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0B0B0E] to-transparent" />
-            {(article.imageCount ?? 0) > 0 && (
-              <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-md border border-white/[0.14] bg-zinc-950/85 backdrop-blur-md px-2 py-0.5 font-mono-code text-[10px] text-zinc-200">
-                <ImageIcon size={11} />
-                {article.imageCount} foto
+      <div className="bezel-core-md h-full overflow-hidden flex flex-col justify-between">
+        <div>
+          {article.coverImage && !imgErr ? (
+            <div
+              className={`relative w-full ${
+                featured ? 'h-56 sm:h-72' : 'h-44'
+              } bg-[#07070A] overflow-hidden`}
+            >
+              <img
+                src={article.coverImage}
+                alt={article.title}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                onError={() => setImgErr(true)}
+                className="w-full h-full object-cover object-top opacity-90 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04] group-hover:opacity-100"
+              />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0A0A0E] to-transparent" />
+              {(article.imageCount ?? 0) > 0 && (
+                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-[#050505]/85 ring-1 ring-white/15 px-2.5 py-0.5 font-mono-code text-[10px] text-zinc-200">
+                  <ImageIcon size={11} weight="light" />
+                  {article.imageCount} foto
+                </span>
+              )}
+            </div>
+          ) : (
+            <div className="h-36 w-full bg-[#09090D] p-5 flex items-end justify-between bg-dot-grid">
+              <span className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-zinc-500">
+                {article.sourceBadge} · LAB RESEARCH
               </span>
-            )}
-          </div>
-        ) : (
-          <div className="h-32 w-full bg-[#0C0C10] border-b border-white/[0.07] p-4 flex items-end justify-between">
-            <span className="font-mono-code text-[10px] uppercase tracking-widest text-zinc-500">
-              {article.sourceBadge} · LAB RESEARCH
-            </span>
-            <TerminalWindow size={18} weight="light" className="text-zinc-600" />
-          </div>
-        )}
+              <TerminalWindow size={18} weight="light" className="text-zinc-600" />
+            </div>
+          )}
 
-        <div className="p-4 sm:p-5 space-y-2.5">
-          <div className="flex flex-wrap items-center gap-1.5 font-mono-code text-[10px]">
-            <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-zinc-300">
-              {article.sourceBadge}
-            </span>
-            {article.codeCount > 0 && (
-              <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">
-                {article.codeCount} PoC
+          <div className="p-5 sm:p-6 space-y-3">
+            <div className="flex flex-wrap items-center gap-2 font-mono-code text-[10px]">
+              <span className="rounded-full bg-white/[0.04] ring-1 ring-white/[0.08] px-2.5 py-0.5 text-zinc-300">
+                {article.sourceBadge}
               </span>
-            )}
-            {article.publishedAt && (
-              <span className="text-zinc-500">{article.publishedAt.slice(0, 10)}</span>
-            )}
+              {article.codeCount > 0 && (
+                <span className="rounded-full bg-emerald-500/12 ring-1 ring-emerald-400/25 px-2.5 py-0.5 text-emerald-300">
+                  {article.codeCount} PoC
+                </span>
+              )}
+              {article.publishedAt && (
+                <span className="text-zinc-500">{article.publishedAt.slice(0, 10)}</span>
+              )}
+            </div>
+
+            <h3
+              className={`font-display ${
+                featured ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'
+              } font-medium tracking-[-0.02em] text-zinc-100 group-hover:text-white leading-snug line-clamp-2`}
+            >
+              {article.title}
+            </h3>
+
+            <p className="text-xs sm:text-[13px] text-zinc-400 leading-relaxed line-clamp-2">
+              {article.excerpt}
+            </p>
           </div>
-
-          <h3 className="font-display text-base font-semibold text-zinc-100 group-hover:text-white leading-snug line-clamp-2">
-            {article.title}
-          </h3>
-
-          <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2">{article.excerpt}</p>
         </div>
-      </div>
 
-      <div className="px-4 sm:px-5 py-3 border-t border-white/[0.06] bg-white/[0.015] flex items-center justify-between font-mono-code text-[11px] text-zinc-400">
-        <span className="truncate">{article.author}</span>
-        <span className="inline-flex items-center gap-1 text-zinc-200 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all shrink-0">
-          Baca Full
-          <ArrowUpRight size={12} />
-        </span>
+        <div className="px-5 sm:px-6 py-4 border-t border-white/[0.05] flex items-center justify-between font-mono-code text-[11px] text-zinc-400">
+          <span className="truncate">{article.author}</span>
+          <span className="w-8 h-8 rounded-full bg-white/[0.05] ring-1 ring-white/[0.1] flex items-center justify-center text-zinc-200 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-[#F4F4F5] group-hover:text-[#050505] shrink-0">
+            <ArrowUpRight size={13} weight="light" />
+          </span>
+        </div>
       </div>
     </button>
   );
@@ -140,69 +155,95 @@ export function LandingPageView({
   const featuredLabs = useMemo(() => {
     const withPhotos = labArticles.filter((a) => Boolean(a.coverImage) && a.hasPoc);
     const others = labArticles.filter((a) => !withPhotos.includes(a));
-    return [...withPhotos, ...others].slice(0, 6);
+    return [...withPhotos, ...others].slice(0, 5);
   }, [labArticles]);
 
+  const visualNewsPreview = useMemo(() => {
+    const items = breachNews?.items ?? [];
+    const idPhoto = items.find((x) => x.region === 'indonesia' && Boolean(x.coverImage));
+    const globalPhotos = items.filter(
+      (x) => x.region === 'global' && Boolean(x.coverImage) && x.id !== idPhoto?.id
+    );
+    const list = [
+      ...(globalPhotos[0] ? [globalPhotos[0]] : []),
+      ...(idPhoto ? [idPhoto] : []),
+      ...(globalPhotos[1] ? [globalPhotos[1]] : []),
+    ];
+    return list.slice(0, 3);
+  }, [breachNews]);
+
   const totalWriteups = manifest?.totalWriteups ?? 25318;
-  const fullOffline = manifest?.fullOfflineCount ?? 10200;
+  const fullOffline = manifest?.fullOfflineCount ?? 10419;
   const ctfCount = manifest?.ctfFullCount ?? 2722;
   const cveCount = cveBundle?.cves.length ?? 1834;
   const bountyCount = bountyDirectory?.totalPrograms ?? 1158;
   const csirtCount = csirtBundle?.totalCsirts ?? 279;
-  const breachCount = breachNews?.totalItems ?? 386;
+  const breachCount = breachNews?.totalItems ?? 373;
   const toolsCount = toolsBundle?.totalTools ?? 3116;
 
-  const modules = [
+  const bentoModules = [
     {
+      span: 'lg:col-span-7',
+      eyebrow: 'MASTER ARCHIVE',
       title: 'Write-Up Vault & Medium 2026',
       badge: `${totalWriteups.toLocaleString('id-ID')} unik`,
-      accent: 'text-emerald-300 border-emerald-500/25 bg-emerald-500/10',
-      desc: 'Ribuan laporan HackerOne, Medium Full (2026), LampungCySec, PentesterLand, Lab PoC & GitHub lengkap dengan foto PoC in-app.',
+      accent: 'text-emerald-300 bg-emerald-500/10 ring-emerald-400/25',
+      desc: 'Ribuan laporan HackerOne, Medium Full 2026, LampungCySec, PentesterLand, Lab PoC & GitHub lengkap dengan screenshot PoC terbaca utuh langsung di dalam web.',
       icon: BookOpenText,
       action: () => onOpenVaultSource('lampungcysec'),
-      cta: 'Buka Vault',
+      cta: 'Buka Write-Up Vault',
     },
     {
-      title: 'CTF Competition (2014–2026)',
-      badge: `${ctfCount.toLocaleString('id-ID')} write-ups`,
-      accent: 'text-violet-300 border-violet-500/25 bg-violet-500/10',
-      desc: 'Ribuan pembahasan Web, Pwn, Crypto, Reverse & Forensics dari 32 repo termasuk HTB Cyber Apocalypse 2026, TCP1P, SekaiCTF & DownUnderCTF.',
-      icon: FlagBanner,
-      action: () => onOpenVaultSource('ctf'),
-      cta: 'Buka CTF',
-    },
-    {
-      title: 'Berita Breach Dunia & Indonesia',
-      badge: `${breachCount} live feed`,
-      accent: 'text-rose-300 border-rose-500/30 bg-rose-500/15',
-      desc: 'Monitor insiden kebocoran data, ransomware watch & peringatan siber global maupun Indonesia secara live dengan tombol sinkronisasi.',
+      span: 'lg:col-span-5',
+      eyebrow: 'REALTIME NEWSROOM',
+      title: 'Berita Breach Dunia & ID',
+      badge: `${breachCount} live`,
+      accent: 'text-rose-200 bg-rose-500/14 ring-rose-400/30',
+      desc: 'Pantau dan baca berita lengkap dengan foto editorial dari Detik Security, CNN/CNBC ID, The Hacker News, BleepingComputer, CISA & RansomWatch secara realtime.',
       icon: Broadcast,
       action: () => onNavigateTab('breach-news'),
-      cta: 'Pantau Live',
+      cta: 'Buka Newsroom Live',
     },
     {
-      title: 'CSIRT Indonesia (Sertifikat + Email)',
+      span: 'lg:col-span-5',
+      eyebrow: 'COMPETITIVE SECURITY',
+      title: 'CTF Competition (2014–2026)',
+      badge: `${ctfCount.toLocaleString('id-ID')} write-ups`,
+      accent: 'text-violet-200 bg-violet-500/12 ring-violet-400/25',
+      desc: 'Ribuan pembahasan Web, Pwn, Crypto, Reverse & Forensics dari 32 repositori CTF dunia termasuk HTB Cyber Apocalypse 2026, TCP1P, SekaiCTF & DownUnderCTF.',
+      icon: FlagBanner,
+      action: () => onOpenVaultSource('ctf'),
+      cta: 'Jelajahi CTF 2026',
+    },
+    {
+      span: 'lg:col-span-7',
+      eyebrow: 'RESPONSIBLE DISCLOSURE ID',
+      title: 'CSIRT Indonesia (Sertifikat + Email Resmi)',
       badge: `${csirtCount} instansi`,
-      accent: 'text-emerald-200 border-emerald-500/30 bg-emerald-500/10',
-      desc: 'Direktori CSIRT Kementerian, Pemda, Universitas & BUMN lengkap email pelaporan resmi, PGP Key, template email & badge sertifikat apresiasi.',
+      accent: 'text-emerald-200 bg-emerald-500/12 ring-emerald-400/25',
+      desc: 'Direktori CSIRT Kementerian, Pemerintah Daerah, Universitas & BUMN lengkap alamat email resmi, PGP Key, RFC 2350, filter sertifikat apresiasi & template email 1-klik.',
       icon: Certificate,
       action: onOpenCsirtId,
-      cta: 'Buka CSIRT ID',
+      cta: 'Buka Direktori CSIRT ID',
     },
     {
+      span: 'lg:col-span-6',
+      eyebrow: 'OFFENSIVE ARSENAL',
       title: 'Security & Pentest Tools',
       badge: `${toolsCount.toLocaleString('id-ID')} tools`,
-      accent: 'text-sky-300 border-sky-500/25 bg-sky-500/10',
-      desc: 'Direktori 3.100+ tools Recon, OSINT, Scanner, Proxy, Fuzzing, Exploit, Malware, Reverse & Web3 dengan CLI Quickstart siap salin.',
+      accent: 'text-sky-200 bg-sky-500/12 ring-sky-400/25',
+      desc: 'Direktori 3.100+ tools Recon, OSINT, Scanner, Proxy, Fuzzing, Exploit, Malware Analysis, Reverse Engineering & Web3 lengkap CLI Quickstart siap salin.',
       icon: Wrench,
       action: () => onNavigateTab('tools'),
-      cta: 'Jelajahi Tools',
+      cta: 'Buka Arsenal Tools',
     },
     {
-      title: 'Dossier Program Bounty & CVE',
+      span: 'lg:col-span-6',
+      eyebrow: 'VULNERABILITY INTELLIGENCE',
+      title: 'Dossier Program Bounty & CVE KEV',
       badge: `${bountyCount.toLocaleString('id-ID')} / ${cveCount.toLocaleString('id-ID')}`,
-      accent: 'text-amber-200 border-amber-500/25 bg-amber-500/10',
-      desc: `Dossier program bounty (SLA, reward tier, in-scope export .txt, out-of-scope) + ${cveCount.toLocaleString('id-ID')} CVE CISA KEV & EPSS + ${catalog?.topicCount ?? 64} modul payload.`,
+      accent: 'text-amber-200 bg-amber-500/12 ring-amber-400/25',
+      desc: `Dossier program bug bounty lengkap (SLA, reward matrix, export scope .txt, out-of-scope) + ${cveCount.toLocaleString('id-ID')} CVE CISA KEV & EPSS + ${catalog?.topicCount ?? 64} modul payload.`,
       icon: Target,
       action: onOpenBountySources,
       cta: 'Buka Bounty & CVE',
@@ -210,297 +251,444 @@ export function LandingPageView({
   ];
 
   return (
-    <div className="pb-20 space-y-20">
-      {/* Modern Architectural Hero */}
-      <section className="relative border-b border-white/[0.07] bg-dot-grid hero-horizon overflow-hidden">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-14 pb-16 lg:pt-20 lg:pb-20 space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex flex-wrap items-center gap-2 font-mono-code text-[11px]">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  ZERO-DUPLICATE RESEARCH ARCHIVE
-                </span>
-                <span className="rounded-full border border-white/[0.09] bg-white/[0.03] px-3 py-1 text-zinc-400">
-                  Full In-App Reader + Visual PoCs
-                </span>
-              </div>
-
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[58px] font-semibold tracking-tight text-white leading-[1.06]">
-                Pustaka Write-Up,{' '}
-                <span className="bg-gradient-to-r from-zinc-100 via-emerald-200 to-sky-200 bg-clip-text text-transparent">
-                  CTF, Tools &amp; PoC
-                </span>{' '}
-                Keamanan Terpadu.
-              </h1>
-
-              <p className="text-sm sm:text-base text-zinc-400 max-w-2xl leading-relaxed">
-                Satu workspace riset keamanan siber modern untuk membaca ribuan laporan bug bounty
-                lengkap, ribuan pembahasan lomba CTF, ribuan arsenal security tools, database CISA
-                KEV + EPSS, serta direktori program bounty global tanpa distraksi.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab('vault')}
-                  className="inline-flex items-center gap-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-lg shadow-white/5 transition-all cursor-pointer"
-                >
-                  <span>Jelajahi Write-Ups</span>
-                  <ArrowRight size={15} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenVaultSource('ctf')}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] text-zinc-100 px-4 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer"
-                >
-                  <FlagBanner size={15} weight="light" className="text-violet-300" />
-                  <span>{ctfCount.toLocaleString('id-ID')} CTF</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab('tools')}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] text-zinc-100 px-4 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer"
-                >
-                  <Wrench size={15} weight="light" className="text-sky-300" />
-                  <span>{toolsCount.toLocaleString('id-ID')} Tools</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigateTab('breach-news')}
-                  className="inline-flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 px-4 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer"
-                >
-                  <Broadcast size={15} weight="light" />
-                  <span>Breach Live</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenCsirtId}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] text-zinc-100 px-4 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer"
-                >
-                  <Certificate size={15} weight="light" className="text-emerald-300" />
-                  <span>CSIRT ID</span>
-                </button>
-                <a
-                  href={GITHUB_REPO_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] text-zinc-100 px-4 py-2.5 text-xs sm:text-sm font-medium transition-all"
-                >
-                  <GithubLogo size={15} weight="light" />
-                  <span>GitHub</span>
-                </a>
-              </div>
+    <div className="min-h-[100dvh] pb-28">
+      {/* =====================================================================
+          1. EDITORIAL SPLIT HERO — MACRO-WHITESPACE & DOUBLE-BEZEL CONSOLE
+         ===================================================================== */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-12 sm:pt-20 pb-24 lg:pb-32">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          <Reveal className="lg:col-span-7 space-y-7">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <EyebrowPill tone="emerald" pulse>
+                Zero-Duplicate Security Archive
+              </EyebrowPill>
+              <EyebrowPill tone="neutral">
+                Full In-App Reader · Realtime Intel
+              </EyebrowPill>
             </div>
 
-            {/* Right Interactive Archive Telemetry Console */}
-            <div className="lg:col-span-5">
-              <div className="modern-panel rounded-xl overflow-hidden">
-                <div className="px-4 py-2.5 border-b border-white/[0.07] bg-white/[0.02] flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
-                    <span className="ml-2 font-mono-code text-[11px] text-zinc-400">
-                      hunters-archive — status
-                    </span>
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-[68px] font-medium tracking-[-0.035em] text-white leading-[0.99]">
+              Pustaka Write-Up,{' '}
+              <span className="text-zinc-400">Breach Live &amp;</span>{' '}
+              Riset Keamanan.
+            </h1>
+
+            <p className="text-sm sm:text-base lg:text-[17px] text-zinc-400 max-w-2xl leading-[1.75]">
+              Ruang riset terpadu untuk membaca ribuan laporan bug bounty &amp; CTF 2026 secara
+              utuh, memantau berita kebocoran data Dunia &amp; Indonesia secara realtime, serta
+              mengakses 279 CSIRT Indonesia dan 3.100+ security tools dalam satu arsitektur cepat.
+            </p>
+
+            {/* Button-in-Button Island CTAs */}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <IslandButton
+                variant="primary"
+                onClick={() => onNavigateTab('vault')}
+                icon={<ArrowRight size={15} weight="light" />}
+              >
+                Jelajahi {totalWriteups.toLocaleString('id-ID')} Write-Ups
+              </IslandButton>
+
+              <IslandButton
+                variant="accent-rose"
+                onClick={() => onNavigateTab('breach-news')}
+                icon={<Broadcast size={14} weight="light" />}
+              >
+                Berita Breach Live
+              </IslandButton>
+
+              <IslandButton
+                variant="secondary"
+                href={GITHUB_REPO_URL}
+                icon={<GithubLogo size={14} weight="light" />}
+              >
+                GitHub Repo
+              </IslandButton>
+            </div>
+          </Reveal>
+
+          {/* Right Double-Bezel Machined Telemetry Console */}
+          <Reveal delayMs={100} className="lg:col-span-5">
+            <BezelCard size="lg">
+              <div className="p-5 sm:p-6 space-y-5">
+                <div className="flex items-center justify-between pb-4 border-b border-white/[0.06]">
+                  <div className="flex items-center gap-2 font-mono-code text-[11px] text-zinc-400">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>HUNTERS // INDEX TELEMETRY</span>
                   </div>
-                  <kbd className="rounded border border-white/[0.1] bg-[#09090B] px-1.5 py-0.5 font-mono-code text-[10px] text-zinc-400">
-                    Ctrl K
+                  <kbd className="rounded-full bg-white/[0.05] ring-1 ring-white/[0.1] px-2.5 py-0.5 font-mono-code text-[10px] text-zinc-400">
+                    ⌘K
                   </kbd>
                 </div>
 
-                <div className="p-5 space-y-4">
-                  <button
-                    type="button"
-                    onClick={onOpenSearch}
-                    className="w-full flex items-center gap-2.5 rounded-lg border border-white/[0.1] bg-[#09090B] hover:border-emerald-500/40 px-3.5 py-2.5 text-left text-xs text-zinc-400 transition-colors cursor-pointer"
-                  >
+                {/* Global Search Trigger Pill */}
+                <button
+                  type="button"
+                  onClick={onOpenSearch}
+                  className="group w-full flex items-center justify-between gap-3 rounded-full bg-[#050507] ring-1 ring-white/[0.09] hover:ring-emerald-400/35 px-4 py-3 text-left text-xs text-zinc-400 transition-shadow duration-500 cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2.5 truncate">
                     <MagnifyingGlass size={15} weight="light" className="text-emerald-400 shrink-0" />
                     <span className="truncate">
-                      Cari XSS, SSRF, CVE-2026, #639684, Nuclei, TCP1P...
+                      Cari XSS, SSRF, CVE-2026, #639684, CSIRT, Nuclei...
+                    </span>
+                  </span>
+                  <ArrowUpRight
+                    size={13}
+                    weight="light"
+                    className="text-zinc-500 group-hover:text-zinc-200 shrink-0"
+                  />
+                </button>
+
+                {/* Concise 2x2 Hardware Stat Cells */}
+                <div className="grid grid-cols-2 gap-3 font-mono-code">
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab('vault')}
+                    className="rounded-2xl bg-white/[0.025] hover:bg-white/[0.055] ring-1 ring-white/[0.07] p-4 text-left transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer"
+                  >
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-zinc-500 block">
+                      Full In-App
+                    </span>
+                    <span className="mt-1 block font-display text-2xl font-medium text-emerald-300 tabular-nums">
+                      {fullOffline.toLocaleString('id-ID')}
                     </span>
                   </button>
 
-                  <div className="grid grid-cols-2 gap-2.5 font-mono-code">
-                    <button
-                      type="button"
-                      onClick={() => onNavigateTab('vault')}
-                      className="rounded-lg border border-white/[0.07] bg-[#09090B]/90 hover:border-white/[0.16] p-3 text-left transition-colors cursor-pointer"
-                    >
-                      <span className="text-[10px] uppercase text-zinc-500 block">Write-Ups Unik</span>
-                      <span className="text-lg font-semibold text-white tabular-nums">
-                        {totalWriteups.toLocaleString('id-ID')}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onOpenVaultSource('hackerone')}
-                      className="rounded-lg border border-white/[0.07] bg-[#09090B]/90 hover:border-emerald-500/35 p-3 text-left transition-colors cursor-pointer"
-                    >
-                      <span className="text-[10px] uppercase text-zinc-500 block">Full In-App</span>
-                      <span className="text-lg font-semibold text-emerald-400 tabular-nums">
-                        {fullOffline.toLocaleString('id-ID')}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onOpenVaultSource('ctf')}
-                      className="rounded-lg border border-white/[0.07] bg-[#09090B]/90 hover:border-violet-500/35 p-3 text-left transition-colors cursor-pointer"
-                    >
-                      <span className="text-[10px] uppercase text-zinc-500 block">CTF Write-Ups</span>
-                      <span className="text-lg font-semibold text-violet-300 tabular-nums">
-                        {ctfCount.toLocaleString('id-ID')}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigateTab('tools')}
-                      className="rounded-lg border border-white/[0.07] bg-[#09090B]/90 hover:border-sky-500/35 p-3 text-left transition-colors cursor-pointer"
-                    >
-                      <span className="text-[10px] uppercase text-zinc-500 block">Security Tools</span>
-                      <span className="text-lg font-semibold text-sky-300 tabular-nums">
-                        {toolsCount.toLocaleString('id-ID')}
-                      </span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenVaultSource('ctf')}
+                    className="rounded-2xl bg-white/[0.025] hover:bg-white/[0.055] ring-1 ring-white/[0.07] p-4 text-left transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer"
+                  >
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-zinc-500 block">
+                      CTF 2014–2026
+                    </span>
+                    <span className="mt-1 block font-display text-2xl font-medium text-violet-300 tabular-nums">
+                      {ctfCount.toLocaleString('id-ID')}
+                    </span>
+                  </button>
 
-                  <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
-                    <span>
-                      CVE KEV: <strong className="text-zinc-200">{cveCount.toLocaleString('id-ID')}</strong>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab('tools')}
+                    className="rounded-2xl bg-white/[0.025] hover:bg-white/[0.055] ring-1 ring-white/[0.07] p-4 text-left transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer"
+                  >
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-zinc-500 block">
+                      Security Tools
                     </span>
-                    <span>
-                      Bounty: <strong className="text-zinc-200">{bountyCount.toLocaleString('id-ID')}</strong>
+                    <span className="mt-1 block font-display text-2xl font-medium text-sky-300 tabular-nums">
+                      {toolsCount.toLocaleString('id-ID')}
                     </span>
-                    <span className="text-emerald-400">0 duplikat</span>
-                  </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onOpenCsirtId}
+                    className="rounded-2xl bg-white/[0.025] hover:bg-white/[0.055] ring-1 ring-white/[0.07] p-4 text-left transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] cursor-pointer"
+                  >
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-zinc-500 block">
+                      CSIRT Indonesia
+                    </span>
+                    <span className="mt-1 block font-display text-2xl font-medium text-white tabular-nums">
+                      {csirtCount.toLocaleString('id-ID')}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
+                  <span>
+                    CVE KEV: <strong className="text-zinc-200">{cveCount.toLocaleString('id-ID')}</strong>
+                  </span>
+                  <span>
+                    Bounty: <strong className="text-zinc-200">{bountyCount.toLocaleString('id-ID')}</strong>
+                  </span>
+                  <span className="text-emerald-400">0 duplikat</span>
                 </div>
               </div>
-            </div>
-          </div>
+            </BezelCard>
+          </Reveal>
         </div>
       </section>
 
-      {/* 6-Module Modern Bento Hub */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div className="space-y-1">
-            <p className="font-mono-code text-[11px] uppercase tracking-widest text-emerald-400/90">
-              MODUL EKOSISTEM
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-white">
-              Semua Sumber Riset dalam Satu Platform
-            </h2>
-          </div>
-          <p className="text-xs text-zinc-500 font-mono-code">
-            Terindeks · Terdeduplikasi · Siap Eksplorasi
-          </p>
-        </div>
+      {/* =====================================================================
+          2. REALTIME BREACH NEWS VISUAL DISPATCH (RIGHT ON LANDING PAGE!)
+         ===================================================================== */}
+      {visualNewsPreview.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 py-24 border-t border-white/[0.06] space-y-10">
+          <Reveal>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+              <div className="space-y-3">
+                <EyebrowPill tone="rose" pulse>
+                  Live Breach Dispatch · Global &amp; Indonesia
+                </EyebrowPill>
+                <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.025em] text-white">
+                  Berita Insiden Siber Terkini
+                </h2>
+              </div>
+              <IslandButton
+                variant="secondary"
+                onClick={() => onNavigateTab('breach-news')}
+              >
+                Buka Newsroom Realtime ({breachCount})
+              </IslandButton>
+            </div>
+          </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {modules.map((mod) => {
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7">
+            {/* Lead Photo Card (7 cols) */}
+            {visualNewsPreview[0] && (
+              <Reveal delayMs={40} className="lg:col-span-7">
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('breach-news')}
+                  className="group w-full h-full bezel-shell text-left cursor-pointer transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1"
+                >
+                  <div className="bezel-core h-full overflow-hidden flex flex-col justify-between">
+                    <div>
+                      <div className="relative h-64 sm:h-72 w-full overflow-hidden bg-[#07070A]">
+                        <img
+                          src={visualNewsPreview[0].coverImage}
+                          alt={visualNewsPreview[0].title}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover opacity-90 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04]"
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0E] via-[#0A0A0E]/20 to-transparent" />
+                        <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#050505]/80 ring-1 ring-white/15 px-3 py-1 font-mono-code text-[10px] uppercase tracking-[0.14em] text-zinc-100">
+                          <Globe size={11} weight="light" />
+                          {visualNewsPreview[0].region === 'indonesia' ? 'Indonesia' : 'Global'} ·{' '}
+                          {visualNewsPreview[0].source}
+                        </span>
+                      </div>
+                      <div className="p-6 sm:p-7 space-y-3">
+                        <h3 className="font-display text-xl sm:text-2xl font-medium tracking-[-0.02em] text-white leading-snug line-clamp-2">
+                          {visualNewsPreview[0].title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed line-clamp-2">
+                          {visualNewsPreview[0].summary}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="px-6 sm:px-7 pb-6 flex items-center justify-between font-mono-code text-[11px] text-emerald-300">
+                      <span>Baca Artikel Penuh di Web</span>
+                      <ArrowUpRight
+                        size={14}
+                        weight="light"
+                        className="transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </div>
+                  </div>
+                </button>
+              </Reveal>
+            )}
+
+            {/* Stacked Photo News (5 cols) */}
+            <div className="lg:col-span-5 flex flex-col gap-6">
+              {visualNewsPreview.slice(1, 3).map((news, idx) => (
+                <Reveal key={news.id} delayMs={90 + idx * 50} className="flex-1">
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab('breach-news')}
+                    className="group w-full h-full bezel-shell-md text-left cursor-pointer transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1"
+                  >
+                    <div className="bezel-core-md h-full overflow-hidden flex flex-col sm:flex-row">
+                      {news.coverImage && (
+                        <div className="sm:w-44 h-40 sm:h-auto shrink-0 overflow-hidden bg-[#07070A]">
+                          <img
+                            src={news.coverImage}
+                            alt={news.title}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover opacity-90 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.05]"
+                          />
+                        </div>
+                      )}
+                      <div className="p-5 flex flex-col justify-between gap-3 flex-1 min-w-0">
+                        <div className="space-y-2">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono-code text-[10px] uppercase tracking-[0.14em] ${
+                              news.region === 'indonesia'
+                                ? 'bg-rose-500/15 text-rose-200 ring-1 ring-rose-400/25'
+                                : 'bg-sky-500/12 text-sky-200 ring-1 ring-sky-400/25'
+                            }`}
+                          >
+                            {news.region === 'indonesia' ? 'Indonesia' : 'Global'} · {news.source}
+                          </span>
+                          <h3 className="font-display text-base font-medium text-zinc-100 group-hover:text-white leading-snug line-clamp-2">
+                            {news.title}
+                          </h3>
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] text-zinc-400 group-hover:text-emerald-300 transition-colors">
+                          <span>Baca Full In-App</span>
+                          <ArrowUpRight size={12} weight="light" />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* =====================================================================
+          3. ASYMMETRICAL 6-MODULE ECOSYSTEM BENTO
+         ===================================================================== */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 py-24 border-t border-white/[0.06] space-y-12">
+        <Reveal>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-3">
+              <EyebrowPill tone="emerald">Arsitektur Ekosistem</EyebrowPill>
+              <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.025em] text-white">
+                Enam Pilar Riset dalam Satu Ruang
+              </h2>
+            </div>
+            <p className="font-mono-code text-xs text-zinc-500">
+              Terindeks · Terdeduplikasi · Tanpa Distraksi
+            </p>
+          </div>
+        </Reveal>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7">
+          {bentoModules.map((mod, idx) => {
             const Icon = mod.icon;
             return (
-              <button
-                key={mod.title}
-                type="button"
-                onClick={mod.action}
-                className="group modern-panel modern-card rounded-xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 cursor-pointer"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className={`w-10 h-10 rounded-lg border flex items-center justify-center ${mod.accent}`}>
-                      <Icon size={20} weight="light" />
-                    </div>
-                    <span className="rounded-full border border-white/[0.09] bg-[#09090B] px-2.5 py-0.5 font-mono-code text-[11px] text-zinc-300">
-                      {mod.badge}
-                    </span>
-                  </div>
-                  <div className="space-y-1.5">
-                    <h3 className="font-display text-lg font-semibold text-zinc-100 group-hover:text-white">
-                      {mod.title}
-                    </h3>
-                    <p className="text-xs sm:text-[13px] text-zinc-400 leading-relaxed">
-                      {mod.desc}
-                    </p>
-                  </div>
-                </div>
+              <Reveal key={mod.title} delayMs={Math.min(idx * 50, 200)} className={mod.span}>
+                <button
+                  type="button"
+                  onClick={mod.action}
+                  className="group w-full h-full bezel-shell text-left cursor-pointer transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1 active:scale-[0.99]"
+                >
+                  <div className="bezel-core h-full p-6 sm:p-8 flex flex-col justify-between gap-8">
+                    <div className="space-y-5">
+                      <div className="flex items-center justify-between gap-3">
+                        <div
+                          className={`w-11 h-11 rounded-2xl ring-1 flex items-center justify-center ${mod.accent}`}
+                        >
+                          <Icon size={21} weight="light" />
+                        </div>
+                        <span className="rounded-full bg-white/[0.04] ring-1 ring-white/[0.09] px-3 py-1 font-mono-code text-[11px] text-zinc-300">
+                          {mod.badge}
+                        </span>
+                      </div>
 
-                <span className="inline-flex items-center gap-1.5 font-mono-code text-xs text-zinc-300 group-hover:text-white">
-                  <span>{mod.cta}</span>
-                  <ArrowUpRight size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </span>
-              </button>
+                      <div className="space-y-2.5">
+                        <p className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-zinc-500">
+                          {mod.eyebrow}
+                        </p>
+                        <h3 className="font-display text-xl sm:text-2xl font-medium tracking-[-0.02em] text-zinc-100 group-hover:text-white">
+                          {mod.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-zinc-400 leading-[1.75]">
+                          {mod.desc}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-4 border-t border-white/[0.05]">
+                      <span className="font-mono-code text-xs text-zinc-300 group-hover:text-white transition-colors">
+                        {mod.cta}
+                      </span>
+                      <span className="w-9 h-9 rounded-full bg-white/[0.05] ring-1 ring-white/[0.1] flex items-center justify-center text-zinc-200 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-[#F4F4F5] group-hover:text-[#050505]">
+                        <ArrowUpRight size={15} weight="light" />
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              </Reveal>
             );
           })}
         </div>
       </section>
 
-      {/* Featured Visual Write-Ups Showcase */}
+      {/* =====================================================================
+          4. FEATURED VISUAL WRITE-UPS ASYMMETRICAL SHOWCASE
+         ===================================================================== */}
       {featuredLabs.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div className="space-y-1">
-              <p className="font-mono-code text-[11px] uppercase tracking-widest text-sky-400/90">
-                VISUAL WRITE-UPS &amp; DEEP POC
-              </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-white">
-                Sorotan Riset Lengkap In-App
-              </h2>
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 py-24 border-t border-white/[0.06] space-y-12">
+          <Reveal>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+              <div className="space-y-3">
+                <EyebrowPill tone="sky">Visual Write-Ups &amp; Deep PoC</EyebrowPill>
+                <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.025em] text-white">
+                  Sorotan Riset Lengkap In-App
+                </h2>
+              </div>
+              <IslandButton
+                variant="secondary"
+                onClick={() => onOpenVaultSource('labs')}
+              >
+                Lihat Semua Lab PoC
+              </IslandButton>
             </div>
-            <button
-              type="button"
-              onClick={() => onOpenVaultSource('labs')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08] px-3.5 py-2 font-mono-code text-xs text-zinc-200 transition-colors cursor-pointer self-start sm:self-auto"
-            >
-              <span>Lihat Semua Lab PoC</span>
-              <ArrowUpRight size={13} />
-            </button>
-          </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {featuredLabs.map((art) => (
-              <FeaturedLabCard
-                key={art.slug}
-                article={art}
-                onOpen={() => onOpenLabArticle(art.slug, art.shard)}
-              />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7">
+            {featuredLabs[0] && (
+              <Reveal className="lg:col-span-7">
+                <FeaturedLabCard
+                  article={featuredLabs[0]}
+                  featured
+                  onOpen={() => onOpenLabArticle(featuredLabs[0].slug, featuredLabs[0].shard)}
+                />
+              </Reveal>
+            )}
+            {featuredLabs[1] && (
+              <Reveal delayMs={60} className="lg:col-span-5">
+                <FeaturedLabCard
+                  article={featuredLabs[1]}
+                  featured
+                  onOpen={() => onOpenLabArticle(featuredLabs[1].slug, featuredLabs[1].shard)}
+                />
+              </Reveal>
+            )}
+            {featuredLabs.slice(2, 5).map((art, i) => (
+              <Reveal key={art.slug} delayMs={90 + i * 45} className="lg:col-span-4">
+                <FeaturedLabCard
+                  article={art}
+                  onOpen={() => onOpenLabArticle(art.slug, art.shard)}
+                />
+              </Reveal>
             ))}
           </div>
         </section>
       )}
 
-      {/* Modern Creator Spotlight — Naura Ghifari Azhar */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="modern-panel hero-horizon rounded-xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-xl border border-white/[0.14] bg-[#09090B] flex items-center justify-center shrink-0 text-white font-display font-semibold text-base shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
-              NGA
-            </div>
-            <div className="space-y-1.5">
-              <p className="font-mono-code text-[10px] uppercase tracking-widest text-emerald-400">
-                CREATOR &amp; ARCHIVE ARCHITECT
-              </p>
-              <h2 className="font-display text-xl sm:text-2xl font-semibold text-white">
-                Naura Ghifari Azhar
-              </h2>
-              <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl leading-relaxed">
-                Mengenal sosok pembuat platform ini, visi arsitektur zero-duplicate, serta stack
-                engineering yang membangun pustaka ribuan write-up, CTF, tools, dan CVE ini.
-              </p>
-            </div>
-          </div>
+      {/* =====================================================================
+          5. CREATOR SPOTLIGHT — NAURA GHIFARI AZHAR
+         ===================================================================== */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-16">
+        <Reveal>
+          <BezelCard size="lg" innerClassName="p-8 sm:p-12">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                <div className="w-16 h-16 rounded-2xl bg-white/[0.05] ring-1 ring-white/[0.14] flex items-center justify-center shrink-0 text-white font-display font-medium text-lg shadow-[inset_0_1px_1px_rgba(255,255,255,0.16)]">
+                  NGA
+                </div>
+                <div className="space-y-2">
+                  <EyebrowPill tone="emerald">Creator &amp; Archive Architect</EyebrowPill>
+                  <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-white">
+                    Naura Ghifari Azhar
+                  </h2>
+                  <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl leading-relaxed">
+                    Mengenal arsitek di balik platform ini, pipeline zero-duplicate, serta kurasi
+                    terbuka untuk peneliti keamanan, pemburu bug bounty, dan pemain CTF Indonesia.
+                  </p>
+                </div>
+              </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigateTab('creator')}
-            className="inline-flex items-center gap-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer shrink-0 self-start md:self-center"
-          >
-            <UserCircle size={16} weight="light" />
-            <span>Halaman Pembuat Web</span>
-            <ArrowUpRight size={13} />
-          </button>
-        </div>
+              <IslandButton
+                variant="primary"
+                onClick={() => onNavigateTab('creator')}
+                icon={<UserCircle size={15} weight="light" />}
+                className="shrink-0 self-start md:self-center"
+              >
+                Profil Pembuat Web
+              </IslandButton>
+            </div>
+          </BezelCard>
+        </Reveal>
       </section>
     </div>
   );
