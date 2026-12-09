@@ -6,7 +6,6 @@ import type {
   CveLibraryBundle,
   ProgramsBundle,
 } from '../../types/archive';
-import { BezelCard, EyebrowPill, Reveal } from '../ui/VanguardPrimitives';
 import { BountySourcesHub } from './BountySourcesHub';
 import { CsirtIndonesiaHub } from './CsirtIndonesiaHub';
 import { CveLibraryHub } from './CveLibraryHub';
@@ -57,78 +56,61 @@ export function IntelHub({
     {
       id: 'csirt-id',
       label: 'CSIRT ID',
-      count: String(csirtBundle?.totalCsirts ?? 279),
+      count: (csirtBundle?.totalCsirts ?? 279).toLocaleString('id-ID'),
       icon: Certificate,
     },
     {
       id: 'programs',
       label: 'Surface',
-      count: String(programsBundle?.totalCount ?? 430),
+      count: (programsBundle?.totalCount ?? 430).toLocaleString('id-ID'),
       icon: Buildings,
     },
   ];
 
   return (
-    <section className="min-h-[100dvh] pb-28 space-y-10">
-      {/* Vanguard Editorial Header */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-12 sm:pt-16 pb-6">
-        <Reveal>
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-            <div className="space-y-4 max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <EyebrowPill tone="rose" pulse>
-                  CVE KEV &amp; EPSS Intelligence
-                </EyebrowPill>
-                <EyebrowPill tone="emerald">
-                  {(bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID')} Bounty ·{' '}
-                  {csirtBundle?.totalCsirts ?? 279} CSIRT Indonesia
-                </EyebrowPill>
-              </div>
-              <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-white leading-[1.06]">
-                Intelijen CVE, Dossier Bounty &amp;{' '}
-                <span className="text-zinc-400">CSIRT Indonesia.</span>
-              </h1>
-              <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-2xl">
-                Pusat intelijen CISA KEV + EPSS, dossier detail program bug bounty global, direktori
-                resmi CSIRT Indonesia (email + PGP + sertifikat apresiasi), serta peta attack surface.
-              </p>
-            </div>
-
-            <BezelCard size="md" className="self-start shrink-0">
-              <div className="p-1.5 flex flex-wrap items-center gap-1">
-                {tabs.map((t) => {
-                  const Icon = t.icon;
-                  const active = subTab === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setSubTab(t.id)}
-                      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium cursor-pointer active:scale-[0.98] transition-[transform,background-color,color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-                        active
-                          ? 'bg-[#F4F4F5] text-[#050505] font-semibold'
-                          : 'text-zinc-400 hover:text-white hover:bg-white/[0.06]'
-                      }`}
-                    >
-                      <Icon size={14} weight="light" />
-                      <span>{t.label}</span>
-                      <span
-                        className={`font-mono-code text-[10px] ${
-                          active ? 'text-zinc-600' : 'text-zinc-500'
-                        }`}
-                      >
-                        {t.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </BezelCard>
+    <section className="min-h-[100dvh] pb-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10 space-y-6">
+        {/* Compact Consistent Header (max-w-6xl, no pushdown!) */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-white/[0.07]">
+          <div className="space-y-1">
+            <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-white">
+              Intelijen CVE, Bounty &amp; CSIRT Indonesia
+            </h1>
+            <p className="font-mono-code text-xs text-zinc-400">
+              CISA KEV + EPSS · Dossier Bug Bounty · Direktori CSIRT Indonesia · Attack Surface
+            </p>
           </div>
-        </Reveal>
-      </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/[0.08] bg-[#101014] p-1 self-start shrink-0">
+            {tabs.map((t) => {
+              const Icon = t.icon;
+              const active = subTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setSubTab(t.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-white text-zinc-950 font-medium'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  <Icon size={13} weight="light" />
+                  <span>{t.label}</span>
+                  <span
+                    className={`font-mono-code text-[10px] ${
+                      active ? 'text-zinc-600' : 'text-zinc-500'
+                    }`}
+                  >
+                    {t.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {subTab === 'cves' ? (
           <CveLibraryHub
             bundle={cveBundle}

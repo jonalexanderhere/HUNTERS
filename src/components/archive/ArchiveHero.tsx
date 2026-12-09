@@ -40,7 +40,7 @@ export function ArchiveHero({
   const tableCount = catalog?.tableCount ?? 109;
 
   return (
-    <section id="overview" className="pt-8 pb-8 mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
+    <section id="overview" className="pt-8 pb-8 mx-auto max-w-6xl px-4 sm:px-6 space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-zinc-800/90">
         <div className="space-y-2 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">

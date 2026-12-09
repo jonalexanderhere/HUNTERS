@@ -111,7 +111,7 @@ export function CveLibraryHub({
   }, [cves, filteredCves, pageCves, selectedId]);
 
   return (
-    <div className={embedded ? 'space-y-6' : 'pt-28 pb-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8'}>
+    <div className={embedded ? 'space-y-6' : 'pt-28 pb-20 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8'}>
       {!embedded && (
         <div>
           <div className="flex flex-wrap items-center gap-2.5 mb-4">
@@ -131,158 +131,137 @@ export function CveLibraryHub({
         </div>
       )}
 
-      {/* Global CVE Telemetry */}
-      {bundle && bundle.facts.length > 0 && (
-        <BezelCard innerClassName="p-4 sm:p-5">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            {bundle.facts.map((fact, idx) => (
-              <div key={idx} className="space-y-0.5">
-                <p className="font-display text-2xl sm:text-3xl font-semibold text-zinc-100 tabular-nums">
-                  {fact.value}
-                </p>
-                <p className="font-mono-code text-[11px] text-zinc-400">{fact.label}</p>
-              </div>
-            ))}
-          </div>
-        </BezelCard>
-      )}
-
-      {/* Top Products */}
-      {bundle && bundle.topProducts.length > 0 && (
-        <div>
-          <p className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-zinc-500 mb-2.5">
-            VENDOR &amp; PRODUK TERATAS
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {bundle.topProducts.map((tp) => (
-              <button
-                key={tp.product}
-                type="button"
-                onClick={() => {
-                  setQuery(tp.product);
-                  setPage(1);
-                }}
-                className="rounded-md bg-white/[0.04] hover:bg-white/[0.09] ring-1 ring-white/[0.08] px-2.5 py-1 font-mono-code text-[11px] text-zinc-300 cursor-pointer"
-              >
-                {tp.product} <span className="text-rose-300">({tp.checks})</span>
-              </button>
-            ))}
-          </div>
+      {/* Compact Single-Row Filter & Sort Controls (No 5-KPI + 18-vendor wall!) */}
+      <div className="rounded-xl border border-white/[0.075] bg-[#101014] p-3 flex flex-col lg:flex-row lg:items-center gap-2.5">
+        <div className="relative flex-1">
+          <MagnifyingGlass
+            size={15}
+            weight="light"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Cari CVE-2026-..., vendor (Microsoft, Fortinet, Cisco), atau CWE..."
+            className="w-full rounded-lg border border-white/[0.08] bg-[#09090B] pl-9 pr-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-white/[0.2]"
+          />
         </div>
-      )}
 
-      {/* Filter & Sort Controls */}
-      <div className="rounded-lg border border-zinc-800 bg-[#111113] p-4 space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="relative flex-1">
-            <MagnifyingGlass
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
-            />
-            <input
-              type="search"
-              value={query}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {bundle && bundle.topProducts.length > 0 && (
+            <select
+              aria-label="Filter Vendor"
+              value={
+                bundle.topProducts.some((tp) => tp.product.toLowerCase() === query.toLowerCase())
+                  ? query
+                  : ''
+              }
               onChange={(e) => {
                 setQuery(e.target.value);
                 setPage(1);
               }}
-              placeholder="Cari CVE-2026-..., vendor (Microsoft, Fortinet, Cisco), CWE, atau deskripsi..."
-              className="w-full rounded-md border border-zinc-800 bg-[#09090B] pl-9 pr-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyKev((v) => !v);
-                setPage(1);
-              }}
-              className={`rounded-md border px-2.5 py-1.5 font-mono-code text-[11px] cursor-pointer ${
-                onlyKev
-                  ? 'border-rose-500/40 bg-rose-500/15 text-rose-200'
-                  : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200'
-              }`}
+              className="rounded-lg border border-white/[0.08] bg-[#09090B] px-2.5 py-2 font-mono-code text-xs text-zinc-200 cursor-pointer max-w-[160px]"
             >
-              CISA KEV
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyChecks((v) => !v);
-                setPage(1);
-              }}
-              className={`rounded-md border px-2.5 py-1.5 font-mono-code text-[11px] cursor-pointer ${
-                onlyChecks
-                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                  : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              Detection Check
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyExploits((v) => !v);
-                setPage(1);
-              }}
-              className={`rounded-md border px-2.5 py-1.5 font-mono-code text-[11px] cursor-pointer ${
-                onlyExploits
-                  ? 'border-amber-500/40 bg-amber-500/15 text-amber-200'
-                  : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              Public Exploit
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyRansomware((v) => !v);
-                setPage(1);
-              }}
-              className={`rounded-md border px-2.5 py-1.5 font-mono-code text-[11px] cursor-pointer ${
-                onlyRansomware
-                  ? 'border-rose-500/40 bg-rose-500/15 text-rose-200'
-                  : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              Ransomware
-            </button>
-
-            <select
-              value={sortBy}
-              onChange={(e) => {
-                setSortBy(e.target.value as CveSort);
-                setPage(1);
-              }}
-              className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 font-mono-code text-[11px] text-zinc-200 cursor-pointer"
-            >
-              <option value="priority">Urut: Check &amp; KEV Prioritas</option>
-              <option value="epss">EPSS Tertinggi</option>
-              <option value="cvss">CVSS Tertinggi</option>
-              <option value="kev-date">KEV Terbaru</option>
+              <option value="">Semua Vendor</option>
+              {bundle.topProducts.map((tp) => (
+                <option key={tp.product} value={tp.product}>
+                  {tp.product} ({tp.checks.toLocaleString('id-ID')})
+                </option>
+              ))}
             </select>
-          </div>
-        </div>
+          )}
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(['All', 'critical', 'high', 'medium', 'low'] as const).map((sev) => (
-            <button
-              key={sev}
-              type="button"
-              onClick={() => {
-                setSeverityFilter(sev);
-                setPage(1);
-              }}
-              className={`rounded px-2.5 py-1 font-mono-code text-[11px] uppercase border cursor-pointer ${
-                severityFilter === sev
-                  ? 'border-zinc-200 bg-zinc-100 text-zinc-950 font-semibold'
-                  : 'border-zinc-800 bg-[#09090B] text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              {sev === 'All' ? 'Semua Severity' : sev}
-            </button>
-          ))}
+          <select
+            aria-label="Filter Severity"
+            value={severityFilter}
+            onChange={(e) => {
+              setSeverityFilter(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-lg border border-white/[0.08] bg-[#09090B] px-2.5 py-2 font-mono-code text-xs text-zinc-200 cursor-pointer"
+          >
+            <option value="All">Semua Severity</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+
+          <button
+            type="button"
+            onClick={() => {
+              setOnlyKev((v) => !v);
+              setPage(1);
+            }}
+            className={`rounded-lg border px-2.5 py-2 font-mono-code text-xs cursor-pointer transition-colors ${
+              onlyKev
+                ? 'border-rose-500/40 bg-rose-500/15 text-rose-200'
+                : 'border-white/[0.08] bg-[#09090B] text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            KEV
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setOnlyChecks((v) => !v);
+              setPage(1);
+            }}
+            className={`rounded-lg border px-2.5 py-2 font-mono-code text-xs cursor-pointer transition-colors ${
+              onlyChecks
+                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                : 'border-white/[0.08] bg-[#09090B] text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            Check
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setOnlyExploits((v) => !v);
+              setPage(1);
+            }}
+            className={`rounded-lg border px-2.5 py-2 font-mono-code text-xs cursor-pointer transition-colors ${
+              onlyExploits
+                ? 'border-amber-500/40 bg-amber-500/15 text-amber-200'
+                : 'border-white/[0.08] bg-[#09090B] text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            Exploit
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setOnlyRansomware((v) => !v);
+              setPage(1);
+            }}
+            className={`rounded-lg border px-2.5 py-2 font-mono-code text-xs cursor-pointer transition-colors ${
+              onlyRansomware
+                ? 'border-rose-500/40 bg-rose-500/15 text-rose-200'
+                : 'border-white/[0.08] bg-[#09090B] text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            Ransomware
+          </button>
+
+          <select
+            aria-label="Urutkan CVE"
+            value={sortBy}
+            onChange={(e) => {
+              setSortBy(e.target.value as CveSort);
+              setPage(1);
+            }}
+            className="rounded-lg border border-white/[0.08] bg-[#09090B] px-2.5 py-2 font-mono-code text-xs text-zinc-200 cursor-pointer"
+          >
+            <option value="priority">Prioritas</option>
+            <option value="epss">EPSS Tertinggi</option>
+            <option value="cvss">CVSS Tertinggi</option>
+            <option value="kev-date">KEV Terbaru</option>
+          </select>
         </div>
       </div>
 
@@ -306,7 +285,7 @@ export function CveLibraryHub({
                 Tidak ada CVE yang cocok dengan filter.
               </p>
             ) : (
-              <div className="max-h-[70vh] overflow-y-auto divide-y divide-zinc-800/75">
+              <div className="max-h-[68vh] overflow-y-auto divide-y divide-white/[0.06] pb-6">
                 {pageCves.map((cve) => {
                   const selected = activeCve?.id === cve.id;
                   return (
@@ -314,38 +293,21 @@ export function CveLibraryHub({
                       key={cve.id}
                       type="button"
                       onClick={() => setSelectedId(cve.id)}
-                      className={`w-full text-left px-4 py-3 transition-colors cursor-pointer ${
-                        selected ? 'bg-rose-500/15' : 'hover:bg-zinc-900/70'
+                      className={`w-full text-left px-4 py-3.5 transition-colors cursor-pointer ${
+                        selected ? 'bg-white/[0.07]' : 'hover:bg-white/[0.03]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="font-mono-code text-xs font-semibold text-rose-300">
+                        <span className="font-mono-code text-xs font-medium text-rose-300">
                           {cve.id}
                         </span>
-                        <div className="flex flex-wrap items-center gap-1 font-mono-code text-[10px]">
-                          {cve.isKev && (
-                            <span className="rounded bg-rose-500/20 text-rose-200 px-1.5 py-0.5">
-                              KEV
-                            </span>
-                          )}
-                          {cve.cvss && (
-                            <span className="rounded bg-amber-500/15 text-amber-200 px-1.5 py-0.5">
-                              CVSS {cve.cvss}
-                            </span>
-                          )}
-                          {cve.epss && (
-                            <span className="rounded bg-emerald-500/15 text-emerald-300 px-1.5 py-0.5">
-                              EPSS {cve.epss}
-                            </span>
-                          )}
-                          {cve.checks && cve.checks.length > 0 && (
-                            <span className="rounded bg-sky-500/15 text-sky-300 px-1.5 py-0.5">
-                              Check
-                            </span>
-                          )}
-                        </div>
+                        <span className="font-mono-code text-[10px] text-zinc-400">
+                          {[cve.cvss ? `CVSS ${cve.cvss}` : '', cve.isKev ? 'KEV' : '']
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
                       </div>
-                      <p className="text-xs sm:text-sm font-medium text-zinc-100 line-clamp-2">
+                      <p className="text-xs sm:text-sm font-medium text-zinc-100 line-clamp-2 leading-snug">
                         {cve.title}
                       </p>
                       {(cve.vendor || cve.meta) && (
@@ -466,7 +428,9 @@ export function CveLibraryHub({
 
               {(activeCve.kevNote || activeCve.requiredAction) && (
                 <div className="rounded-lg bg-rose-500/10 ring-1 ring-rose-500/30 px-4 py-3 text-xs sm:text-sm text-rose-200 space-y-1">
-                  {activeCve.kevNote && <p>{activeCve.kevNote}</p>}
+                  {activeCve.kevNote && (
+                    <p>{activeCve.kevNote.replace(/\s+([;.,:])/g, '$1')}</p>
+                  )}
                   {activeCve.requiredAction && (
                     <p className="text-rose-100/90">
                       <strong className="font-mono-code text-[11px] uppercase mr-1.5">

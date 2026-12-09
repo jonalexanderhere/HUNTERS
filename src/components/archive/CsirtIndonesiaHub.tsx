@@ -45,6 +45,16 @@ function buildDisclosureMailto(item: CsirtIndonesiaEntry): string {
   return `mailto:${item.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+function cleanCsirtText(raw: string): string {
+  if (!raw) return '';
+  return raw
+    .replace(/https?:\/\/\S+/gi, '')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s+([.,;:])/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function CsirtIndonesiaHub({ bundle, loading, onNotify }: CsirtIndonesiaHubProps) {
   const [selectedSector, setSelectedSector] = useState<string>('All');
   const [onlyCert, setOnlyCert] = useState(false);
@@ -86,145 +96,92 @@ export function CsirtIndonesiaHub({ bundle, loading, onNotify }: CsirtIndonesiaH
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header Metrics Card */}
-      <div className="modern-panel rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono-code text-[10px] text-emerald-300">
-            <Certificate size={12} />
-            <span>DIREKTORI RESMI CSIRT &amp; VDP INDONESIA (SERTIFIKAT + EMAIL)</span>
-          </div>
-          <h2 className="font-display text-xl sm:text-2xl font-semibold text-white">
-            CSIRT Indonesia — Email Pelaporan, PGP Key &amp; Apresiasi Sertifikat
-          </h2>
-          <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl leading-relaxed">
-            Kumpulan {bundle?.totalCsirts ?? items.length} CSIRT instansi Pemerintah Pusat, Pemda,
-            Universitas, dan BUMN Indonesia lengkap dengan email pelaporan resmi (`csirt@*.go.id` /
-            `*.ac.id`), PGP Key, portal VDP, serta tanda instansi yang menerbitkan Sertifikat
-            Apresiasi / Hall of Fame.
-          </p>
+    <div className="space-y-5">
+      {/* Compact Single-Row Filter Bar (No nested duplicate hero!) */}
+      <div className="rounded-xl border border-white/[0.075] bg-[#101014] p-3 flex flex-col lg:flex-row lg:items-center gap-2.5">
+        <div className="relative flex-1">
+          <MagnifyingGlass
+            size={15}
+            weight="light"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Cari instansi, domain (.go.id / .ac.id), atau email CSIRT..."
+            className="w-full rounded-lg border border-white/[0.08] bg-[#09090B] pl-9 pr-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-white/[0.2]"
+          />
         </div>
 
-        <div className="grid grid-cols-3 gap-2.5 font-mono-code shrink-0">
-          <div className="rounded-lg border border-white/[0.08] bg-[#09090B] px-3 py-2">
-            <span className="text-[10px] uppercase text-zinc-500 block">Total CSIRT</span>
-            <strong className="text-base text-white">{bundle?.totalCsirts ?? items.length}</strong>
-          </div>
-          <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2">
-            <span className="text-[10px] uppercase text-emerald-300/80 block">Sertifikat/HoF</span>
-            <strong className="text-base text-emerald-300">
-              {bundle?.withCertificateCount ?? 0}
-            </strong>
-          </div>
-          <div className="rounded-lg border border-sky-500/25 bg-sky-500/10 px-3 py-2">
-            <span className="text-[10px] uppercase text-sky-300/80 block">Ada Email</span>
-            <strong className="text-base text-sky-300">{bundle?.withEmailCount ?? 0}</strong>
-          </div>
-        </div>
-      </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <select
+            aria-label="Filter Sektor CSIRT"
+            value={selectedSector}
+            onChange={(e) => {
+              setSelectedSector(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-lg border border-white/[0.08] bg-[#09090B] px-2.5 py-2 font-mono-code text-xs text-zinc-200 cursor-pointer max-w-[190px]"
+          >
+            <option value="All">Semua Sektor ({items.length})</option>
+            {sectors.map((sec) => (
+              <option key={sec.name} value={sec.name}>
+                {sec.name} ({sec.count})
+              </option>
+            ))}
+          </select>
 
-      {/* Filter Bar */}
-      <div className="modern-panel rounded-xl p-4 space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="relative flex-1">
-            <MagnifyingGlass
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Cari instansi, domain (.go.id / .ac.id), atau email (komdigi, jatim, its, ui, bssn)..."
-              className="w-full rounded-lg border border-white/[0.09] bg-[#09090B] pl-9 pr-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/50"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyCert((v) => !v);
-                setPage(1);
-              }}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono-code text-[11px] cursor-pointer ${
-                onlyCert
-                  ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-200'
-                  : 'border-white/[0.09] bg-white/[0.03] text-zinc-400 hover:text-white'
-              }`}
-            >
-              <Certificate size={13} />
-              <span>Kasih Sertifikat / HoF</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyEmail((v) => !v);
-                setPage(1);
-              }}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono-code text-[11px] cursor-pointer ${
-                onlyEmail
-                  ? 'border-sky-500/45 bg-sky-500/15 text-sky-200'
-                  : 'border-white/[0.09] bg-white/[0.03] text-zinc-400 hover:text-white'
-              }`}
-            >
-              <EnvelopeSimple size={13} />
-              <span>Ada Email</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyPgp((v) => !v);
-                setPage(1);
-              }}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono-code text-[11px] cursor-pointer ${
-                onlyPgp
-                  ? 'border-violet-500/45 bg-violet-500/15 text-violet-200'
-                  : 'border-white/[0.09] bg-white/[0.03] text-zinc-400 hover:text-white'
-              }`}
-            >
-              <Key size={13} />
-              <span>PGP Key</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Sector Chips */}
-        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => {
-              setSelectedSector('All');
+              setOnlyCert((v) => !v);
               setPage(1);
             }}
-            className={`rounded-lg border px-2.5 py-1 font-mono-code text-[11px] cursor-pointer ${
-              selectedSector === 'All'
-                ? 'border-white/30 bg-white text-zinc-950 font-semibold'
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 font-mono-code text-xs cursor-pointer transition-colors ${
+              onlyCert
+                ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-200'
                 : 'border-white/[0.08] bg-[#09090B] text-zinc-400 hover:text-white'
             }`}
           >
-            Semua Sektor ({items.length})
+            <Certificate size={13} weight="light" />
+            <span>Sertifikat ({bundle?.withCertificateCount ?? 0})</span>
           </button>
-          {sectors.map((sec) => (
-            <button
-              key={sec.name}
-              type="button"
-              onClick={() => {
-                setSelectedSector(sec.name);
-                setPage(1);
-              }}
-              className={`rounded-lg border px-2.5 py-1 font-mono-code text-[11px] cursor-pointer ${
-                selectedSector === sec.name
-                  ? 'border-white/30 bg-white text-zinc-950 font-semibold'
-                  : 'border-white/[0.08] bg-[#09090B] text-zinc-400 hover:text-white'
-              }`}
-            >
-              {sec.name} ({sec.count})
-            </button>
-          ))}
+
+          <button
+            type="button"
+            onClick={() => {
+              setOnlyEmail((v) => !v);
+              setPage(1);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 font-mono-code text-xs cursor-pointer transition-colors ${
+              onlyEmail
+                ? 'border-sky-500/40 bg-sky-500/12 text-sky-200'
+                : 'border-white/[0.08] bg-[#09090B] text-zinc-400 hover:text-white'
+            }`}
+          >
+            <EnvelopeSimple size={13} weight="light" />
+            <span>Email ({bundle?.withEmailCount ?? 0})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setOnlyPgp((v) => !v);
+              setPage(1);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 font-mono-code text-xs cursor-pointer transition-colors ${
+              onlyPgp
+                ? 'border-violet-500/40 bg-violet-500/12 text-violet-200'
+                : 'border-white/[0.08] bg-[#09090B] text-zinc-400 hover:text-white'
+            }`}
+          >
+            <Key size={13} weight="light" />
+            <span>PGP</span>
+          </button>
         </div>
       </div>
 
@@ -265,15 +222,17 @@ export function CsirtIndonesiaHub({ bundle, loading, onNotify }: CsirtIndonesiaH
                     <p className="font-mono-code text-[11px] text-sky-400 mt-0.5">{c.domain}</p>
                   </div>
 
-                  {c.appreciation && (
+                  {cleanCsirtText(c.appreciation) && (
                     <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-2.5 py-1.5 text-[11px] text-emerald-200 flex items-start gap-1.5">
-                      <ShieldCheck size={13} className="shrink-0 mt-0.5 text-emerald-400" />
-                      <span>{c.appreciation}</span>
+                      <ShieldCheck size={13} weight="light" className="shrink-0 mt-0.5 text-emerald-400" />
+                      <span>{cleanCsirtText(c.appreciation)}</span>
                     </div>
                   )}
 
-                  {c.notes && (
-                    <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2">{c.notes}</p>
+                  {cleanCsirtText(c.notes) && (
+                    <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2">
+                      {cleanCsirtText(c.notes)}
+                    </p>
                   )}
 
                   {/* Official Email Box */}

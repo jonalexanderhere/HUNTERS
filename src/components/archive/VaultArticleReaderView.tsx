@@ -7,9 +7,51 @@ import {
   TerminalWindow,
   User,
 } from '@phosphor-icons/react';
-import type { VaultArticleDetail } from '../../types/archive';
+import type { ArchiveContentBlock, InlineNode, VaultArticleDetail } from '../../types/archive';
 import { ReaderTopBar, ReadingProgressBar } from './ReaderToolbar';
 import { SemanticBlocksRenderer } from './SemanticBlocksRenderer';
+
+function flattenInlines(nodes: InlineNode[]): string {
+  return nodes
+    .map((n) => {
+      if (n.t === 'text' || n.t === 'code') return n.v;
+      if (n.t === 'br') return ' ';
+      return flattenInlines(n.c);
+    })
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function sanitizeLeadingBlocks(
+  blocks: ArchiveContentBlock[],
+  title: string
+): ArchiveContentBlock[] {
+  const normTitle = title.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  let start = 0;
+  while (start < Math.min(blocks.length, 5)) {
+    const b = blocks[start];
+    let text = '';
+    if (b.type === 'heading') text = b.text.trim();
+    else if (b.type === 'paragraph') text = flattenInlines(b.inlines);
+    else break;
+
+    const norm = text.toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const isBackLink = /^(back to blog|back to home|home|blog|← back)$/i.test(text);
+    const isStandaloneDate =
+      /^(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2},?\s+\d{4}$/i.test(
+        text
+      ) || /^\d{4}-\d{2}-\d{2}$/.test(text);
+    const isDupTitle = Boolean(norm && normTitle && (norm === normTitle || normTitle.includes(norm) && norm.length > 20));
+
+    if (isBackLink || isStandaloneDate || isDupTitle) {
+      start += 1;
+      continue;
+    }
+    break;
+  }
+  return start > 0 ? blocks.slice(start) : blocks;
+}
 
 interface VaultArticleReaderViewProps {
   articleId: string;
@@ -30,18 +72,22 @@ export function VaultArticleReaderView({
   onToggleBookmark,
   onNotify,
 }: VaultArticleReaderViewProps) {
+  const cleanBlocks = useMemo(
+    () => (article ? sanitizeLeadingBlocks(article.blocks, article.title) : []),
+    [article]
+  );
+
   const outline = useMemo(() => {
-    if (!article) return [];
     const items: { id: string; text: string; level: number }[] = [];
     let counter = 0;
-    for (const b of article.blocks) {
+    for (const b of cleanBlocks) {
       if (b.type === 'heading') {
         counter += 1;
         items.push({ id: `vault-h-${counter}`, text: b.text, level: b.level });
       }
     }
     return items;
-  }, [article]);
+  }, [cleanBlocks]);
 
   if (loading) {
     return (
@@ -157,7 +203,7 @@ export function VaultArticleReaderView({
           </header>
 
           <SemanticBlocksRenderer
-            blocks={article.blocks}
+            blocks={cleanBlocks}
             onNotify={onNotify}
             headingPrefix="vault"
           />
@@ -187,7 +233,7 @@ export function VaultArticleReaderView({
                 <p className="font-mono-code text-[10px] uppercase tracking-[0.16em] text-zinc-500">
                   Daftar Isi
                 </p>
-                <nav className="max-h-[58vh] overflow-y-auto space-y-1 pr-1">
+                <nav className="max-h-[58vh] overflow-y-auto space-y-1 pr-2 pb-8">
                   {outline.map((item) => (
                     <button
                       key={item.id}

@@ -5,20 +5,15 @@ import {
   ArrowSquareOut,
   ArrowUpRight,
   ArrowsClockwise,
-  BookOpenText,
-  Broadcast,
   Clock,
   Globe,
   Image as ImageIcon,
   MagnifyingGlass,
   Pause,
   Play,
-  ShieldWarning,
-  WarningOctagon,
   X,
 } from '@phosphor-icons/react';
 import type { BreachNewsBundle, BreachNewsImage, BreachNewsItem } from '../../types/archive';
-import { BezelCard, EyebrowPill, IslandButton, Reveal } from '../ui/VanguardPrimitives';
 import { ReaderTopBar, ReadingProgressBar } from './ReaderToolbar';
 
 interface BreachNewsHubProps {
@@ -198,6 +193,16 @@ function formatRelativeTime(iso: string): string {
   return formatDateBadge(iso);
 }
 
+function cleanNewsSummary(raw?: string): string {
+  if (!raw) return '';
+  return raw
+    .replace(/^[A-Z][a-z]+ [A-Z][a-z]+ reports:\s*/i, '')
+    .replace(/\s*\[\.\.\.\]\s*$/g, '…')
+    .replace(/\s*\[…\]\s*$/g, '…')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function NewsCoverFrame({
   item,
   heightClass = 'h-48',
@@ -208,94 +213,45 @@ function NewsCoverFrame({
   priority?: boolean;
 }) {
   const [imgErr, setImgErr] = useState(false);
-  const isRw = item.kind === 'ransomware-watch';
-  const isAdv = item.kind === 'advisory';
   const isId = item.region === 'indonesia';
   const cover = item.coverImage || item.images?.[0]?.src || '';
 
-  if (cover && !imgErr) {
-    return (
-      <div className={`relative w-full ${heightClass} overflow-hidden bg-[#07070A]`}>
-        <img
-          src={cover}
-          alt={item.title}
-          loading={priority ? 'eager' : 'lazy'}
-          referrerPolicy="no-referrer"
-          onError={() => setImgErr(true)}
-          className="w-full h-full object-cover object-center opacity-90 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04] group-hover:opacity-100"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0B0F] via-[#0B0B0F]/25 to-transparent" />
-        <div className="absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono-code text-[10px] uppercase tracking-[0.14em] ${
-              isId
-                ? 'bg-rose-500/85 text-white'
-                : 'bg-[#050505]/80 text-zinc-100 ring-1 ring-white/15'
-            }`}
-          >
-            <Globe size={10} weight="light" />
-            {isId ? 'Indonesia' : 'Global'}
-          </span>
-          {item.isRealtime && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/85 text-[#050505] px-2.5 py-0.5 font-mono-code text-[10px] font-semibold uppercase tracking-[0.14em]">
-              LIVE
-            </span>
-          )}
-        </div>
-        {(item.images?.length ?? 0) > 1 && (
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-[#050505]/80 ring-1 ring-white/15 px-2.5 py-0.5 font-mono-code text-[10px] text-zinc-200">
-            <ImageIcon size={11} weight="light" />
-            {item.images?.length} foto
+  if (!cover || imgErr) return null;
+
+  return (
+    <div className={`relative w-full ${heightClass} overflow-hidden bg-[#09090B] border-b border-white/[0.06]`}>
+      <img
+        src={cover}
+        alt={item.title}
+        loading={priority ? 'eager' : 'lazy'}
+        referrerPolicy="no-referrer"
+        onError={() => setImgErr(true)}
+        className="w-full h-full object-cover object-center opacity-90 group-hover:opacity-100 transition-opacity duration-300"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#101014]/70 via-transparent to-transparent" />
+      <div className="absolute top-3 left-3 flex items-center gap-1.5">
+        <span
+          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono-code text-[10px] uppercase ${
+            isId
+              ? 'bg-rose-500/90 text-white'
+              : 'bg-[#09090B]/85 text-zinc-100 border border-white/15'
+          }`}
+        >
+          <Globe size={10} weight="light" />
+          {isId ? 'Indonesia' : 'Global'}
+        </span>
+        {item.isRealtime && (
+          <span className="rounded-md bg-emerald-400 text-[#09090B] px-1.5 py-0.5 font-mono-code text-[10px] font-semibold uppercase">
+            LIVE
           </span>
         )}
       </div>
-    );
-  }
-
-  // Editorial Obsidian Threat-Intel Graphic Cover (for RansomWatch / CISA Advisories / image fallback)
-  return (
-    <div
-      className={`relative w-full ${heightClass} overflow-hidden p-5 flex flex-col justify-between ${
-        isRw
-          ? 'bg-gradient-to-br from-[#190B10] via-[#0C090C] to-[#08080B]'
-          : isAdv
-            ? 'bg-gradient-to-br from-[#081713] via-[#0A0C0E] to-[#08080B]'
-            : 'bg-gradient-to-br from-[#0B121D] via-[#0A0B0F] to-[#08080B]'
-      }`}
-    >
-      <div className="bg-dot-grid absolute inset-0 opacity-60 pointer-events-none" />
-      <div className="relative flex items-center justify-between gap-2">
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono-code text-[10px] uppercase tracking-[0.14em] ${
-            isRw
-              ? 'bg-amber-500/15 text-amber-200 ring-1 ring-amber-400/30'
-              : isAdv
-                ? 'bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-400/30'
-                : 'bg-sky-500/15 text-sky-200 ring-1 ring-sky-400/30'
-          }`}
-        >
-          {isRw ? (
-            <WarningOctagon size={11} weight="light" />
-          ) : isAdv ? (
-            <ShieldWarning size={11} weight="light" />
-          ) : (
-            <Broadcast size={11} weight="light" />
-          )}
-          {isRw ? item.group || 'RansomWatch' : isAdv ? 'CISA Advisory' : item.source}
+      {(item.images?.length ?? 0) > 1 && (
+        <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-md bg-[#09090B]/85 border border-white/15 px-2 py-0.5 font-mono-code text-[10px] text-zinc-200">
+          <ImageIcon size={11} weight="light" />
+          {item.images?.length} foto
         </span>
-        <span className="font-mono-code text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-          {item.country || (isId ? 'ID' : 'GLOBAL')}
-        </span>
-      </div>
-
-      <div className="relative space-y-1">
-        <p className="font-mono-code text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-          {isRw ? 'INCIDENT THREAT DOSSIER' : isAdv ? 'OFFICIAL VULNERABILITY BULLETIN' : 'CYBER INTEL BRIEFING'}
-        </p>
-        <p className="font-display text-lg font-medium text-zinc-200 line-clamp-1">
-          {item.victim || item.source}
-        </p>
-      </div>
+      )}
     </div>
   );
 }
@@ -915,316 +871,281 @@ export function BreachNewsHub({ bundle, loading, onNotify }: BreachNewsHubProps)
   const gridItems = showHeroBento ? pageItems.filter((x) => !heroIds.has(x.id)) : pageItems;
 
   return (
-    <section className="min-h-[100dvh] pb-28">
-      {/* Editorial Hero Header with Macro-Whitespace */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-12 sm:pt-16 pb-12 lg:pb-16">
-        <Reveal>
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-            <div className="space-y-5 max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <EyebrowPill tone="rose" pulse>
-                  Realtime Breach &amp; Cyber Newsroom
-                </EyebrowPill>
-                <EyebrowPill tone="emerald">
-                  {counts.withImages} Foto Editorial · Baca Full In-App
-                </EyebrowPill>
-              </div>
-
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.03em] text-white leading-[1.03]">
-                Berita Kebocoran Data &amp;{' '}
-                <span className="text-zinc-400">Insiden Siber Realtime.</span>
-              </h1>
-
-              <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-2xl">
-                Pantau dan baca berita lengkap beserta foto editorial dari Indonesia &amp; Global
-                (Detik Security, CNN Indonesia, CNBC Indonesia, The Hacker News, BleepingComputer,
-                Dark Reading, CISA &amp; RansomWatch) langsung di dalam web tanpa berpindah tab.
-              </p>
+    <section className="min-h-[100dvh] pb-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10 space-y-6">
+        {/* Compact Clean Header (consistent max-w-6xl) */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-white/[0.07]">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 font-mono-code text-xs text-rose-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />
+              <span>REALTIME CYBER &amp; BREACH NEWSROOM</span>
             </div>
-
-            {/* Live Realtime Control Capsule (Double-Bezel) */}
-            <BezelCard size="md" className="shrink-0 w-full lg:w-auto">
-              <div className="p-3.5 sm:p-4 flex flex-wrap items-center gap-3">
-                <IslandButton
-                  variant="primary"
-                  disabled={refreshing}
-                  onClick={() => fetchLiveUpdates(false)}
-                  icon={
-                    <ArrowsClockwise
-                      size={14}
-                      weight="light"
-                      className={refreshing ? 'animate-spin' : ''}
-                    />
-                  }
-                >
-                  {refreshing ? 'Menyinkronkan...' : 'Sync Realtime'}
-                </IslandButton>
-
-                <button
-                  type="button"
-                  onClick={() => setAutoLive((v) => !v)}
-                  className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 font-mono-code text-[11px] ring-1 cursor-pointer transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-                    autoLive
-                      ? 'bg-emerald-500/12 text-emerald-300 ring-emerald-400/30'
-                      : 'bg-white/[0.04] text-zinc-400 ring-white/[0.09]'
-                  }`}
-                >
-                  {autoLive ? <Pause size={12} weight="light" /> : <Play size={12} weight="light" />}
-                  <span>{autoLive ? `AUTO ${countdown}d` : 'AUTO PAUSED'}</span>
-                </button>
-
-                <div className="px-2 font-mono-code text-[10px] text-zinc-500">
-                  Update:{' '}
-                  <strong className="text-zinc-300">
-                    {formatRelativeTime(lastSyncedAt || bundle?.updatedAt || '')}
-                  </strong>
-                </div>
-              </div>
-            </BezelCard>
+            <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-white">
+              Berita Kebocoran Data &amp; Insiden Siber
+            </h1>
+            <p className="font-mono-code text-xs text-zinc-400">
+              {counts.all} laporan · {counts.indonesia} Indonesia · {counts.global} Global ·{' '}
+              {counts.withImages} foto editorial · baca penuh di web
+            </p>
           </div>
-        </Reveal>
-      </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-10">
-        {/* Double-Bezel Filter & Search Command Bar */}
-        <Reveal delayMs={60}>
-          <BezelCard size="md" innerClassName="p-3 sm:p-4">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(
-                  [
-                    { id: 'all', label: 'Semua', count: counts.all },
-                    { id: 'indonesia', label: 'Indonesia (ID)', count: counts.indonesia },
-                    { id: 'global', label: 'Global / Dunia', count: counts.global },
-                    { id: 'ransomware', label: 'RansomWatch', count: counts.ransomware },
-                    { id: 'advisory', label: 'CISA Advisory', count: counts.advisory },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setFilter(tab.id);
-                      setPage(1);
-                    }}
-                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono-code text-[11px] cursor-pointer active:scale-[0.98] transition-[transform,background-color,color] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-                      filter === tab.id
-                        ? 'bg-[#F4F4F5] text-[#050505] font-semibold'
-                        : 'bg-white/[0.03] text-zinc-400 hover:text-white hover:bg-white/[0.07] ring-1 ring-white/[0.07]'
-                    }`}
-                  >
-                    <span>{tab.label}</span>
-                    <span className={filter === tab.id ? 'text-zinc-600' : 'text-zinc-500'}>
-                      {tab.count}
-                    </span>
-                  </button>
-                ))}
-              </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={refreshing}
+              onClick={() => fetchLiveUpdates(false)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-zinc-200 disabled:opacity-60 text-zinc-950 px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer"
+            >
+              <ArrowsClockwise
+                size={13}
+                weight="light"
+                className={refreshing ? 'animate-spin' : ''}
+              />
+              <span>{refreshing ? 'Sync...' : 'Refresh'}</span>
+            </button>
 
-              <div className="relative w-full lg:w-80">
-                <MagnifyingGlass
-                  size={15}
-                  weight="light"
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setPage(1);
-                  }}
-                  placeholder="Cari insiden, ransomware, CVE, instansi..."
-                  className="w-full rounded-full bg-[#050507] ring-1 ring-white/[0.09] focus:ring-emerald-400/40 pl-10 pr-4 py-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition-shadow duration-500"
-                />
-              </div>
-            </div>
-          </BezelCard>
-        </Reveal>
+            <button
+              type="button"
+              onClick={() => setAutoLive((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 font-mono-code text-xs cursor-pointer transition-colors ${
+                autoLive
+                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
+                  : 'border-white/[0.08] bg-[#101014] text-zinc-400'
+              }`}
+            >
+              {autoLive ? <Pause size={12} weight="light" /> : <Play size={12} weight="light" />}
+              <span>{autoLive ? `Auto · ${countdown}s` : 'Paused'}</span>
+            </button>
+
+            <span className="font-mono-code text-[11px] text-zinc-500 px-1">
+              {formatRelativeTime(lastSyncedAt || bundle?.updatedAt || '')}
+            </span>
+          </div>
+        </div>
+
+        {/* Single-Row Filter & Search Bar */}
+        <div className="rounded-xl border border-white/[0.075] bg-[#101014] p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { id: 'all', label: 'Semua', count: counts.all },
+                { id: 'indonesia', label: 'Indonesia', count: counts.indonesia },
+                { id: 'global', label: 'Global', count: counts.global },
+                { id: 'ransomware', label: 'RansomWatch', count: counts.ransomware },
+                { id: 'advisory', label: 'CISA', count: counts.advisory },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setFilter(tab.id);
+                  setPage(1);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono-code text-xs border cursor-pointer transition-colors ${
+                  filter === tab.id
+                    ? 'border-white/20 bg-white text-zinc-950 font-medium'
+                    : 'border-white/[0.08] bg-[#09090B] text-zinc-400 hover:text-white'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className={filter === tab.id ? 'text-zinc-600' : 'text-zinc-500'}>
+                  {tab.count}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full lg:w-72">
+            <MagnifyingGlass
+              size={14}
+              weight="light"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Cari berita, ransomware, CVE..."
+              className="w-full rounded-lg border border-white/[0.08] bg-[#09090B] focus:border-white/[0.2] pl-9 pr-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+            />
+          </div>
+        </div>
 
         {loading && mergedItems.length === 0 ? (
-          <BezelCard innerClassName="p-16 text-center font-mono-code text-xs text-zinc-400">
-            MENYINKRONKAN FEED BERITA SIBER REALTIME...
-          </BezelCard>
+          <div className="rounded-xl border border-white/[0.075] bg-[#101014] p-14 text-center font-mono-code text-xs text-zinc-400">
+            MENYINKRONKAN FEED BERITA SIBER...
+          </div>
         ) : pageItems.length === 0 ? (
-          <BezelCard innerClassName="p-16 text-center text-sm text-zinc-400">
-            Tidak ada berita insiden yang cocok dengan kata kunci pencarian Anda.
-          </BezelCard>
+          <div className="rounded-xl border border-white/[0.075] bg-[#101014] p-14 text-center text-sm text-zinc-400">
+            Tidak ada berita insiden yang cocok dengan pencarian Anda.
+          </div>
         ) : (
-          <div className="space-y-10">
-            {/* Asymmetrical Bento Lead Showcase (8-col Hero + 4-col Stacked Spotlights) */}
+          <div className="space-y-6">
+            {/* Clean Lead Bento on Page 1 (8-col lead photo + 4-col 2 photo spotlights) */}
             {showHeroBento && leadStory && (
-              <Reveal delayMs={80}>
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7">
-                  {/* Lead Visual Story — col-span-8 */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => openArticleInApp(leadStory)}
-                    onKeyDown={(e) => e.key === 'Enter' && openArticleInApp(leadStory)}
-                    className="group lg:col-span-8 bezel-shell cursor-pointer transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1"
-                  >
-                    <div className="bezel-core h-full overflow-hidden flex flex-col justify-between">
-                      <div>
-                        <NewsCoverFrame
-                          item={leadStory}
-                          heightClass="h-64 sm:h-80 lg:h-[360px]"
-                          priority
-                        />
-                        <div className="p-6 sm:p-8 space-y-4">
-                          <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] text-zinc-400">
-                            <span className="text-emerald-300 font-medium">{leadStory.source}</span>
-                            <span className="text-zinc-700">·</span>
-                            <span>{formatRelativeTime(leadStory.publishedAt)}</span>
-                            <span className="text-zinc-700">·</span>
-                            <span>{leadStory.readMinutes ?? 3} mnt baca full</span>
-                          </div>
-                          <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.025em] text-white leading-[1.14]">
-                            {leadStory.title}
-                          </h2>
-                          {leadStory.summary && (
-                            <p className="text-sm text-zinc-400 leading-relaxed line-clamp-3">
-                              {leadStory.summary}
-                            </p>
-                          )}
-                        </div>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <article
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openArticleInApp(leadStory)}
+                  onKeyDown={(e) => e.key === 'Enter' && openArticleInApp(leadStory)}
+                  className="group lg:col-span-8 rounded-2xl border border-white/[0.075] bg-[#101014] hover:border-white/[0.16] overflow-hidden flex flex-col justify-between transition-colors cursor-pointer"
+                >
+                  <div>
+                    <NewsCoverFrame
+                      item={leadStory}
+                      heightClass="h-60 sm:h-72"
+                      priority
+                    />
+                    <div className="p-6 space-y-3">
+                      <div className="flex flex-wrap items-center gap-2 font-mono-code text-xs text-zinc-400">
+                        <span className="text-zinc-200 font-medium">{leadStory.source}</span>
+                        <span className="text-zinc-700">·</span>
+                        <span>{formatRelativeTime(leadStory.publishedAt)}</span>
+                        <span className="text-zinc-700">·</span>
+                        <span>{leadStory.readMinutes ?? 3} mnt baca</span>
                       </div>
-
-                      <div className="px-6 sm:px-8 pb-6 sm:pb-8 flex flex-wrap items-center justify-between gap-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {leadStory.tags.slice(0, 3).map((t) => (
-                            <span
-                              key={t}
-                              className="rounded-full bg-white/[0.04] ring-1 ring-white/[0.08] px-3 py-1 font-mono-code text-[10px] text-zinc-300"
-                            >
-                              #{t}
-                            </span>
-                          ))}
-                        </div>
-                        <span className="inline-flex items-center gap-2.5 rounded-full bg-[#F4F4F5] text-[#050505] pl-4 pr-1.5 py-1.5 text-xs font-medium">
-                          <span>Baca Full In-App</span>
-                          <span className="w-7 h-7 rounded-full bg-[#050505]/10 flex items-center justify-center transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                            <ArrowUpRight size={13} weight="light" />
-                          </span>
-                        </span>
-                      </div>
+                      <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-white leading-snug">
+                        {leadStory.title}
+                      </h2>
+                      {leadStory.summary && (
+                        <p className="text-sm text-zinc-400 leading-relaxed line-clamp-2">
+                          {cleanNewsSummary(leadStory.summary)}
+                        </p>
+                      )}
                     </div>
                   </div>
-
-                  {/* Stacked Secondary Spotlights — col-span-4 */}
-                  <div className="lg:col-span-4 flex flex-col gap-6">
-                    {sideStories.map((story) => (
-                      <button
-                        key={story.id}
-                        type="button"
-                        onClick={() => openArticleInApp(story)}
-                        className="group flex-1 bezel-shell-md text-left cursor-pointer transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1"
-                      >
-                        <div className="bezel-core-md h-full overflow-hidden flex flex-col justify-between">
-                          <div>
-                            <NewsCoverFrame item={story} heightClass="h-40" />
-                            <div className="p-5 space-y-2">
-                              <div className="flex items-center justify-between gap-2 font-mono-code text-[10px] text-zinc-500">
-                                <span className="text-zinc-300 truncate">{story.source}</span>
-                                <span className="shrink-0">{formatRelativeTime(story.publishedAt)}</span>
-                              </div>
-                              <h3 className="font-display text-base sm:text-lg font-medium tracking-[-0.015em] text-zinc-100 group-hover:text-white leading-snug line-clamp-2">
-                                {story.title}
-                              </h3>
-                            </div>
-                          </div>
-                          <div className="px-5 pb-4 flex items-center justify-between font-mono-code text-[11px] text-zinc-400">
-                            <span className="inline-flex items-center gap-1.5 text-emerald-300">
-                              <BookOpenText size={13} weight="light" />
-                              <span>Baca Full</span>
-                            </span>
-                            <ArrowUpRight
-                              size={13}
-                              weight="light"
-                              className="transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                            />
-                          </div>
-                        </div>
-                      </button>
-                    ))}
+                  <div className="px-6 py-3.5 border-t border-white/[0.06] flex items-center justify-between font-mono-code text-xs">
+                    <span className="text-zinc-500">
+                      {leadStory.tags.slice(0, 3).map((t) => `#${t}`).join(' ')}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-zinc-200 group-hover:text-emerald-300">
+                      <span>Baca</span>
+                      <ArrowUpRight size={13} weight="light" />
+                    </span>
                   </div>
+                </article>
+
+                <div className="lg:col-span-4 flex flex-col gap-5">
+                  {sideStories.map((story) => (
+                    <article
+                      key={story.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => openArticleInApp(story)}
+                      onKeyDown={(e) => e.key === 'Enter' && openArticleInApp(story)}
+                      className="group flex-1 rounded-2xl border border-white/[0.075] bg-[#101014] hover:border-white/[0.16] overflow-hidden flex flex-col justify-between transition-colors cursor-pointer"
+                    >
+                      <div>
+                        <NewsCoverFrame item={story} heightClass="h-36" />
+                        <div className="p-4 space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 font-mono-code text-[11px] text-zinc-500">
+                            <span className="text-zinc-300 truncate">{story.source}</span>
+                            <span className="shrink-0">{formatRelativeTime(story.publishedAt)}</span>
+                          </div>
+                          <h3 className="font-display text-base font-medium text-zinc-100 group-hover:text-white leading-snug line-clamp-2">
+                            {story.title}
+                          </h3>
+                        </div>
+                      </div>
+                      <div className="px-4 py-2.5 border-t border-white/[0.06] flex items-center justify-between font-mono-code text-[11px] text-zinc-400">
+                        <span>{story.readMinutes ?? 2} mnt baca</span>
+                        <span className="inline-flex items-center gap-1 text-zinc-200 group-hover:text-emerald-300">
+                          <span>Baca</span>
+                          <ArrowUpRight size={12} weight="light" />
+                        </span>
+                      </div>
+                    </article>
+                  ))}
                 </div>
-              </Reveal>
+              </div>
             )}
 
-            {/* Editorial News Cards Grid (Double-Bezel with Photos & Direct In-App Reading) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-              {gridItems.map((item, idx) => (
-                <Reveal key={item.id} delayMs={Math.min(idx * 35, 210)}>
+            {/* Clean Uniform 3-Column Feed Grid (No fake repeated banners or stretched voids) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+              {gridItems.map((item) => {
+                const summary = cleanNewsSummary(item.summary);
+                const isId = item.region === 'indonesia';
+                const isRw = item.kind === 'ransomware-watch';
+                const isAdv = item.kind === 'advisory';
+                return (
                   <article
+                    key={item.id}
                     role="button"
                     tabIndex={0}
                     onClick={() => openArticleInApp(item)}
                     onKeyDown={(e) => e.key === 'Enter' && openArticleInApp(item)}
-                    className="group h-full bezel-shell-md cursor-pointer transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1 active:scale-[0.99]"
+                    className="group rounded-xl border border-white/[0.075] bg-[#101014] hover:border-white/[0.16] hover:bg-[#14141A] overflow-hidden flex flex-col justify-between transition-colors cursor-pointer"
                   >
-                    <div className="bezel-core-md h-full overflow-hidden flex flex-col justify-between">
-                      <div>
-                        <NewsCoverFrame item={item} heightClass="h-44" />
+                    <div>
+                      <NewsCoverFrame item={item} heightClass="h-40" />
 
-                        <div className="p-5 sm:p-6 space-y-3">
-                          <div className="flex items-center justify-between gap-2 font-mono-code text-[10px] text-zinc-500">
+                      <div className="p-5 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 font-mono-code text-[11px] text-zinc-500">
+                          <span className="truncate flex items-center gap-1.5 min-w-0">
+                            {!item.coverImage && (
+                              <span
+                                className={
+                                  isRw
+                                    ? 'text-amber-300'
+                                    : isAdv
+                                      ? 'text-emerald-400'
+                                      : isId
+                                        ? 'text-rose-300'
+                                        : 'text-sky-300'
+                                }
+                              >
+                                {isRw ? item.group || 'RansomWatch' : isId ? 'ID' : 'Global'} ·
+                              </span>
+                            )}
                             <span className="text-zinc-300 truncate">{item.source}</span>
-                            <span className="shrink-0">{formatRelativeTime(item.publishedAt)}</span>
-                          </div>
-
-                          <h3 className="font-display text-lg font-medium tracking-[-0.015em] text-zinc-100 group-hover:text-white leading-snug line-clamp-2">
-                            {item.title}
-                          </h3>
-
-                          {item.summary && (
-                            <p className="text-xs sm:text-[13px] text-zinc-400 leading-relaxed line-clamp-3">
-                              {item.summary}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-white/[0.05] flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 font-mono-code text-[10px] text-zinc-500 truncate">
-                          {item.hasFullContent ? (
-                            <span className="inline-flex items-center gap-1 text-emerald-400">
-                              <BookOpenText size={12} weight="light" />
-                              Full Article
-                            </span>
-                          ) : (
-                            <span>Live Reader</span>
-                          )}
-                          <span>·</span>
-                          <span>{item.readMinutes ?? 2}m</span>
+                          </span>
+                          <span className="shrink-0">{formatRelativeTime(item.publishedAt)}</span>
                         </div>
 
-                        <span className="w-8 h-8 rounded-full bg-white/[0.05] ring-1 ring-white/[0.1] flex items-center justify-center text-zinc-200 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-[#F4F4F5] group-hover:text-[#050505]">
-                          <ArrowUpRight size={14} weight="light" />
-                        </span>
+                        <h3 className="font-display text-base font-medium text-zinc-100 group-hover:text-white leading-snug line-clamp-2">
+                          {item.title}
+                        </h3>
+
+                        {summary && (
+                          <p className="text-xs text-zinc-400 leading-relaxed line-clamp-3">
+                            {summary}
+                          </p>
+                        )}
                       </div>
                     </div>
+
+                    <div className="px-5 py-3 border-t border-white/[0.06] flex items-center justify-between gap-2 font-mono-code text-[11px] text-zinc-500">
+                      <span>{item.readMinutes ?? 2} mnt baca</span>
+                      <span className="inline-flex items-center gap-1 text-zinc-300 group-hover:text-emerald-300">
+                        <span>Baca</span>
+                        <ArrowUpRight size={12} weight="light" />
+                      </span>
+                    </div>
                   </article>
-                </Reveal>
-              ))}
+                );
+              })}
             </div>
 
-            {/* Pagination Bar */}
             {totalPages > 1 && (
-              <BezelCard size="md" innerClassName="px-5 py-3.5 flex items-center justify-between font-mono-code text-xs text-zinc-400">
+              <div className="rounded-xl border border-white/[0.075] bg-[#101014] px-4 py-3 flex items-center justify-between font-mono-code text-xs text-zinc-400">
                 <span>
                   Halaman <strong className="text-white">{safePage}</strong> / {totalPages} ·{' '}
-                  {filtered.length} berita terindeks
+                  {filtered.length} berita
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => {
                       setPage((p) => Math.max(1, p - 1));
-                      window.scrollTo({ top: 140, behavior: 'smooth' });
+                      window.scrollTo({ top: 120, behavior: 'smooth' });
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.1] ring-1 ring-white/[0.09] disabled:opacity-35 px-3.5 py-1.5 text-zinc-200 cursor-pointer disabled:cursor-default transition-colors duration-500"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#09090B] hover:bg-white/[0.08] disabled:opacity-35 px-2.5 py-1 text-zinc-200 cursor-pointer disabled:cursor-default"
                   >
                     <ArrowLeft size={12} weight="light" />
                     <span>Prev</span>
@@ -1234,15 +1155,15 @@ export function BreachNewsHub({ bundle, loading, onNotify }: BreachNewsHubProps)
                     disabled={safePage >= totalPages}
                     onClick={() => {
                       setPage((p) => Math.min(totalPages, p + 1));
-                      window.scrollTo({ top: 140, behavior: 'smooth' });
+                      window.scrollTo({ top: 120, behavior: 'smooth' });
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.1] ring-1 ring-white/[0.09] disabled:opacity-35 px-3.5 py-1.5 text-zinc-200 cursor-pointer disabled:cursor-default transition-colors duration-500"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#09090B] hover:bg-white/[0.08] disabled:opacity-35 px-2.5 py-1 text-zinc-200 cursor-pointer disabled:cursor-default"
                   >
                     <span>Next</span>
                     <ArrowRight size={12} weight="light" />
                   </button>
                 </div>
-              </BezelCard>
+              </div>
             )}
           </div>
         )}

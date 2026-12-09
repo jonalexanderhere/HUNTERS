@@ -86,7 +86,7 @@ export function ArchiveNav({
                   <span>Kembali</span>
                 </button>
                 {activeReaderTitle && (
-                  <span className="truncate text-xs text-zinc-500 max-w-[300px]">
+                  <span className="truncate text-xs text-zinc-400 max-w-[480px]">
                     {activeReaderTitle}
                   </span>
                 )}
@@ -121,7 +121,7 @@ export function ArchiveNav({
             <button
               type="button"
               onClick={onOpenSearch}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#101014] hover:border-white/[0.16] px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2.5 rounded-lg border border-white/[0.08] bg-[#101014] hover:border-white/[0.16] px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
               title="Pencarian Global (Ctrl+K)"
             >
               <MagnifyingGlass size={13} weight="light" />

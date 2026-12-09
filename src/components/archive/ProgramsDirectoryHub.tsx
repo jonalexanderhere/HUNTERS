@@ -44,7 +44,7 @@ export function ProgramsDirectoryHub({
   }, [directory, query]);
 
   return (
-    <div className={embedded ? 'space-y-8' : 'pt-28 pb-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10'}>
+    <div className={embedded ? 'space-y-8' : 'pt-28 pb-20 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-10'}>
       {!embedded && (
         <div>
           <div className="flex flex-wrap items-center gap-2.5 mb-4">

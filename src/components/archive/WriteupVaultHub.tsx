@@ -38,6 +38,21 @@ interface WriteupVaultHubProps {
 
 const PAGE_SIZE = 50;
 
+function cleanExcerpt(raw?: string): string {
+  if (!raw) return '';
+  let s = raw
+    .replace(/^(?:Back to blog|Back to home|Home\s*\/\s*Blog)\s*/i, '')
+    .replace(/^(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}\s*/i, '')
+    .replace(/^Tech Editorials\s*#[A-Za-z]+\s*/i, '')
+    .replace(/^Sponsored\s*[·•\-–—]\s*[^.?!]{8,140}[.?!]?\s*/i, '')
+    .replace(/^(?:#[A-Za-z0-9_-]+\s*){2,}/, '')
+    .replace(/[\u4e00-\u9fff]{3,}.*$/u, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (s.length < 18) return '';
+  return s;
+}
+
 export function WriteupVaultHub({
   manifest,
   labArticles,
@@ -318,275 +333,225 @@ export function WriteupVaultHub({
 
   return (
     <section className="pb-20 space-y-6">
-      {/* Modern Research Index Hero Header */}
-      <div className="border-b border-white/[0.07] bg-dot-grid hero-horizon">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-10 pb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 font-mono-code text-[11px]">
-              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-emerald-300">
-                0 DUPLIKAT · MULTI-SOURCE VAULT
-              </span>
-              <span className="rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 text-violet-300">
-                {(manifest?.ctfFullCount ?? 2267).toLocaleString('id-ID')} CTF Write-Ups
-              </span>
-            </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+      {/* Compact Clean Header (max-w-6xl consistent across all pages) */}
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-white/[0.07]">
+          <div className="space-y-1.5">
+            <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-white">
               Arsip Write-Up &amp; PoC
             </h1>
             <p className="font-mono-code text-xs text-zinc-400">
-              <span className="text-zinc-100 font-medium">
-                {(manifest?.totalWriteups ?? 24585).toLocaleString('id-ID')}
+              <span className="text-zinc-100">
+                {(manifest?.totalWriteups ?? 25318).toLocaleString('id-ID')}
               </span>{' '}
               write-ups unik ·{' '}
-              <span className="text-emerald-400 font-medium">
-                {(manifest?.fullOfflineCount ?? 9500).toLocaleString('id-ID')}
+              <span className="text-emerald-400">
+                {(manifest?.fullOfflineCount ?? 10419).toLocaleString('id-ID')}
               </span>{' '}
-              full in-app ·{' '}
-              <span className="text-zinc-200 font-medium">
-                ${Math.round(manifest?.totalBountyUsd ?? 16587104).toLocaleString('en-US')}
+              full baca di web ·{' '}
+              <span className="text-zinc-300">
+                {(manifest?.ctfFullCount ?? 2722).toLocaleString('id-ID')}
               </span>{' '}
-              bounties
+              CTF
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 font-mono-code text-xs text-zinc-400">
-            <div className="modern-panel rounded-lg px-3.5 py-2">
-              <span className="text-[10px] uppercase text-zinc-500 block">Tab Aktif</span>
-              <strong className="text-white text-sm">
-                {liveStats.count.toLocaleString('id-ID')} WU
-              </strong>
-            </div>
-            <div className="modern-panel rounded-lg px-3.5 py-2">
-              <span className="text-[10px] uppercase text-zinc-500 block">Full In-App</span>
-              <strong className="text-emerald-400 text-sm">
+          <div className="flex items-center gap-4 font-mono-code text-xs text-zinc-400 shrink-0">
+            <span>
+              Tab: <strong className="text-white">{liveStats.count.toLocaleString('id-ID')}</strong>
+            </span>
+            <span>
+              Full:{' '}
+              <strong className="text-emerald-400">
                 {liveStats.offlineCount.toLocaleString('id-ID')}
               </strong>
-            </div>
-            {liveStats.bountyUsd > 0 && (
-              <div className="modern-panel rounded-lg px-3.5 py-2">
-                <span className="text-[10px] uppercase text-zinc-500 block">Total Bounty</span>
-                <strong className="text-white text-sm">
-                  ${Math.round(liveStats.bountyUsd).toLocaleString('en-US')}
-                </strong>
-              </div>
-            )}
+            </span>
           </div>
         </div>
-      </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-5">
-      {/* Modern Pill Source Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-        {[
-          {
-            id: 'lampungcysec' as const,
-            label: 'LampungCySec',
-            count: manifest?.sources.find((s) => s.id === 'lampungcysec')?.count ?? 4031,
-          },
-          {
-            id: 'ctf' as const,
-            label: 'CTF Write-Ups',
-            count: manifest?.sources.find((s) => s.id === 'ctf')?.count ?? manifest?.ctfFullCount ?? 2267,
-          },
-          {
-            id: 'labs' as const,
-            label: 'Full Lab PoC',
-            count: manifest?.labArticleCount ?? labArticles.length,
-          },
-          {
-            id: 'hackerone' as const,
-            label: 'HackerOne',
-            count: manifest?.sources.find((s) => s.id === 'hackerone')?.count ?? 15316,
-          },
-          {
-            id: 'pentesterland' as const,
-            label: 'PentesterLand',
-            count: manifest?.sources.find((s) => s.id === 'pentesterland')?.count ?? 6465,
-          },
-          {
-            id: 'github' as const,
-            label: 'GitHub Curated',
-            count: manifest?.sources.find((s) => s.id === 'github')?.count ?? 809,
-          },
-          {
-            id: 'all' as const,
-            label: 'Semua Sumber',
-            count: manifest?.totalWriteups ?? 24585,
-          },
-        ].map((src) => {
-          const active = activeSource === src.id;
-          return (
-            <button
-              key={src.id}
-              type="button"
-              onClick={() => handleSelectSource(src.id)}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium border whitespace-nowrap transition-all cursor-pointer ${
-                active
-                  ? 'border-white/25 bg-white text-zinc-950 font-semibold shadow-sm'
-                  : 'border-white/[0.08] bg-white/[0.025] text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06]'
-              }`}
-            >
-              <span>{src.label}</span>
-              <span
-                className={`font-mono-code text-[11px] ${
-                  active ? 'text-zinc-700' : 'text-zinc-500'
-                }`}
-              >
-                {src.count.toLocaleString('id-ID')}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Category Filter Strip */}
-      {activeSource === 'labs' ? (
-        <div className="flex flex-wrap items-center gap-1.5">
-          {labSources.map((badge) => {
-            const active = selectedLabBadge === badge;
+        {/* Clean Single-Row Source Tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {[
+            {
+              id: 'lampungcysec' as const,
+              label: 'LampungCySec',
+              count: manifest?.sources.find((s) => s.id === 'lampungcysec')?.count ?? 4031,
+            },
+            {
+              id: 'ctf' as const,
+              label: 'CTF Write-Ups',
+              count:
+                manifest?.sources.find((s) => s.id === 'ctf')?.count ??
+                manifest?.ctfFullCount ??
+                2722,
+            },
+            {
+              id: 'labs' as const,
+              label: 'Full Lab PoC',
+              count: manifest?.labArticleCount ?? labArticles.length,
+            },
+            {
+              id: 'hackerone' as const,
+              label: 'HackerOne',
+              count: manifest?.sources.find((s) => s.id === 'hackerone')?.count ?? 15316,
+            },
+            {
+              id: 'pentesterland' as const,
+              label: 'PentesterLand',
+              count: manifest?.sources.find((s) => s.id === 'pentesterland')?.count ?? 6743,
+            },
+            {
+              id: 'github' as const,
+              label: 'GitHub Curated',
+              count: manifest?.sources.find((s) => s.id === 'github')?.count ?? 809,
+            },
+            {
+              id: 'all' as const,
+              label: 'Semua',
+              count: manifest?.totalWriteups ?? 25318,
+            },
+          ].map((src) => {
+            const active = activeSource === src.id;
             return (
               <button
-                key={badge}
+                key={src.id}
                 type="button"
-                onClick={() => setSelectedLabBadge(badge)}
-                className={`rounded-md px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
+                onClick={() => handleSelectSource(src.id)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs border whitespace-nowrap transition-colors cursor-pointer ${
                   active
-                    ? 'border-zinc-500 bg-zinc-800 text-zinc-100 font-medium'
-                    : 'border-zinc-800 bg-[#111113] text-zinc-400 hover:text-zinc-200'
+                    ? 'border-white/20 bg-white text-zinc-950 font-medium'
+                    : 'border-white/[0.08] bg-[#101014] text-zinc-400 hover:text-zinc-100'
                 }`}
               >
-                {badge === 'All' ? 'Semua Lab' : badge}
-              </button>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedCategory('All');
-              setPage(1);
-            }}
-            className={`rounded-md px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
-              selectedCategory === 'All'
-                ? 'border-zinc-500 bg-zinc-800 text-zinc-100 font-medium'
-                : 'border-zinc-800 bg-[#111113] text-zinc-400 hover:text-zinc-200'
-            }`}
-          >
-            Semua Kategori
-          </button>
-          {categoryOptions.map((cat) => {
-            const active = selectedCategory === cat.name;
-            return (
-              <button
-                key={cat.name}
-                type="button"
-                onClick={() => {
-                  setSelectedCategory(active ? 'All' : cat.name);
-                  setPage(1);
-                }}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
-                  active
-                    ? 'border-zinc-500 bg-zinc-800 text-zinc-100 font-medium'
-                    : 'border-zinc-800 bg-[#111113] text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                <span>{cat.name}</span>
-                <span className="font-mono-code text-[10px] text-zinc-500">
-                  {cat.count.toLocaleString('id-ID')}
+                <span>{src.label}</span>
+                <span className={`font-mono-code text-[10px] ${active ? 'text-zinc-600' : 'text-zinc-500'}`}>
+                  {src.count.toLocaleString('id-ID')}
                 </span>
               </button>
             );
           })}
         </div>
-      )}
 
-      {/* Search, Filter & Data Container */}
-      <div className="rounded-lg border border-zinc-800 bg-[#111113]">
-        <div className="p-3 sm:p-4 border-b border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="relative flex-1">
-            <MagnifyingGlass
-              size={15}
-              weight="light"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setPage(1);
-              }}
-              placeholder={
-                activeSource === 'labs'
-                  ? 'Cari judul riset, CVE, RCE, SSRF, atau nama lab...'
-                  : 'Cari judul write-up, program, peneliti, bug class, atau payload...'
-              }
-              className="w-full rounded-md border border-zinc-800 bg-[#09090B] focus:border-zinc-600 pl-9 pr-3 py-2 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
-            />
-          </div>
+        {/* Search, Category Dropdown & Data Container */}
+        <div className="rounded-2xl border border-white/[0.075] bg-[#101014]">
+          <div className="p-3 sm:p-4 border-b border-white/[0.07] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div className="relative flex-1">
+              <MagnifyingGlass
+                size={15}
+                weight="light"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
+                placeholder={
+                  activeSource === 'labs'
+                    ? 'Cari judul riset, CVE, RCE, SSRF, atau nama lab...'
+                    : 'Cari judul write-up, program, peneliti, bug class, atau payload...'
+                }
+                className="w-full rounded-lg border border-white/[0.08] bg-[#09090B] focus:border-white/[0.2] pl-9 pr-3 py-2 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+              />
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {activeSource === 'labs' ? (
-              <button
-                type="button"
-                onClick={() => setOnlyPoc((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono-code text-xs border transition-colors cursor-pointer ${
-                  onlyPoc
-                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                    : 'border-zinc-800 bg-[#09090B] text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                <TerminalWindow size={13} weight="light" />
-                <span>Dengan Kode PoC</span>
-              </button>
-            ) : (
-              <>
-                <div className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-[#09090B] px-2.5 py-1.5">
-                  <FunnelSimple size={13} weight="light" className="text-zinc-500" />
+            <div className="flex flex-wrap items-center gap-2">
+              {activeSource === 'labs' ? (
+                <>
                   <select
-                    aria-label="Urutkan Write-Up"
-                    value={sortBy}
-                    onChange={(e) => {
-                      setSortBy(e.target.value as SortKey);
+                    aria-label="Filter Lab"
+                    value={selectedLabBadge}
+                    onChange={(e) => setSelectedLabBadge(e.target.value)}
+                    className="rounded-lg border border-white/[0.08] bg-[#09090B] px-2.5 py-2 font-mono-code text-xs text-zinc-200 focus:outline-none cursor-pointer"
+                  >
+                    {labSources.map((badge) => (
+                      <option key={badge} value={badge} className="bg-[#09090B]">
+                        {badge === 'All' ? 'Semua Lab' : badge}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setOnlyPoc((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-mono-code text-xs border transition-colors cursor-pointer ${
+                      onlyPoc
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                        : 'border-white/[0.08] bg-[#09090B] text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    <TerminalWindow size={13} weight="light" />
+                    <span>Kode PoC</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  {categoryOptions.length > 0 && (
+                    <select
+                      aria-label="Filter Kategori"
+                      value={selectedCategory}
+                      onChange={(e) => {
+                        setSelectedCategory(e.target.value);
+                        setPage(1);
+                      }}
+                      className="rounded-lg border border-white/[0.08] bg-[#09090B] px-2.5 py-2 font-mono-code text-xs text-zinc-200 focus:outline-none cursor-pointer max-w-[190px]"
+                    >
+                      <option value="All" className="bg-[#09090B]">
+                        Semua Kategori
+                      </option>
+                      {categoryOptions.map((cat) => (
+                        <option key={cat.name} value={cat.name} className="bg-[#09090B]">
+                          {cat.name} ({cat.count.toLocaleString('id-ID')})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
+                  <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#09090B] px-2.5 py-2">
+                    <FunnelSimple size={13} weight="light" className="text-zinc-500" />
+                    <select
+                      aria-label="Urutkan Write-Up"
+                      value={sortBy}
+                      onChange={(e) => {
+                        setSortBy(e.target.value as SortKey);
+                        setPage(1);
+                      }}
+                      className="bg-transparent font-mono-code text-xs text-zinc-200 focus:outline-none cursor-pointer"
+                    >
+                      <option value="full-first" className="bg-[#09090B]">
+                        Full In-App + Bounty
+                      </option>
+                      <option value="bounty" className="bg-[#09090B]">
+                        Bounty Tertinggi
+                      </option>
+                      <option value="date" className="bg-[#09090B]">
+                        Terbaru
+                      </option>
+                      <option value="upvotes" className="bg-[#09090B]">
+                        Upvotes Tertinggi
+                      </option>
+                      <option value="title" className="bg-[#09090B]">
+                        Judul A–Z
+                      </option>
+                    </select>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOnlyOffline((v) => !v);
                       setPage(1);
                     }}
-                    className="bg-transparent font-mono-code text-xs text-zinc-200 focus:outline-none cursor-pointer"
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-mono-code text-xs border transition-colors cursor-pointer ${
+                      onlyOffline
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                        : 'border-white/[0.08] bg-[#09090B] text-zinc-400 hover:text-zinc-200'
+                    }`}
                   >
-                    <option value="full-first" className="bg-[#09090B]">
-                      Full In-App + Bounty
-                    </option>
-                    <option value="bounty" className="bg-[#09090B]">
-                      Bounty Tertinggi
-                    </option>
-                    <option value="date" className="bg-[#09090B]">
-                      Terbaru
-                    </option>
-                    <option value="upvotes" className="bg-[#09090B]">
-                      Upvotes Tertinggi
-                    </option>
-                    <option value="title" className="bg-[#09090B]">
-                      Judul A–Z
-                    </option>
-                  </select>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOnlyOffline((v) => !v);
-                    setPage(1);
-                  }}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono-code text-xs border transition-colors cursor-pointer ${
-                    onlyOffline
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                      : 'border-zinc-800 bg-[#09090B] text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  <TerminalWindow size={13} weight="light" />
-                  <span>Full In-App Saja</span>
-                </button>
+                    <TerminalWindow size={13} weight="light" />
+                    <span>Full In-App</span>
+                  </button>
 
                 <button
                   type="button"
@@ -898,92 +863,81 @@ export function WriteupVaultHub({
             </table>
           </div>
         ) : (
-          <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             {pageRecords.map((rec) => {
               const inApp = isInAppReadable(rec);
+              const excerptText = cleanExcerpt(rec.excerpt);
               return (
-                <div
+                <article
                   key={rec.id}
-                  className="rounded-md border border-zinc-800 bg-[#0C0C0E] overflow-hidden flex flex-col justify-between"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openRecordInAppOrExt(rec)}
+                  onKeyDown={(e) => e.key === 'Enter' && openRecordInAppOrExt(rec)}
+                  className="group rounded-xl border border-white/[0.075] bg-[#0B0B0F] hover:border-white/[0.18] hover:bg-[#131319] p-5 flex flex-col justify-between gap-4 transition-colors cursor-pointer"
                 >
-                  <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px] text-zinc-400">
+                        {inApp && <span className="text-emerald-400 font-medium">FULL</span>}
+                        <span className="truncate max-w-[160px] text-zinc-300">{rec.category}</span>
+                        {rec.program && (
+                          <>
+                            <span className="text-zinc-700">·</span>
+                            <span className="truncate max-w-[140px]">{rec.program}</span>
+                          </>
+                        )}
+                        {rec.bounty && (
+                          <>
+                            <span className="text-zinc-700">·</span>
+                            <span className="font-medium text-emerald-300">{rec.bounty}</span>
+                          </>
+                        )}
+                      </div>
+
+                      <h3 className="font-display text-base font-medium text-zinc-100 group-hover:text-white leading-snug line-clamp-2">
+                        {rec.title}
+                      </h3>
+
+                      {excerptText && (
+                        <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2">
+                          {excerptText}
+                        </p>
+                      )}
+                    </div>
+
                     {rec.coverImage && (
-                      <div className="h-32 w-full bg-[#09090B] border-b border-zinc-800/80 overflow-hidden">
+                      <div className="w-24 h-16 rounded-lg border border-white/[0.08] bg-[#09090B] overflow-hidden shrink-0 hidden sm:block">
                         <img
                           src={rec.coverImage}
-                          alt={rec.title}
+                          alt=""
                           loading="lazy"
                           referrerPolicy="no-referrer"
                           onError={(e) => {
                             const parent = e.currentTarget.parentElement;
                             if (parent) parent.style.display = 'none';
                           }}
-                          className="w-full h-full object-cover object-top"
+                          className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
                         />
                       </div>
                     )}
-                    <div className="p-4 space-y-2">
-                      <div className="flex items-center justify-between gap-2 font-mono-code text-[10px]">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {inApp && (
-                            <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-emerald-400">
-                              FULL
-                            </span>
-                          )}
-                          {(rec.imageCount ?? 0) > 0 && (
-                            <span className="rounded border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 text-sky-300">
-                              {rec.imageCount} foto
-                            </span>
-                          )}
-                          <span className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-zinc-300">
-                            {rec.category}
-                          </span>
-                          {rec.program && (
-                            <span className="text-zinc-400 truncate max-w-[160px]">
-                              {rec.program}
-                            </span>
-                          )}
-                        </div>
-                        {rec.bounty && (
-                          <span className="font-semibold text-emerald-400">{rec.bounty}</span>
-                        )}
-                      </div>
-
-                      <h3 className="font-medium text-sm text-zinc-100 leading-snug">
-                        {rec.title}
-                      </h3>
-
-                      {rec.excerpt && (
-                        <p className="text-xs text-zinc-400 line-clamp-2">{rec.excerpt}</p>
-                      )}
-                    </div>
                   </div>
 
-                  <div className="px-4 py-2.5 border-t border-zinc-800/80 flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
-                    <span className="truncate">
-                      {rec.authors || rec.sourceLabel} {rec.date ? `· ${rec.date}` : ''}
+                  <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3 font-mono-code text-[11px] text-zinc-500">
+                    <span className="truncate min-w-0">
+                      {rec.authors || rec.sourceLabel}
+                      {rec.date ? ` · ${rec.date}` : ''}
                     </span>
-                    {inApp ? (
-                      <button
-                        type="button"
-                        onClick={() => openRecordInAppOrExt(rec)}
-                        className="text-zinc-100 hover:underline cursor-pointer"
-                      >
-                        Baca Full →
-                      </button>
-                    ) : (
-                      <a
-                        href={rec.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-zinc-300 hover:text-zinc-100 inline-flex items-center gap-1"
-                      >
-                        <span>Sumber</span>
+                    <span className="inline-flex items-center gap-1 text-zinc-300 group-hover:text-white shrink-0">
+                      <span>{inApp ? 'Baca' : 'Sumber'}</span>
+                      {inApp ? (
+                        <ArrowUpRight size={12} weight="light" />
+                      ) : (
                         <ArrowSquareOut size={12} weight="light" />
-                      </a>
-                    )}
+                      )}
+                    </span>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>

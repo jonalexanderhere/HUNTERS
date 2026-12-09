@@ -86,7 +86,7 @@ export function TopicDirectorySection({
 
   return (
     <section id="topics" className="py-10 sm:py-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
             <Eyebrow tone="crimson" className="mb-2">

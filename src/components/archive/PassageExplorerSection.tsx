@@ -48,7 +48,7 @@ export function PassageExplorerSection({
 
   return (
     <section id="passages" className="py-10 sm:py-12 border-t border-zinc-800/80">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
             <Eyebrow tone="emerald" className="mb-2">

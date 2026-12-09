@@ -141,7 +141,7 @@ export function WriteupReaderView({
 
   if (loading) {
     return (
-      <div className="pt-10 pb-20 mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="pt-10 pb-20 mx-auto max-w-6xl px-4 sm:px-6">
         <BezelCard innerClassName="p-12 text-center">
           <p className="font-mono-code text-xs uppercase tracking-widest text-zinc-400">
             Memuat modul write-up...
@@ -174,7 +174,7 @@ export function WriteupReaderView({
   const isTopicBookmarked = bookmarkedIds.has(`topic:${topic.slug}`);
 
   return (
-    <div className="pt-8 pb-24 mx-auto max-w-7xl px-4 sm:px-6">
+    <div className="pt-8 pb-24 mx-auto max-w-6xl px-4 sm:px-6">
       <ReadingProgressBar />
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">

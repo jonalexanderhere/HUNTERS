@@ -61,7 +61,7 @@ export function BypassLibraryHub({
   const shown = filteredReports.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
-    <section className="pt-8 pb-20 mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
+    <section className="pt-8 pb-20 mx-auto max-w-6xl px-4 sm:px-6 space-y-6">
       <div className="space-y-2 pb-5 border-b border-zinc-800/90 max-w-3xl">
         <div className="flex flex-wrap items-center gap-2">
           <Eyebrow tone="crimson">The Bypass Library</Eyebrow>

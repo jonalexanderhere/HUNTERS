@@ -58,14 +58,14 @@ function SimpleLabCard({
     >
       <div>
         {article.coverImage && !imgErr && (
-          <div className="h-40 w-full bg-[#09090B] overflow-hidden border-b border-white/[0.06]">
+          <div className="h-36 w-full bg-[#09090B] overflow-hidden border-b border-white/[0.06] flex items-center justify-center p-2">
             <img
               src={article.coverImage}
               alt={article.title}
               loading="lazy"
               referrerPolicy="no-referrer"
               onError={() => setImgErr(true)}
-              className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 transition-opacity"
+              className="max-h-full max-w-full object-contain rounded opacity-90 group-hover:opacity-100 transition-opacity"
             />
           </div>
         )}
@@ -80,8 +80,8 @@ function SimpleLabCard({
         </div>
       </div>
 
-      <div className="px-5 py-3 border-t border-white/[0.05] flex items-center justify-between font-mono-code text-[11px] text-zinc-400">
-        <span className="truncate">{article.author}</span>
+      <div className="px-5 py-3 border-t border-white/[0.05] flex items-center justify-between gap-3 font-mono-code text-[11px] text-zinc-400">
+        <span className="truncate min-w-0 flex-1">{article.author}</span>
         <span className="inline-flex items-center gap-1 text-zinc-200 group-hover:text-emerald-300 shrink-0">
           Baca
           <ArrowUpRight size={12} weight="light" />
