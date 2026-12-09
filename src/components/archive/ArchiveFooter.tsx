@@ -14,27 +14,29 @@ export function ArchiveFooter({
   onOpenSearch,
   onOpenCreator,
 }: ArchiveFooterProps) {
-  const totalCount = manifest?.totalWriteups ?? 22636;
+  const totalCount = manifest?.totalWriteups ?? 24500;
 
   return (
-    <footer className="border-t border-zinc-800/80 py-8 mt-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
+    <footer className="border-t border-white/[0.07] bg-[#070709] py-10 mt-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2.5 font-mono-code text-xs text-zinc-300">
-            <span className="font-semibold text-zinc-100">HUNTERS // WRITE-UP ARCHIVE</span>
-            <span className="text-zinc-600">·</span>
-            <span>{totalCount.toLocaleString('id-ID')} write-ups</span>
-            <span className="text-zinc-600">·</span>
+            <span className="font-semibold text-white tracking-wider">HUNTERS // ARCHIVE</span>
+            <span className="text-zinc-700">·</span>
+            <span>{totalCount.toLocaleString('id-ID')} write-ups unik</span>
+            <span className="text-zinc-700">·</span>
             <span>{catalog?.topicCount ?? 64} modul payloads</span>
+            <span className="text-zinc-700">·</span>
+            <span className="text-emerald-400">0 duplikat</span>
           </div>
-          <p className="text-xs text-zinc-500 max-w-2xl">
-            Agregasi dokumentasi riset keamanan publik (LampungCySec, HexBrain, CTF Write-Ups,
-            BugBountyDirectory, CISA KEV, PentesterLand, HackerOne &amp; Research Labs). Dibuat oleh{' '}
+          <p className="text-xs text-zinc-500 max-w-2xl leading-relaxed">
+            Agregasi riset keamanan publik (LampungCySec, HexBrain, CTF Write-Ups, BugBountyDirectory,
+            CISA KEV, PentesterLand, HackerOne &amp; Research Labs). Dirancang &amp; dibangun oleh{' '}
             {onOpenCreator ? (
               <button
                 type="button"
                 onClick={onOpenCreator}
-                className="text-zinc-200 hover:text-white underline underline-offset-2 cursor-pointer font-medium"
+                className="text-zinc-200 hover:text-emerald-300 underline underline-offset-4 decoration-white/20 cursor-pointer font-medium transition-colors"
               >
                 Naura Ghifari Azhar
               </button>
@@ -49,7 +51,7 @@ export function ArchiveFooter({
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 text-xs text-zinc-300 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] px-3 py-1.5 text-xs text-zinc-300 transition-colors cursor-pointer"
           >
             <MagnifyingGlass size={13} weight="light" />
             <span>Cari</span>
@@ -57,7 +59,7 @@ export function ArchiveFooter({
           <a
             href="/archive/archive-export.csv"
             download="hunters-writeup-archive.csv"
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 text-xs text-zinc-300 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] px-3 py-1.5 text-xs text-zinc-300 transition-colors"
           >
             <DownloadSimple size={13} weight="light" />
             <span>Export CSV</span>
@@ -65,7 +67,7 @@ export function ArchiveFooter({
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="inline-flex items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 w-8 h-8 text-zinc-300 transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] w-8 h-8 text-zinc-300 transition-colors cursor-pointer"
             title="Kembali ke atas"
           >
             <ArrowUp size={13} weight="light" />

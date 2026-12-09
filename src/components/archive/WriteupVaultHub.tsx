@@ -317,61 +317,66 @@ export function WriteupVaultHub({
   }, [safePage, totalPages]);
 
   return (
-    <section className="pt-8 pb-20 mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
-      {/* Dense Research Index Header Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-zinc-800/90">
-        <div className="space-y-1.5">
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100">
-            Arsip Write-Up &amp; PoC
-          </h1>
-          <p className="font-mono-code text-xs text-zinc-400">
-            <span className="text-zinc-200 font-medium">
-              {(manifest?.totalWriteups ?? 22400).toLocaleString('id-ID')}
-            </span>{' '}
-            write-ups unik ·{' '}
-            <span className="text-emerald-400 font-medium">
-              {(manifest?.fullOfflineCount ?? 2900).toLocaleString('id-ID')}
-            </span>{' '}
-            full in-app ·{' '}
-            <span className="text-violet-300 font-medium">
-              {(manifest?.ctfFullCount ?? 407).toLocaleString('id-ID')}
-            </span>{' '}
-            CTF ·{' '}
-            <span className="text-zinc-200 font-medium">
-              ${Math.round(manifest?.totalBountyUsd ?? 25000000).toLocaleString('en-US')}
-            </span>{' '}
-            bounties ·{' '}
-            <span className="text-zinc-300">0 duplikat</span>
-          </p>
-        </div>
+    <section className="pb-20 space-y-6">
+      {/* Modern Research Index Hero Header */}
+      <div className="border-b border-white/[0.07] bg-dot-grid hero-horizon">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-10 pb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 font-mono-code text-[11px]">
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-emerald-300">
+                0 DUPLIKAT · MULTI-SOURCE VAULT
+              </span>
+              <span className="rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 text-violet-300">
+                {(manifest?.ctfFullCount ?? 2267).toLocaleString('id-ID')} CTF Write-Ups
+              </span>
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+              Arsip Write-Up &amp; PoC
+            </h1>
+            <p className="font-mono-code text-xs text-zinc-400">
+              <span className="text-zinc-100 font-medium">
+                {(manifest?.totalWriteups ?? 24585).toLocaleString('id-ID')}
+              </span>{' '}
+              write-ups unik ·{' '}
+              <span className="text-emerald-400 font-medium">
+                {(manifest?.fullOfflineCount ?? 9500).toLocaleString('id-ID')}
+              </span>{' '}
+              full in-app ·{' '}
+              <span className="text-zinc-200 font-medium">
+                ${Math.round(manifest?.totalBountyUsd ?? 16587104).toLocaleString('en-US')}
+              </span>{' '}
+              bounties
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-3 font-mono-code text-xs text-zinc-400">
-          <span className="rounded border border-zinc-800 bg-[#111113] px-2.5 py-1">
-            Aktif:{' '}
-            <strong className="text-zinc-100">
-              {liveStats.count.toLocaleString('id-ID')}
-            </strong>{' '}
-            WU
-          </span>
-          <span className="rounded border border-zinc-800 bg-[#111113] px-2.5 py-1">
-            Full In-App:{' '}
-            <strong className="text-emerald-400">
-              {liveStats.offlineCount.toLocaleString('id-ID')}
-            </strong>
-          </span>
-          {liveStats.bountyUsd > 0 && (
-            <span className="rounded border border-zinc-800 bg-[#111113] px-2.5 py-1">
-              Bounty:{' '}
-              <strong className="text-zinc-100">
-                ${Math.round(liveStats.bountyUsd).toLocaleString('en-US')}
+          <div className="flex flex-wrap items-center gap-2.5 font-mono-code text-xs text-zinc-400">
+            <div className="modern-panel rounded-lg px-3.5 py-2">
+              <span className="text-[10px] uppercase text-zinc-500 block">Tab Aktif</span>
+              <strong className="text-white text-sm">
+                {liveStats.count.toLocaleString('id-ID')} WU
               </strong>
-            </span>
-          )}
+            </div>
+            <div className="modern-panel rounded-lg px-3.5 py-2">
+              <span className="text-[10px] uppercase text-zinc-500 block">Full In-App</span>
+              <strong className="text-emerald-400 text-sm">
+                {liveStats.offlineCount.toLocaleString('id-ID')}
+              </strong>
+            </div>
+            {liveStats.bountyUsd > 0 && (
+              <div className="modern-panel rounded-lg px-3.5 py-2">
+                <span className="text-[10px] uppercase text-zinc-500 block">Total Bounty</span>
+                <strong className="text-white text-sm">
+                  ${Math.round(liveStats.bountyUsd).toLocaleString('en-US')}
+                </strong>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Crisp Underline Source Tabs */}
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-zinc-800/80">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-5">
+      {/* Modern Pill Source Tabs */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
         {[
           {
             id: 'lampungcysec' as const,
@@ -381,7 +386,7 @@ export function WriteupVaultHub({
           {
             id: 'ctf' as const,
             label: 'CTF Write-Ups',
-            count: manifest?.sources.find((s) => s.id === 'ctf')?.count ?? manifest?.ctfFullCount ?? 407,
+            count: manifest?.sources.find((s) => s.id === 'ctf')?.count ?? manifest?.ctfFullCount ?? 2267,
           },
           {
             id: 'labs' as const,
@@ -396,7 +401,7 @@ export function WriteupVaultHub({
           {
             id: 'pentesterland' as const,
             label: 'PentesterLand',
-            count: manifest?.sources.find((s) => s.id === 'pentesterland')?.count ?? 6395,
+            count: manifest?.sources.find((s) => s.id === 'pentesterland')?.count ?? 6465,
           },
           {
             id: 'github' as const,
@@ -406,7 +411,7 @@ export function WriteupVaultHub({
           {
             id: 'all' as const,
             label: 'Semua Sumber',
-            count: manifest?.totalWriteups ?? 22400,
+            count: manifest?.totalWriteups ?? 24585,
           },
         ].map((src) => {
           const active = activeSource === src.id;
@@ -415,14 +420,18 @@ export function WriteupVaultHub({
               key={src.id}
               type="button"
               onClick={() => handleSelectSource(src.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium border whitespace-nowrap transition-all cursor-pointer ${
                 active
-                  ? 'border-zinc-100 text-zinc-100'
-                  : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                  ? 'border-white/25 bg-white text-zinc-950 font-semibold shadow-sm'
+                  : 'border-white/[0.08] bg-white/[0.025] text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06]'
               }`}
             >
               <span>{src.label}</span>
-              <span className="font-mono-code text-[11px] text-zinc-500">
+              <span
+                className={`font-mono-code text-[11px] ${
+                  active ? 'text-zinc-700' : 'text-zinc-500'
+                }`}
+              >
                 {src.count.toLocaleString('id-ID')}
               </span>
             </button>
@@ -1045,6 +1054,7 @@ export function WriteupVaultHub({
             )}
           </div>
         )}
+      </div>
       </div>
     </section>
   );

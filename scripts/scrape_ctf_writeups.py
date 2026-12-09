@@ -87,6 +87,105 @@ REPOS = [
         "defaultYear": 2024,
         "limit": 67,
     },
+    {
+        "owner": "ctfs",
+        "repo": "write-ups-2017",
+        "branch": "master",
+        "team": "CTFtime Archive",
+        "defaultEvent": "CTF Write-Ups 2017",
+        "defaultYear": 2017,
+        "limit": 100,
+    },
+    {
+        "owner": "ctfs",
+        "repo": "write-ups-2016",
+        "branch": "master",
+        "team": "CTFtime Archive",
+        "defaultEvent": "CTF Write-Ups 2016",
+        "defaultYear": 2016,
+        "limit": 360,
+    },
+    {
+        "owner": "ctfs",
+        "repo": "write-ups-2015",
+        "branch": "master",
+        "team": "CTFtime Archive",
+        "defaultEvent": "CTF Write-Ups 2015",
+        "defaultYear": 2015,
+        "limit": 480,
+    },
+    {
+        "owner": "D13David",
+        "repo": "ctf-writeups",
+        "branch": "main",
+        "team": "D13David",
+        "defaultEvent": "CTF Competition Archive",
+        "defaultYear": 2023,
+        "limit": 400,
+    },
+    {
+        "owner": "EmpireCTF",
+        "repo": "empirectf",
+        "branch": "master",
+        "team": "EmpireCTF",
+        "defaultEvent": "EmpireCTF Write-Ups",
+        "defaultYear": 2021,
+        "limit": 50,
+    },
+    {
+        "owner": "DownUnderCTF",
+        "repo": "Challenges_2023_Public",
+        "branch": "main",
+        "team": "DownUnderCTF",
+        "defaultEvent": "DownUnderCTF 2023",
+        "defaultYear": 2023,
+        "limit": 40,
+    },
+    {
+        "owner": "DownUnderCTF",
+        "repo": "Challenges_2022_Public",
+        "branch": "main",
+        "team": "DownUnderCTF",
+        "defaultEvent": "DownUnderCTF 2022",
+        "defaultYear": 2022,
+        "limit": 40,
+    },
+    {
+        "owner": "TCP1P",
+        "repo": "TCP1P-CTF-2024-Challenges-Public",
+        "branch": "main",
+        "team": "TCP1P",
+        "defaultEvent": "TCP1P CTF 2024",
+        "defaultYear": 2024,
+        "limit": 40,
+    },
+    {
+        "owner": "BSidesSF",
+        "repo": "ctf-2023-release",
+        "branch": "main",
+        "team": "BSidesSF",
+        "defaultEvent": "BSidesSF CTF 2023",
+        "defaultYear": 2023,
+        "limit": 40,
+    },
+    {
+        "owner": "ctfs",
+        "repo": "write-ups-2014",
+        "branch": "master",
+        "team": "CTFtime Archive",
+        "defaultEvent": "CTF Write-Ups 2014",
+        "defaultYear": 2014,
+        "limit": 350,
+    },
+    {
+        "owner": "sajjadium",
+        "repo": "ctf-writeups",
+        "branch": "master",
+        "team": "sajjadium",
+        "defaultEvent": "sajjadium CTF Write-Ups",
+        "defaultYear": 2022,
+        "limit": 300,
+    },
 ]
 
 SKIP_FILENAMES = {
@@ -319,7 +418,11 @@ def scrape_all_ctf():
     candidates: list[tuple[dict, str]] = []
     for cfg in REPOS:
         owner, repo, branch = cfg["owner"], cfg["repo"], cfg["branch"]
-        tree = fetch_tree(owner, repo, branch)
+        try:
+            tree = fetch_tree(owner, repo, branch)
+        except Exception as e:
+            print(f"[CTF Tree SKIP] {owner}/{repo} ({branch}): {e}")
+            continue
         md_paths: list[str] = []
         for item in tree:
             if item.get("type") != "blob":
@@ -344,7 +447,7 @@ def scrape_all_ctf():
         for p in picked:
             candidates.append((cfg, p))
 
-    print(f"[CTF Download] Downloading {len(candidates)} markdown writeups across 4 repositories...")
+    print(f"[CTF Download] Downloading {len(candidates)} markdown writeups across {len(REPOS)} repositories...")
     raw_results: list[tuple[dict, str, str]] = []
     with ThreadPoolExecutor(max_workers=12) as pool:
         futs = {

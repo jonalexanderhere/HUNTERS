@@ -486,6 +486,8 @@ export interface ToolDirectoryEntry {
 export interface ToolsDirectoryBundle {
   updatedAt: string;
   totalTools: number;
+  cliToolsCount?: number;
   categories: { name: string; count: number }[];
+  sources?: { name: string; count: number }[];
   tools: ToolDirectoryEntry[];
 }

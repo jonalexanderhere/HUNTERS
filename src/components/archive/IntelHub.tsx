@@ -5,7 +5,6 @@ import type {
   CveLibraryBundle,
   ProgramsBundle,
 } from '../../types/archive';
-import { Eyebrow } from '../ui/Eyebrow';
 import { BountySourcesHub } from './BountySourcesHub';
 import { CveLibraryHub } from './CveLibraryHub';
 import { ProgramsDirectoryHub } from './ProgramsDirectoryHub';
@@ -36,87 +35,96 @@ export function IntelHub({
   }, [initialSubTab]);
 
   return (
-    <section className="pt-8 pb-20 mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-zinc-800/90">
-        <div className="space-y-2 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <Eyebrow tone="crimson">CVE · Bug Bounty Sources · Attack Surface</Eyebrow>
-            <Eyebrow tone="emerald">
-              {cveBundle?.cves.length ?? 1800}+ CVE ·{' '}
-              {bountyDirectory?.totalPrograms ?? 1158} Sumber Bounty
-            </Eyebrow>
+    <section className="pb-20 space-y-6">
+      {/* Modern Hero Banner */}
+      <div className="border-b border-white/[0.07] bg-dot-grid hero-horizon">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-10 pb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-2.5 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px]">
+              <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-0.5 text-rose-300">
+                CVE KEV &amp; EPSS
+              </span>
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-emerald-300">
+                {(cveBundle?.cves.length ?? 1834).toLocaleString('id-ID')} CVE ·{' '}
+                {(bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID')} Program Bounty
+              </span>
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+              Intelijen CVE &amp; Direktori Sumber Bug Bounty
+            </h1>
+            <p className="text-sm text-zinc-400 leading-relaxed">
+              Eksplorasi kerentanan CISA KEV + skor EPSS &amp; detection check, daftar lengkap sumber
+              program bug bounty lintas platform (BugBountyDirectory, HackerOne, Bugcrowd, Intigriti,
+              YesWeHack), serta profil attack surface.
+            </p>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100">
-            Intelijen CVE &amp; Direktori Sumber Bug Bounty
-          </h1>
-          <p className="text-sm text-zinc-400 leading-relaxed">
-            Eksplorasi CVE KEV + skor EPSS &amp; detection check, daftar lengkap sumber program bug
-            bounty dari BugBountyDirectory/HackerOne/Bugcrowd/Intigriti/YesWeHack, serta profil
-            attack surface program.
-          </p>
-        </div>
 
-        <div className="inline-flex flex-wrap rounded-md border border-zinc-800 bg-[#111113] p-0.5 self-start gap-0.5">
-          <button
-            type="button"
-            onClick={() => setSubTab('cves')}
-            className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-              subTab === 'cves'
-                ? 'bg-zinc-100 text-zinc-950 font-semibold'
-                : 'text-zinc-400 hover:text-zinc-100'
-            }`}
-          >
-            <Fire size={14} weight="light" />
-            <span>CVE Intel ({cveBundle?.cves.length ?? 80})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('bounty-sources')}
-            className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-              subTab === 'bounty-sources'
-                ? 'bg-zinc-100 text-zinc-950 font-semibold'
-                : 'text-zinc-400 hover:text-zinc-100'
-            }`}
-          >
-            <Target size={14} weight="light" />
-            <span>Sumber Bug Bounty ({bountyDirectory?.totalPrograms ?? 1158})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('programs')}
-            className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-              subTab === 'programs'
-                ? 'bg-zinc-100 text-zinc-950 font-semibold'
-                : 'text-zinc-400 hover:text-zinc-100'
-            }`}
-          >
-            <Buildings size={14} weight="light" />
-            <span>Attack Surface ({programsBundle?.totalCount ?? 430})</span>
-          </button>
+          <div className="inline-flex flex-wrap rounded-xl border border-white/[0.09] bg-[#0C0C0F]/90 p-1 self-start gap-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <button
+              type="button"
+              onClick={() => setSubTab('cves')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-all cursor-pointer ${
+                subTab === 'cves'
+                  ? 'bg-white text-zinc-950 font-semibold shadow-sm'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              <Fire size={14} weight="light" />
+              <span>CVE Intel ({(cveBundle?.cves.length ?? 1834).toLocaleString('id-ID')})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('bounty-sources')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-all cursor-pointer ${
+                subTab === 'bounty-sources'
+                  ? 'bg-white text-zinc-950 font-semibold shadow-sm'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              <Target size={14} weight="light" />
+              <span>
+                Sumber Bounty ({(bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID')})
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('programs')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-all cursor-pointer ${
+                subTab === 'programs'
+                  ? 'bg-white text-zinc-950 font-semibold shadow-sm'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              <Buildings size={14} weight="light" />
+              <span>Attack Surface ({programsBundle?.totalCount ?? 430})</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {subTab === 'cves' ? (
-        <CveLibraryHub
-          bundle={cveBundle}
-          loading={loading}
-          embedded
-          onNotify={onNotify}
-        />
-      ) : subTab === 'bounty-sources' ? (
-        <BountySourcesHub
-          bundle={bountyDirectory}
-          loading={loading}
-          onNotify={onNotify}
-        />
-      ) : (
-        <ProgramsDirectoryHub
-          bundle={programsBundle}
-          loading={loading}
-          embedded
-          onOpenReport={onOpenReport}
-        />
-      )}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        {subTab === 'cves' ? (
+          <CveLibraryHub
+            bundle={cveBundle}
+            loading={loading}
+            embedded
+            onNotify={onNotify}
+          />
+        ) : subTab === 'bounty-sources' ? (
+          <BountySourcesHub
+            bundle={bountyDirectory}
+            loading={loading}
+            onNotify={onNotify}
+          />
+        ) : (
+          <ProgramsDirectoryHub
+            bundle={programsBundle}
+            loading={loading}
+            embedded
+            onOpenReport={onOpenReport}
+          />
+        )}
+      </div>
     </section>
   );
 }

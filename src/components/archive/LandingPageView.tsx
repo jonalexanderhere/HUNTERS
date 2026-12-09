@@ -50,42 +50,43 @@ function FeaturedLabCard({
     <button
       type="button"
       onClick={onOpen}
-      className="group rounded-lg border border-zinc-800 bg-[#111113] hover:border-zinc-700 transition-colors overflow-hidden text-left flex flex-col justify-between cursor-pointer"
+      className="group modern-panel modern-card rounded-xl overflow-hidden text-left flex flex-col justify-between cursor-pointer"
     >
       <div>
         {article.coverImage && !imgErr ? (
-          <div className="relative h-40 w-full bg-[#09090B] border-b border-zinc-800/80 overflow-hidden">
+          <div className="relative h-44 w-full bg-[#09090B] border-b border-white/[0.07] overflow-hidden">
             <img
               src={article.coverImage}
               alt={article.title}
               loading="lazy"
               referrerPolicy="no-referrer"
               onError={() => setImgErr(true)}
-              className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300"
+              className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-300"
             />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0B0B0E] to-transparent" />
             {(article.imageCount ?? 0) > 0 && (
-              <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded border border-zinc-700/80 bg-zinc-950/85 px-2 py-0.5 font-mono-code text-[10px] text-zinc-200">
+              <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-md border border-white/[0.14] bg-zinc-950/85 backdrop-blur-md px-2 py-0.5 font-mono-code text-[10px] text-zinc-200">
                 <ImageIcon size={11} />
                 {article.imageCount} foto
               </span>
             )}
           </div>
         ) : (
-          <div className="h-28 w-full bg-[#0C0C0E] border-b border-zinc-800/80 p-4 flex items-end justify-between">
+          <div className="h-32 w-full bg-[#0C0C10] border-b border-white/[0.07] p-4 flex items-end justify-between">
             <span className="font-mono-code text-[10px] uppercase tracking-widest text-zinc-500">
-              {article.sourceBadge} · RESEARCH LAB
+              {article.sourceBadge} · LAB RESEARCH
             </span>
             <TerminalWindow size={18} weight="light" className="text-zinc-600" />
           </div>
         )}
 
-        <div className="p-4 space-y-2">
+        <div className="p-4 sm:p-5 space-y-2.5">
           <div className="flex flex-wrap items-center gap-1.5 font-mono-code text-[10px]">
-            <span className="rounded border border-zinc-800 bg-[#09090B] px-1.5 py-0.5 text-zinc-300">
+            <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-zinc-300">
               {article.sourceBadge}
             </span>
             {article.codeCount > 0 && (
-              <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-emerald-300">
+              <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">
                 {article.codeCount} PoC
               </span>
             )}
@@ -94,7 +95,7 @@ function FeaturedLabCard({
             )}
           </div>
 
-          <h3 className="font-display text-sm sm:text-base font-semibold text-zinc-100 group-hover:text-white leading-snug line-clamp-2">
+          <h3 className="font-display text-base font-semibold text-zinc-100 group-hover:text-white leading-snug line-clamp-2">
             {article.title}
           </h3>
 
@@ -102,9 +103,9 @@ function FeaturedLabCard({
         </div>
       </div>
 
-      <div className="px-4 py-2.5 border-t border-zinc-800/80 flex items-center justify-between font-mono-code text-[11px] text-zinc-400">
+      <div className="px-4 sm:px-5 py-3 border-t border-white/[0.06] bg-white/[0.015] flex items-center justify-between font-mono-code text-[11px] text-zinc-400">
         <span className="truncate">{article.author}</span>
-        <span className="inline-flex items-center gap-1 text-zinc-200 group-hover:translate-x-0.5 transition-transform shrink-0">
+        <span className="inline-flex items-center gap-1 text-zinc-200 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all shrink-0">
           Baca Full
           <ArrowUpRight size={12} />
         </span>
@@ -132,62 +133,45 @@ export function LandingPageView({
     return [...withPhotos, ...others].slice(0, 6);
   }, [labArticles]);
 
-  const metrics = [
-    {
-      label: 'Write-Up Unik (0 Duplikat)',
-      value: (manifest?.totalWriteups ?? 22636).toLocaleString('id-ID'),
-      accent: 'text-zinc-100',
-    },
-    {
-      label: 'Full Baca Langsung In-App',
-      value: (manifest?.fullOfflineCount ?? 5000).toLocaleString('id-ID'),
-      accent: 'text-emerald-400',
-    },
-    {
-      label: 'CTF Write-Ups & Solver',
-      value: (manifest?.ctfFullCount ?? 719).toLocaleString('id-ID'),
-      accent: 'text-violet-300',
-    },
-    {
-      label: 'CVE KEV & EPSS Scored',
-      value: (cveBundle?.cves.length ?? 1834).toLocaleString('id-ID'),
-      accent: 'text-rose-300',
-    },
-    {
-      label: 'Program Bounty & Tools',
-      value: `${(bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID')} / ${toolsBundle?.totalTools ?? 69}`,
-      accent: 'text-sky-300',
-    },
-  ];
+  const totalWriteups = manifest?.totalWriteups ?? 24500;
+  const fullOffline = manifest?.fullOfflineCount ?? 9500;
+  const ctfCount = manifest?.ctfFullCount ?? 2200;
+  const cveCount = cveBundle?.cves.length ?? 1834;
+  const bountyCount = bountyDirectory?.totalPrograms ?? 1158;
+  const toolsCount = toolsBundle?.totalTools ?? 3116;
 
   const modules = [
     {
       title: 'Write-Up Vault & PoC',
-      badge: `${(manifest?.totalWriteups ?? 22636).toLocaleString('id-ID')} unik`,
-      desc: 'Ribuan laporan HackerOne, LampungCySec, PentesterLand, Lab Research, dan GitHub — lengkap dengan penjelasan penuh & foto PoC langsung di web.',
+      badge: `${totalWriteups.toLocaleString('id-ID')} unik`,
+      accent: 'text-emerald-300 border-emerald-500/25 bg-emerald-500/10',
+      desc: 'Ribuan laporan HackerOne, LampungCySec, PentesterLand, Lab Research, dan GitHub lengkap dengan penjelasan penuh & foto PoC in-app.',
       icon: BookOpenText,
       action: () => onOpenVaultSource('lampungcysec'),
       cta: 'Buka Vault',
     },
     {
       title: 'CTF Competition Write-Ups',
-      badge: `${(manifest?.ctfFullCount ?? 719).toLocaleString('id-ID')} write-ups`,
-      desc: 'Pembahasan lengkap Web, Pwn, Crypto, Reverse, Forensics & Blockchain dari TCP1P, DownUnderCTF, p4-team, dan perfectblue beserta solver script.',
+      badge: `${ctfCount.toLocaleString('id-ID')} write-ups`,
+      accent: 'text-violet-300 border-violet-500/25 bg-violet-500/10',
+      desc: 'Ribuan pembahasan Web, Pwn, Crypto, Reverse, Forensics & Blockchain dari TCP1P, DownUnderCTF, p4-team, perfectblue, CTFtime, HTB & Balsn.',
       icon: FlagBanner,
       action: () => onOpenVaultSource('ctf'),
       cta: 'Buka CTF',
     },
     {
       title: 'Security & Pentest Tools',
-      badge: `${toolsBundle?.totalTools ?? 69} tools`,
-      desc: 'Arsenal recon, scanner, proxy, fuzzing, exploit, mobile reverse & Web3 lengkap dengan perintah install dan contoh penggunaan CLI.',
+      badge: `${toolsCount.toLocaleString('id-ID')} tools`,
+      accent: 'text-sky-300 border-sky-500/25 bg-sky-500/10',
+      desc: 'Direktori ribuan tools Recon, OSINT, Scanner, Proxy, Fuzzing, Exploit, Malware, Reverse & Web3 dengan perintah install dan contoh CLI.',
       icon: Wrench,
       action: () => onNavigateTab('tools'),
-      cta: 'Buka Tools',
+      cta: 'Jelajahi Tools',
     },
     {
       title: 'Sumber Program Bug Bounty',
-      badge: `${(bountyDirectory?.totalPrograms ?? 1158).toLocaleString('id-ID')} program`,
+      badge: `${bountyCount.toLocaleString('id-ID')} program`,
+      accent: 'text-amber-200 border-amber-500/25 bg-amber-500/10',
       desc: 'Ekstraksi menyeluruh BugBountyDirectory, HackerOne, Bugcrowd, Intigriti & YesWeHack lengkap dengan scope target & reward tier.',
       icon: Target,
       action: onOpenBountySources,
@@ -195,7 +179,8 @@ export function LandingPageView({
     },
     {
       title: 'Advanced CVE Intelligence',
-      badge: `${(cveBundle?.cves.length ?? 1834).toLocaleString('id-ID')} CVEs`,
+      badge: `${cveCount.toLocaleString('id-ID')} CVEs`,
+      accent: 'text-rose-300 border-rose-500/25 bg-rose-500/10',
       desc: 'Database CISA KEV aktif, skor probabilitas eksploitasi FIRST.org EPSS, CVSS, CWE, detection check siap salin, dan referensi PoC.',
       icon: Fire,
       action: () => onNavigateTab('intel'),
@@ -204,6 +189,7 @@ export function LandingPageView({
     {
       title: 'Payloads & Bypass Library',
       badge: `${catalog?.topicCount ?? 64} modul`,
+      accent: 'text-zinc-200 border-white/[0.12] bg-white/[0.06]',
       desc: 'Referensi cepat 1.123 bab payload eksploitasi & 18 kategori WAF/filter bypass dengan contoh nyata dari laporan bug bounty terverifikasi.',
       icon: ShieldWarning,
       action: () => onNavigateTab('payloads'),
@@ -212,142 +198,174 @@ export function LandingPageView({
   ];
 
   return (
-    <div className="pb-20 space-y-16">
-      {/* Editorial Hero Section */}
-      <section className="border-b border-zinc-800/80 bg-[#0B0B0E]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-12 pb-14 lg:pt-16 lg:pb-18 space-y-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-8 space-y-5">
+    <div className="pb-20 space-y-20">
+      {/* Modern Architectural Hero */}
+      <section className="relative border-b border-white/[0.07] bg-dot-grid hero-horizon overflow-hidden">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-14 pb-16 lg:pt-20 lg:pb-20 space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex flex-wrap items-center gap-2 font-mono-code text-[11px]">
-                <span className="rounded border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-emerald-300">
-                  LIVE ARCHIVE · 0 DUPLIKAT
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-emerald-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  ZERO-DUPLICATE RESEARCH ARCHIVE
                 </span>
-                <span className="rounded border border-zinc-800 bg-[#111113] px-2.5 py-0.5 text-zinc-400">
-                  Full In-App Reader + Screenshot PoC
+                <span className="rounded-full border border-white/[0.09] bg-white/[0.03] px-3 py-1 text-zinc-400">
+                  Full In-App Reader + Visual PoCs
                 </span>
               </div>
 
-              <h1 className="font-display text-3xl sm:text-5xl lg:text-[54px] font-semibold tracking-tight text-[#FAFAFA] leading-[1.08]">
-                Pustaka Write-Up, PoC, CTF &amp; Intelijen Bug Bounty Terpadu.
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[58px] font-semibold tracking-tight text-white leading-[1.06]">
+                Pustaka Write-Up,{' '}
+                <span className="bg-gradient-to-r from-zinc-100 via-emerald-200 to-sky-200 bg-clip-text text-transparent">
+                  CTF, Tools &amp; PoC
+                </span>{' '}
+                Keamanan Terpadu.
               </h1>
 
               <p className="text-sm sm:text-base text-zinc-400 max-w-2xl leading-relaxed">
-                Satu portal riset keamanan terstruktur untuk membaca ribuan laporan bug bounty
-                penuh, write-up lomba CTF, database CISA KEV + EPSS, direktori program bug bounty
-                lintas platform, hingga arsenal tools pentest — cepat, bersih, dan terdeduplikasi.
+                Satu workspace riset keamanan siber modern untuk membaca ribuan laporan bug bounty
+                lengkap, ribuan pembahasan lomba CTF, ribuan arsenal security tools, database CISA
+                KEV + EPSS, serta direktori program bounty global tanpa distraksi.
               </p>
 
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={() => onNavigateTab('vault')}
-                  className="inline-flex items-center gap-2 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 px-5 py-2.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 px-5 py-2.5 text-xs sm:text-sm font-semibold shadow-lg shadow-white/5 transition-all cursor-pointer"
                 >
-                  <span>Jelajahi Arsip Write-Up</span>
+                  <span>Jelajahi Write-Ups</span>
                   <ArrowRight size={15} />
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenVaultSource('ctf')}
-                  className="inline-flex items-center gap-2 rounded-md border border-zinc-800 bg-[#111113] hover:bg-zinc-800 text-zinc-200 px-4 py-2.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] text-zinc-100 px-4 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer"
                 >
                   <FlagBanner size={15} weight="light" className="text-violet-300" />
-                  <span>CTF Write-Ups</span>
+                  <span>{ctfCount.toLocaleString('id-ID')} CTF</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigateTab('tools')}
-                  className="inline-flex items-center gap-2 rounded-md border border-zinc-800 bg-[#111113] hover:bg-zinc-800 text-zinc-200 px-4 py-2.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] text-zinc-100 px-4 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer"
                 >
-                  <Wrench size={15} weight="light" className="text-emerald-400" />
-                  <span>Tools</span>
+                  <Wrench size={15} weight="light" className="text-sky-300" />
+                  <span>{toolsCount.toLocaleString('id-ID')} Tools</span>
                 </button>
                 <button
                   type="button"
                   onClick={onOpenBountySources}
-                  className="inline-flex items-center gap-2 rounded-md border border-zinc-800 bg-[#111113] hover:bg-zinc-800 text-zinc-200 px-4 py-2.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] text-zinc-100 px-4 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer"
                 >
-                  <Target size={15} weight="light" className="text-sky-400" />
+                  <Target size={15} weight="light" className="text-amber-300" />
                   <span>Sumber Bounty</span>
                 </button>
               </div>
             </div>
 
-            {/* Right Quick Command Box */}
-            <div className="lg:col-span-4">
-              <div className="rounded-lg border border-zinc-800 bg-[#111113] p-5 space-y-4">
-                <div className="flex items-center justify-between font-mono-code text-[11px] text-zinc-400">
-                  <span>PENCARIAN INSTAN</span>
-                  <kbd className="rounded border border-zinc-700 bg-[#09090B] px-1.5 py-0.5 text-[10px] text-zinc-300">
+            {/* Right Interactive Archive Telemetry Console */}
+            <div className="lg:col-span-5">
+              <div className="modern-panel rounded-xl overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-white/[0.07] bg-white/[0.02] flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+                    <span className="ml-2 font-mono-code text-[11px] text-zinc-400">
+                      hunters-archive — status
+                    </span>
+                  </div>
+                  <kbd className="rounded border border-white/[0.1] bg-[#09090B] px-1.5 py-0.5 font-mono-code text-[10px] text-zinc-400">
                     Ctrl K
                   </kbd>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={onOpenSearch}
-                  className="w-full flex items-center gap-2.5 rounded-md border border-zinc-800 bg-[#09090B] hover:border-zinc-700 px-3.5 py-2.5 text-left text-xs text-zinc-400 transition-colors cursor-pointer"
-                >
-                  <MagnifyingGlass size={15} weight="light" className="text-zinc-500 shrink-0" />
-                  <span className="truncate">
-                    Cari XSS, SSRF, CVE-2026, #639684, TCP1P...
-                  </span>
-                </button>
+                <div className="p-5 space-y-4">
+                  <button
+                    type="button"
+                    onClick={onOpenSearch}
+                    className="w-full flex items-center gap-2.5 rounded-lg border border-white/[0.1] bg-[#09090B] hover:border-emerald-500/40 px-3.5 py-2.5 text-left text-xs text-zinc-400 transition-colors cursor-pointer"
+                  >
+                    <MagnifyingGlass size={15} weight="light" className="text-emerald-400 shrink-0" />
+                    <span className="truncate">
+                      Cari XSS, SSRF, CVE-2026, #639684, Nuclei, TCP1P...
+                    </span>
+                  </button>
 
-                <div className="grid grid-cols-2 gap-2 font-mono-code text-[11px]">
-                  <button
-                    type="button"
-                    onClick={() => onOpenVaultSource('hackerone')}
-                    className="rounded border border-zinc-800 bg-[#09090B] hover:bg-zinc-900 px-3 py-2 text-left text-zinc-300 cursor-pointer"
-                  >
-                    <span className="text-zinc-500 block text-[10px]">HackerOne</span>
-                    <strong className="text-zinc-100">
-                      {(manifest?.localReportWriteupCount ?? 3172).toLocaleString('id-ID')} Full
-                    </strong>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenVaultSource('labs')}
-                    className="rounded border border-zinc-800 bg-[#09090B] hover:bg-zinc-900 px-3 py-2 text-left text-zinc-300 cursor-pointer"
-                  >
-                    <span className="text-zinc-500 block text-[10px]">Lab Research</span>
-                    <strong className="text-zinc-100">
-                      {manifest?.labArticleCount ?? labArticles.length} Deep PoC
-                    </strong>
-                  </button>
+                  <div className="grid grid-cols-2 gap-2.5 font-mono-code">
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab('vault')}
+                      className="rounded-lg border border-white/[0.07] bg-[#09090B]/90 hover:border-white/[0.16] p-3 text-left transition-colors cursor-pointer"
+                    >
+                      <span className="text-[10px] uppercase text-zinc-500 block">Write-Ups Unik</span>
+                      <span className="text-lg font-semibold text-white tabular-nums">
+                        {totalWriteups.toLocaleString('id-ID')}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenVaultSource('hackerone')}
+                      className="rounded-lg border border-white/[0.07] bg-[#09090B]/90 hover:border-emerald-500/35 p-3 text-left transition-colors cursor-pointer"
+                    >
+                      <span className="text-[10px] uppercase text-zinc-500 block">Full In-App</span>
+                      <span className="text-lg font-semibold text-emerald-400 tabular-nums">
+                        {fullOffline.toLocaleString('id-ID')}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenVaultSource('ctf')}
+                      className="rounded-lg border border-white/[0.07] bg-[#09090B]/90 hover:border-violet-500/35 p-3 text-left transition-colors cursor-pointer"
+                    >
+                      <span className="text-[10px] uppercase text-zinc-500 block">CTF Write-Ups</span>
+                      <span className="text-lg font-semibold text-violet-300 tabular-nums">
+                        {ctfCount.toLocaleString('id-ID')}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab('tools')}
+                      className="rounded-lg border border-white/[0.07] bg-[#09090B]/90 hover:border-sky-500/35 p-3 text-left transition-colors cursor-pointer"
+                    >
+                      <span className="text-[10px] uppercase text-zinc-500 block">Security Tools</span>
+                      <span className="text-lg font-semibold text-sky-300 tabular-nums">
+                        {toolsCount.toLocaleString('id-ID')}
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between font-mono-code text-[11px] text-zinc-500">
+                    <span>
+                      CVE KEV: <strong className="text-zinc-200">{cveCount.toLocaleString('id-ID')}</strong>
+                    </span>
+                    <span>
+                      Bounty: <strong className="text-zinc-200">{bountyCount.toLocaleString('id-ID')}</strong>
+                    </span>
+                    <span className="text-emerald-400">0 duplikat</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-
-          {/* Live Telemetry Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            {metrics.map((m) => (
-              <div
-                key={m.label}
-                className="rounded-lg border border-zinc-800/90 bg-[#111113] px-4 py-3.5 space-y-1"
-              >
-                <p className={`font-display text-2xl sm:text-3xl font-semibold tabular-nums ${m.accent}`}>
-                  {m.value}
-                </p>
-                <p className="font-mono-code text-[11px] text-zinc-400">{m.label}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
-      {/* 6-Module Platform Explorer */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 space-y-5">
+      {/* 6-Module Modern Bento Hub */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <p className="font-mono-code text-[11px] uppercase tracking-widest text-zinc-500">
-              EKOSISTEM RISET
+          <div className="space-y-1">
+            <p className="font-mono-code text-[11px] uppercase tracking-widest text-emerald-400/90">
+              MODUL EKOSISTEM
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-zinc-100">
-              Enam Modul Utama dalam Satu Portal
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-white">
+              Semua Sumber Riset dalam Satu Platform
             </h2>
           </div>
+          <p className="text-xs text-zinc-500 font-mono-code">
+            Terindeks · Terdeduplikasi · Siap Eksplorasi
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -358,19 +376,19 @@ export function LandingPageView({
                 key={mod.title}
                 type="button"
                 onClick={mod.action}
-                className="group rounded-lg border border-zinc-800 bg-[#111113] hover:border-zinc-700 p-5 text-left flex flex-col justify-between gap-4 transition-colors cursor-pointer"
+                className="group modern-panel modern-card rounded-xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 cursor-pointer"
               >
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="w-9 h-9 rounded-md border border-zinc-800 bg-[#09090B] flex items-center justify-center text-zinc-200">
-                      <Icon size={18} weight="light" />
+                    <div className={`w-10 h-10 rounded-lg border flex items-center justify-center ${mod.accent}`}>
+                      <Icon size={20} weight="light" />
                     </div>
-                    <span className="rounded border border-zinc-800 bg-[#09090B] px-2 py-0.5 font-mono-code text-[11px] text-zinc-300">
+                    <span className="rounded-full border border-white/[0.09] bg-[#09090B] px-2.5 py-0.5 font-mono-code text-[11px] text-zinc-300">
                       {mod.badge}
                     </span>
                   </div>
                   <div className="space-y-1.5">
-                    <h3 className="font-display text-lg font-semibold text-zinc-100">
+                    <h3 className="font-display text-lg font-semibold text-zinc-100 group-hover:text-white">
                       {mod.title}
                     </h3>
                     <p className="text-xs sm:text-[13px] text-zinc-400 leading-relaxed">
@@ -379,9 +397,9 @@ export function LandingPageView({
                   </div>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 font-mono-code text-xs text-zinc-200 group-hover:text-white">
+                <span className="inline-flex items-center gap-1.5 font-mono-code text-xs text-zinc-300 group-hover:text-white">
                   <span>{mod.cta}</span>
-                  <ArrowUpRight size={13} />
+                  <ArrowUpRight size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </span>
               </button>
             );
@@ -391,20 +409,20 @@ export function LandingPageView({
 
       {/* Featured Visual Write-Ups Showcase */}
       {featuredLabs.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 space-y-5">
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div>
-              <p className="font-mono-code text-[11px] uppercase tracking-widest text-zinc-500">
-                WRITE-UP PILIHAN DENGAN VISUAL &amp; POC
+            <div className="space-y-1">
+              <p className="font-mono-code text-[11px] uppercase tracking-widest text-sky-400/90">
+                VISUAL WRITE-UPS &amp; DEEP POC
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-zinc-100">
-                Riset Deep-Dive Lengkap In-App
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-white">
+                Sorotan Riset Lengkap In-App
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onOpenVaultSource('labs')}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-[#111113] hover:bg-zinc-800 px-3.5 py-2 font-mono-code text-xs text-zinc-200 cursor-pointer self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08] px-3.5 py-2 font-mono-code text-xs text-zinc-200 transition-colors cursor-pointer self-start sm:self-auto"
             >
               <span>Lihat Semua Lab PoC</span>
               <ArrowUpRight size={13} />
@@ -423,23 +441,23 @@ export function LandingPageView({
         </section>
       )}
 
-      {/* Creator Attribution Banner — Naura Ghifari Azhar */}
+      {/* Modern Creator Spotlight — Naura Ghifari Azhar */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="rounded-lg border border-zinc-800 bg-[#111113] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="modern-panel hero-horizon rounded-xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-lg border border-zinc-700 bg-[#09090B] flex items-center justify-center shrink-0 text-zinc-100 font-display font-semibold text-sm">
+            <div className="w-14 h-14 rounded-xl border border-white/[0.14] bg-[#09090B] flex items-center justify-center shrink-0 text-white font-display font-semibold text-base shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
               NGA
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <p className="font-mono-code text-[10px] uppercase tracking-widest text-emerald-400">
-                DIBUAT &amp; DIKURASI OLEH
+                CREATOR &amp; ARCHIVE ARCHITECT
               </p>
-              <h2 className="font-display text-xl sm:text-2xl font-semibold text-zinc-100">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-white">
                 Naura Ghifari Azhar
               </h2>
               <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl leading-relaxed">
-                Pelajari latar belakang, visi arsitektur, dan bagaimana seluruh dataset write-up,
-                CTF, CVE, serta sumber bug bounty ini dirancang agar bebas duplikat dan nyaman dibaca.
+                Mengenal sosok pembuat platform ini, visi arsitektur zero-duplicate, serta stack
+                engineering yang membangun pustaka ribuan write-up, CTF, tools, dan CVE ini.
               </p>
             </div>
           </div>
@@ -447,10 +465,10 @@ export function LandingPageView({
           <button
             type="button"
             onClick={() => onNavigateTab('creator')}
-            className="inline-flex items-center gap-2 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 px-4 py-2.5 text-xs font-semibold cursor-pointer shrink-0 self-start md:self-center"
+            className="inline-flex items-center gap-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer shrink-0 self-start md:self-center"
           >
             <UserCircle size={16} weight="light" />
-            <span>Profil Pembuat Web</span>
+            <span>Halaman Pembuat Web</span>
             <ArrowUpRight size={13} />
           </button>
         </div>

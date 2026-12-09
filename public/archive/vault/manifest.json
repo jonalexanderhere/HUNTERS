@@ -1,13 +1,13 @@
 {
-  "totalWriteups": 23515,
-  "totalVaultRows": 27818,
+  "totalWriteups": 24585,
+  "totalVaultRows": 28888,
   "totalBountyUsd": 16611962.78,
-  "fullOfflineCount": 8446,
+  "fullOfflineCount": 9516,
   "labArticleCount": 233,
   "labPocBlocks": 1196,
   "localReportWriteupCount": 3994,
   "lampungFullCount": 1552,
-  "ctfFullCount": 1197,
+  "ctfFullCount": 2267,
   "payloadPassageCount": 1123,
   "sources": [
     {
@@ -20,9 +20,9 @@
     {
       "id": "ctf",
       "label": "CTF Write-Ups",
-      "count": 1197,
+      "count": 2267,
       "bountyUsd": 0,
-      "description": "1,197 write-up lomba CTF open-source (TCP1P, DownUnderCTF, p4-team, perfectblue) lengkap dengan penjelasan Markdown & solver script."
+      "description": "2,267 write-up lomba CTF open-source (TCP1P, DownUnderCTF, p4-team, perfectblue) lengkap dengan penjelasan Markdown & solver script."
     },
     {
       "id": "labs",
@@ -126,6 +126,10 @@
       "count": 1168
     },
     {
+      "name": "Misc",
+      "count": 847
+    },
+    {
       "name": "IDOR",
       "count": 760
     },
@@ -154,28 +158,32 @@
       "count": 516
     },
     {
-      "name": "Misc",
-      "count": 473
-    },
-    {
       "name": "Open Redirect",
       "count": 449
+    },
+    {
+      "name": "Crypto",
+      "count": 382
+    },
+    {
+      "name": "Web",
+      "count": 332
     },
     {
       "name": "Denial of Service",
       "count": 308
     },
     {
-      "name": "Web",
-      "count": 233
-    },
-    {
-      "name": "Crypto",
-      "count": 212
-    },
-    {
       "name": "Pwn",
-      "count": 135
+      "count": 278
+    },
+    {
+      "name": "Forensics",
+      "count": 196
+    },
+    {
+      "name": "Reverse",
+      "count": 128
     },
     {
       "name": "GraphQL",
@@ -183,15 +191,7 @@
     },
     {
       "name": "AI/LLM",
-      "count": 53
-    },
-    {
-      "name": "Forensics",
-      "count": 41
-    },
-    {
-      "name": "Reverse",
-      "count": 37
+      "count": 84
     },
     {
       "name": "Bug Bounty",
@@ -199,11 +199,11 @@
     },
     {
       "name": "Hardware",
-      "count": 9
+      "count": 11
     },
     {
       "name": "Blockchain",
-      "count": 4
+      "count": 9
     },
     {
       "name": "Injection",
@@ -211,10 +211,10 @@
     }
   ],
   "dedupReport": {
-    "rawRowsBeforeDedup": 27818,
+    "rawRowsBeforeDedup": 28888,
     "internalDuplicatesRemoved": 0,
     "crossSourceOverlaps": 4536,
-    "uniqueVaultTotal": 23282,
+    "uniqueVaultTotal": 24352,
     "perSourceRemoved": {
       "lampungcysec": 0,
       "ctf": 0,
