@@ -358,6 +358,5 @@ def expand_cves(target_new: int = 40) -> int:
 
 
 if __name__ == "__main__":
-    added_reps = expand_disclosed_reports(700)
-    added_cves = expand_cves(40)
-    print(f"Done HexBrain expansion: +{added_reps} reports, +{added_cves} CVEs.")
+    added_reps = expand_disclosed_reports(1000)
+    print(f"Done HexBrain H1 expansion: +{added_reps} reports.")

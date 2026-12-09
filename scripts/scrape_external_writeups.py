@@ -744,6 +744,32 @@ def main():
         )
     )
 
+    # 6b. PortSwigger Research, ProjectDiscovery & Rhino Security Labs RSS Feeds
+    all_articles.extend(
+        parse_xml_feed(
+            "PortSwigger Research",
+            "PortSwigger",
+            "https://portswigger.net/research/rss",
+            "portswigger_research.xml",
+        )
+    )
+    all_articles.extend(
+        parse_xml_feed(
+            "ProjectDiscovery Research",
+            "ProjectDiscovery",
+            "https://blog.projectdiscovery.io/rss/",
+            "projectdiscovery.xml",
+        )
+    )
+    all_articles.extend(
+        parse_xml_feed(
+            "Rhino Security Labs",
+            "Rhino Labs",
+            "https://rhinosecuritylabs.com/feed/",
+            "rhinoseclabs.xml",
+        )
+    )
+
     # 7. PentesterLand Community Bug Bounty Archive (6,421 Write-Ups + Open Researcher Full-Text PoCs)
     print("Fetching PentesterLand 6,421 Bug Bounty Write-Ups Index...")
     pl_raw = fetch_cached("https://pentester.land/writeups.json", "pentesterland.json")

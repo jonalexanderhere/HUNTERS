@@ -700,11 +700,13 @@ def main() -> None:
     blogs_only = "--blogs-only" in sys.argv
     lampung_path = VAULT_DIR / "lampungcysec.json"
     pentester_path = VAULT_DIR / "pentesterland.json"
+    github_path = VAULT_DIR / "github-curated.json"
     hackerone_path = VAULT_DIR / "hackerone.json"
     manifest_path = VAULT_DIR / "manifest.json"
 
     lampung = json.loads(lampung_path.read_text(encoding="utf-8"))
     pentester = json.loads(pentester_path.read_text(encoding="utf-8"))
+    github_rows = json.loads(github_path.read_text(encoding="utf-8"))
     hackerone = json.loads(hackerone_path.read_text(encoding="utf-8"))
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
@@ -713,12 +715,17 @@ def main() -> None:
     else:
         local_h1_count = int(manifest.get("localReportWriteupCount", 0))
 
-    # Pool eligible open blog records from BOTH lampungcysec + pentesterland to reach ~850 full visual writeups!
-    combined_blog_pool = lampung + [r for r in pentester if not r.get("hasLocalWriteup")]
-    lampung_full_blogs = part_b_open_blogs(combined_blog_pool, target_articles=850, max_attempts=1700)
+    # Pool eligible open blog records from lampungcysec + pentesterland + github-curated -> up to 1,900 full visual writeups!
+    combined_blog_pool = (
+        lampung
+        + [r for r in pentester if not r.get("hasLocalWriteup")]
+        + [r for r in github_rows if not r.get("hasLocalWriteup")]
+    )
+    lampung_full_blogs = part_b_open_blogs(combined_blog_pool, target_articles=1900, max_attempts=3400)
 
     lampung_path.write_text(json.dumps(lampung, ensure_ascii=False), encoding="utf-8")
     pentester_path.write_text(json.dumps(pentester, ensure_ascii=False), encoding="utf-8")
+    github_path.write_text(json.dumps(github_rows, ensure_ascii=False), encoding="utf-8")
     if not blogs_only:
         hackerone_path.write_text(json.dumps(hackerone, ensure_ascii=False), encoding="utf-8")
 
