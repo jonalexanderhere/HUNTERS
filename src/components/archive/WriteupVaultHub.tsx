@@ -56,7 +56,7 @@ export function WriteupVaultHub({
   const [onlyBounty, setOnlyBounty] = useState(false);
   const [onlyOffline, setOnlyOffline] = useState(false);
   const [onlyPoc, setOnlyPoc] = useState(false);
-  const [layout, setLayout] = useState<ViewLayout>('table');
+  const [layout, setLayout] = useState<ViewLayout>('cards');
   const [page, setPage] = useState(1);
   const [expandedDetailIds, setExpandedDetailIds] = useState<Set<string>>(new Set());
 

@@ -22,6 +22,7 @@ import type {
 } from '../../types/archive';
 import { BezelCard } from '../ui/BezelCard';
 import { Eyebrow } from '../ui/Eyebrow';
+import { ReaderFontSizeControl, ReadingProgressBar } from './ReaderToolbar';
 import { CopyActionPill, SemanticBlocksRenderer } from './SemanticBlocksRenderer';
 
 interface WriteupReaderViewProps {
@@ -173,8 +174,9 @@ export function WriteupReaderView({
   const isTopicBookmarked = bookmarkedIds.has(`topic:${topic.slug}`);
 
   return (
-    <div className="pt-8 pb-20 mx-auto max-w-7xl px-4 sm:px-6">
-      <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="pt-8 pb-24 mx-auto max-w-7xl px-4 sm:px-6">
+      <ReadingProgressBar />
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
           <button
             type="button"
@@ -193,6 +195,7 @@ export function WriteupReaderView({
         </div>
 
         <div className="flex items-center gap-2">
+          <ReaderFontSizeControl />
           <label htmlFor="topic-switcher" className="sr-only">
             Pindah Modul Write-Up
           </label>

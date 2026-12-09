@@ -1114,10 +1114,8 @@ export default function App() {
   }, [activeLabDetail, labArticles]);
 
   return (
-    <div className="min-h-[100dvh] bg-[#050505] text-[#F4F4F5] flex flex-col relative">
-      {/* Fixed GPU-safe Ambient Obsidian Atmosphere & Physical Film Grain */}
+    <div className="min-h-[100dvh] bg-[#09090B] text-[#F4F4F5] flex flex-col relative">
       <div className="vanguard-atmosphere" aria-hidden="true" />
-      <div className="vanguard-grain" aria-hidden="true" />
 
       <ArchiveNav
         activeTab={route.tab}

@@ -1,18 +1,16 @@
 import { useMemo } from 'react';
 import {
   ArrowLeft,
-  ArrowSquareOut,
-  BookmarkSimple,
   CalendarBlank,
   Clock,
   FlagBanner,
   GitBranch,
-  ListBullets,
   TerminalWindow,
   User,
 } from '@phosphor-icons/react';
 import type { CtfArticleDetail } from '../../types/archive';
 import { MarkdownProseRenderer } from './MarkdownProseRenderer';
+import { ReaderTopBar, ReadingProgressBar } from './ReaderToolbar';
 
 interface CtfArticleReaderViewProps {
   ctfId: string;
@@ -62,111 +60,77 @@ export function CtfArticleReaderView({
 
   if (loading) {
     return (
-      <div className="pt-10 pb-20 mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="rounded-lg border border-zinc-800 bg-[#111113] p-12 text-center">
-          <p className="font-mono-code text-xs uppercase tracking-widest text-zinc-400">
-            Memuat write-up CTF &amp; solver script ({ctfId})...
-          </p>
-        </div>
+      <div className="pt-12 pb-24 mx-auto max-w-3xl px-4 sm:px-6 text-center">
+        <p className="font-mono-code text-xs uppercase tracking-widest text-zinc-500">
+          Memuat write-up CTF ({ctfId})...
+        </p>
       </div>
     );
   }
 
   if (!article) {
     return (
-      <div className="pt-10 pb-20 mx-auto max-w-3xl px-4 sm:px-6">
-        <div className="rounded-lg border border-zinc-800 bg-[#111113] p-10 text-center space-y-4">
-          <p className="font-display text-xl text-zinc-100">
-            Write-up CTF ({ctfId}) tidak ditemukan di bundel lokal.
-          </p>
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-2 rounded-md bg-zinc-100 text-zinc-950 px-4 py-2 text-xs font-medium cursor-pointer"
-          >
-            <ArrowLeft size={14} weight="light" />
-            <span>Kembali ke CTF Write-Ups</span>
-          </button>
-        </div>
+      <div className="pt-12 pb-24 mx-auto max-w-2xl px-4 sm:px-6 text-center space-y-5">
+        <p className="font-display text-2xl text-zinc-100">
+          Write-up CTF ({ctfId}) tidak ditemukan di bundel lokal.
+        </p>
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 rounded-lg bg-zinc-100 text-zinc-950 px-4 py-2 text-xs font-medium cursor-pointer"
+        >
+          <ArrowLeft size={14} weight="light" />
+          <span>Kembali ke CTF Write-Ups</span>
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="pt-8 pb-20 mx-auto max-w-6xl px-4 sm:px-6 space-y-6">
-      {/* Top Utility Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-800">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 px-3 py-1.5 text-zinc-200 transition-colors cursor-pointer"
-          >
-            <ArrowLeft size={13} weight="light" />
-            <span>Kembali ke CTF Write-Ups</span>
-          </button>
-          <span className="font-mono-code text-zinc-600">/</span>
-          <span className="font-mono-code text-zinc-400">{article.team}</span>
-          <span className="font-mono-code text-zinc-600">/</span>
-          <span className="font-mono-code text-zinc-200">{article.category}</span>
-        </div>
+    <div className="pt-8 pb-28 mx-auto max-w-6xl px-4 sm:px-6 space-y-10">
+      <ReadingProgressBar />
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onToggleBookmark}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
-              isBookmarked
-                ? 'border-rose-500/40 bg-rose-500/15 text-rose-200'
-                : 'border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 text-zinc-200'
-            }`}
-          >
-            <BookmarkSimple size={14} weight={isBookmarked ? 'fill' : 'light'} />
-            <span>{isBookmarked ? 'Tersimpan' : 'Simpan'}</span>
-          </button>
+      <ReaderTopBar
+        backLabel="CTF Write-Ups"
+        breadcrumb={`${article.team} / ${article.category}`}
+        isBookmarked={isBookmarked}
+        onBack={onBack}
+        onToggleBookmark={onToggleBookmark}
+        sourceUrl={article.url}
+        sourceLabel="Repo GitHub"
+      />
 
-          {article.url && (
-            <a
-              href={article.url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200 transition-colors"
-            >
-              <span>Repo GitHub</span>
-              <ArrowSquareOut size={13} weight="light" />
-            </a>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Main Editorial Reading Column */}
-        <article className="lg:col-span-8 xl:col-span-9 min-w-0 space-y-6">
-          <header className="space-y-4 pb-6 border-b border-zinc-800">
-            <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px]">
-              <span className="inline-flex items-center gap-1 rounded border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-violet-300">
-                <FlagBanner size={12} weight="light" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <article className="lg:col-span-8 xl:col-span-9 min-w-0 max-w-[70ch] space-y-8">
+          <header className="space-y-5 pb-8 border-b border-white/[0.07]">
+            <div className="flex flex-wrap items-center gap-2 font-mono-code text-xs text-zinc-400">
+              <span className="inline-flex items-center gap-1 text-violet-300">
+                <FlagBanner size={13} weight="light" />
                 {article.category}
               </span>
               {article.ctfEvent && (
-                <span className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-zinc-200">
-                  {article.ctfEvent}
-                </span>
+                <>
+                  <span className="text-zinc-700">·</span>
+                  <span>{article.ctfEvent}</span>
+                </>
               )}
               {article.codeCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">
-                  <TerminalWindow size={12} weight="light" />
-                  {article.codeCount} Solver / Exploit
-                </span>
+                <>
+                  <span className="text-zinc-700">·</span>
+                  <span className="inline-flex items-center gap-1 text-emerald-300">
+                    <TerminalWindow size={13} weight="light" />
+                    {article.codeCount} Solver
+                  </span>
+                </>
               )}
             </div>
 
-            <h1 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight text-[#FAFAFA] leading-tight">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-medium tracking-[-0.025em] text-white leading-[1.15]">
               {article.title}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-5 font-mono-code text-xs text-zinc-400">
-              <span className="inline-flex items-center gap-1.5 text-zinc-300">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono-code text-xs text-zinc-400">
+              <span className="inline-flex items-center gap-1.5 text-zinc-200">
                 <User size={13} weight="light" />
                 {article.author || article.team}
               </span>
@@ -178,67 +142,50 @@ export function CtfArticleReaderView({
               )}
               <span className="inline-flex items-center gap-1.5">
                 <Clock size={13} weight="light" />
-                {article.readingMinutes} menit baca
+                {article.readingMinutes} mnt baca
               </span>
             </div>
           </header>
 
-          <div id="ctf-prose-root" className="max-w-[74ch]">
+          <div id="ctf-prose-root">
             <MarkdownProseRenderer markdown={article.markdown} onNotify={onNotify} />
           </div>
         </article>
 
-        {/* Right Sticky Metadata & Outline Sidebar */}
-        <aside className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20 space-y-5">
-          <div className="rounded-lg border border-zinc-800 bg-[#111113] p-4 space-y-3">
-            <p className="font-mono-code text-[11px] uppercase tracking-wider text-zinc-400 border-b border-zinc-800 pb-2">
-              CTF Challenge Info
+        {/* Minimal Unobtrusive Right Metadata & Outline */}
+        <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-24 space-y-8 pl-6 border-l border-white/[0.06]">
+          <div className="space-y-3">
+            <p className="font-mono-code text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+              Info Challenge
             </p>
             <dl className="space-y-2.5 text-xs">
-              <div className="space-y-0.5">
-                <dt className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-500">
-                  Kompetisi
-                </dt>
-                <dd className="font-mono-code text-xs text-zinc-200 break-words">
-                  {article.ctfEvent}
-                </dd>
+              <div>
+                <dt className="font-mono-code text-[10px] text-zinc-500">Kompetisi</dt>
+                <dd className="text-zinc-200 mt-0.5 break-words">{article.ctfEvent}</dd>
               </div>
-              <div className="space-y-0.5">
-                <dt className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-500">
-                  Tim / Penulis
-                </dt>
-                <dd className="font-mono-code text-xs text-zinc-200 break-words">
+              <div>
+                <dt className="font-mono-code text-[10px] text-zinc-500">Tim / Penulis</dt>
+                <dd className="text-zinc-300 mt-0.5 break-words">
                   {article.team}
                   {article.author && article.author !== article.team ? ` (${article.author})` : ''}
                 </dd>
               </div>
-              <div className="space-y-0.5">
-                <dt className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-500">
-                  Repositori
-                </dt>
-                <dd className="inline-flex items-center gap-1 font-mono-code text-[11px] text-zinc-300 break-all">
-                  <GitBranch size={12} weight="light" className="shrink-0" />
+              <div>
+                <dt className="font-mono-code text-[10px] text-zinc-500">Repositori</dt>
+                <dd className="inline-flex items-center gap-1 font-mono-code text-[11px] text-zinc-400 mt-0.5 break-all">
+                  <GitBranch size={11} weight="light" className="shrink-0" />
                   <span>{article.repo}</span>
-                </dd>
-              </div>
-              <div className="space-y-0.5">
-                <dt className="font-mono-code text-[10px] uppercase tracking-wider text-zinc-500">
-                  Path Write-Up
-                </dt>
-                <dd className="font-mono-code text-[11px] text-zinc-400 break-all">
-                  {article.path}
                 </dd>
               </div>
             </dl>
           </div>
 
           {outline.length > 0 && (
-            <div className="rounded-lg border border-zinc-800 bg-[#111113] p-4 space-y-2.5">
-              <p className="font-mono-code text-[11px] uppercase tracking-wider text-zinc-400 border-b border-zinc-800 pb-2 flex items-center gap-1.5">
-                <ListBullets size={13} weight="light" />
-                Outline ({outline.length})
+            <div className="space-y-3">
+              <p className="font-mono-code text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+                Daftar Isi
               </p>
-              <nav className="max-h-[55vh] overflow-y-auto space-y-0.5 pr-1">
+              <nav className="max-h-[54vh] overflow-y-auto space-y-1 pr-1">
                 {outline.map((item) => (
                   <button
                     key={`${item.domIdx}-${item.text}`}
@@ -250,11 +197,11 @@ export function CtfArticleReaderView({
                         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       }
                     }}
-                    className={`w-full text-left rounded px-2 py-1.5 text-xs text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70 transition-colors cursor-pointer ${
-                      item.level >= 3 ? 'pl-4 text-[11px]' : 'font-medium'
+                    className={`w-full text-left py-1 text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer ${
+                      item.level >= 3 ? 'pl-3 text-[11px]' : ''
                     }`}
                   >
-                    <span className="line-clamp-2">{item.text}</span>
+                    <span className="line-clamp-2 leading-relaxed">{item.text}</span>
                   </button>
                 ))}
               </nav>

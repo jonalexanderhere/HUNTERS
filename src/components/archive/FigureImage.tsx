@@ -26,7 +26,7 @@ export function FigureImage({ src, alt = '', caption = '' }: FigureImageProps) {
 
   return (
     <>
-      <figure className="my-5 rounded-lg border border-zinc-800 bg-[#0C0C0E] overflow-hidden group">
+      <figure className="my-7 rounded-xl border border-white/[0.08] bg-[#0D0D11] overflow-hidden group">
         <button
           type="button"
           onClick={() => setZoomed(true)}
@@ -39,15 +39,15 @@ export function FigureImage({ src, alt = '', caption = '' }: FigureImageProps) {
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
-            className="w-full max-h-[520px] object-contain bg-[#060608] transition-opacity duration-200 group-hover:opacity-95"
+            className="w-full max-h-[540px] object-contain bg-[#060608] transition-opacity duration-200 group-hover:opacity-95"
           />
-          <span className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-md border border-zinc-700/80 bg-zinc-950/85 px-2 py-1 font-mono-code text-[10px] text-zinc-200 opacity-0 group-hover:opacity-100 transition-opacity">
+          <span className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1 rounded-lg border border-white/[0.14] bg-[#09090B]/85 px-2.5 py-1 font-mono-code text-[10px] text-zinc-200 opacity-0 group-hover:opacity-100 transition-opacity">
             <MagnifyingGlassPlus size={12} weight="light" />
             <span>Perbesar</span>
           </span>
         </button>
         {displayCaption && (
-          <figcaption className="px-3.5 py-2 border-t border-zinc-800/80 font-mono-code text-[11px] text-zinc-400 leading-relaxed">
+          <figcaption className="px-4 py-2.5 border-t border-white/[0.06] text-xs text-zinc-400 leading-relaxed">
             {displayCaption}
           </figcaption>
         )}
@@ -59,7 +59,7 @@ export function FigureImage({ src, alt = '', caption = '' }: FigureImageProps) {
           aria-modal="true"
           aria-label="Pratinjau Gambar Write-Up"
           onClick={() => setZoomed(false)}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/92 backdrop-blur-sm p-4 sm:p-8"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050505]/94 backdrop-blur-md p-4 sm:p-8"
         >
           <div
             className="w-full max-w-6xl flex items-center justify-between gap-3 pb-3"
@@ -73,17 +73,17 @@ export function FigureImage({ src, alt = '', caption = '' }: FigureImageProps) {
                 href={src}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 font-mono-code text-[11px] text-zinc-200"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#101014] hover:bg-[#17171D] px-3 py-1.5 font-mono-code text-[11px] text-zinc-200"
               >
                 <span>Buka Asli</span>
-                <ArrowSquareOut size={12} />
+                <ArrowSquareOut size={12} weight="light" />
               </a>
               <button
                 type="button"
                 onClick={() => setZoomed(false)}
-                className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1.5 font-mono-code text-[11px] text-zinc-200 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-white/[0.12] bg-[#101014] hover:bg-[#17171D] px-2.5 py-1.5 font-mono-code text-[11px] text-zinc-200 cursor-pointer"
               >
-                <X size={13} />
+                <X size={13} weight="light" />
                 <span>ESC</span>
               </button>
             </div>
@@ -94,7 +94,7 @@ export function FigureImage({ src, alt = '', caption = '' }: FigureImageProps) {
             alt={alt || 'Write-up screenshot fullscreen'}
             referrerPolicy="no-referrer"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[82vh] max-w-full object-contain rounded-lg border border-zinc-800 bg-[#060608] shadow-2xl"
+            className="max-h-[82vh] max-w-full object-contain rounded-xl border border-white/[0.1] bg-[#060608]"
           />
         </div>
       )}

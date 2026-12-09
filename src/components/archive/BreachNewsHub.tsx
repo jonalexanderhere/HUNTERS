@@ -19,6 +19,7 @@ import {
 } from '@phosphor-icons/react';
 import type { BreachNewsBundle, BreachNewsImage, BreachNewsItem } from '../../types/archive';
 import { BezelCard, EyebrowPill, IslandButton, Reveal } from '../ui/VanguardPrimitives';
+import { ReaderTopBar, ReadingProgressBar } from './ReaderToolbar';
 
 interface BreachNewsHubProps {
   bundle: BreachNewsBundle | null;
@@ -629,259 +630,227 @@ export function BreachNewsHub({ bundle, loading, onNotify }: BreachNewsHubProps)
 
     return (
       <section className="min-h-[100dvh] pb-28">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-8 sm:pt-12 space-y-10">
-          {/* Top Reader Navigation Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <IslandButton
-              variant="secondary"
-              onClick={() => {
-                setActiveArticle(null);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              icon={<ArrowLeft size={14} weight="light" />}
-            >
-              Kembali ke Live Breach Feed
-            </IslandButton>
+        <ReadingProgressBar />
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 pt-8 space-y-10">
+          {/* Consistent Minimal Reader Top Bar with A- / A / A+ */}
+          <ReaderTopBar
+            backLabel="Live News"
+            breadcrumb={`${activeArticle.source} · ${activeArticle.readMinutes ?? 3} mnt baca`}
+            onBack={() => {
+              setActiveArticle(null);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            sourceUrl={activeArticle.url}
+            sourceLabel="Sumber Asli"
+          />
 
-            <div className="flex items-center gap-2 font-mono-code text-[11px] text-zinc-400">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] ring-1 ring-white/[0.09] px-3 py-1.5">
-                <Clock size={12} weight="light" className="text-emerald-400" />
-                <span>{activeArticle.readMinutes ?? 3} mnt baca</span>
-              </span>
-              <a
-                href={activeArticle.url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.1] ring-1 ring-white/[0.09] px-3.5 py-1.5 text-zinc-200 transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
-              >
-                <span>Sumber Asli</span>
-                <ArrowSquareOut size={12} weight="light" />
-              </a>
-            </div>
-          </div>
-
-          {/* Editorial Headline & Metadata */}
-          <Reveal>
-            <header className="space-y-6">
-              <div className="flex flex-wrap items-center gap-2">
-                <EyebrowPill tone={activeArticle.region === 'indonesia' ? 'rose' : 'sky'} pulse>
-                  {activeArticle.region === 'indonesia' ? 'Indonesia Cyber Desk' : 'Global Cyber Intel'}
-                </EyebrowPill>
-                <EyebrowPill tone="neutral">{activeArticle.source}</EyebrowPill>
+          {/* Clean Centered Magazine Article */}
+          <article className="mx-auto max-w-[70ch] space-y-8">
+            <header className="space-y-5 pb-7 border-b border-white/[0.07]">
+              <div className="flex flex-wrap items-center gap-2 font-mono-code text-xs">
+                <span className={activeArticle.region === 'indonesia' ? 'text-rose-300' : 'text-sky-300'}>
+                  {activeArticle.region === 'indonesia' ? 'Indonesia' : 'Global'}
+                </span>
+                <span className="text-zinc-700">·</span>
+                <span className="text-zinc-300">{activeArticle.source}</span>
                 {activeArticle.group && (
-                  <EyebrowPill tone="amber">{activeArticle.group}</EyebrowPill>
+                  <>
+                    <span className="text-zinc-700">·</span>
+                    <span className="text-amber-300">{activeArticle.group}</span>
+                  </>
                 )}
               </div>
 
-              <h1 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-white leading-[1.08]">
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-medium tracking-[-0.025em] text-white leading-[1.15]">
                 {activeArticle.title}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 font-mono-code text-xs text-zinc-400">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono-code text-xs text-zinc-400">
                 <span>
                   Oleh <strong className="text-zinc-200 font-medium">{activeArticle.author || activeArticle.source}</strong>
                 </span>
                 <span className="text-zinc-700">·</span>
                 <span>{formatDateBadge(activeArticle.publishedAt)}</span>
-                {activeArticle.sector && (
-                  <>
-                    <span className="text-zinc-700">·</span>
-                    <span>Sektor: {activeArticle.sector}</span>
-                  </>
-                )}
+                <span className="text-zinc-700">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock size={12} weight="light" />
+                  {activeArticle.readMinutes ?? 3} mnt baca
+                </span>
               </div>
             </header>
-          </Reveal>
 
-          {/* Double-Bezel High-Resolution Hero Photo */}
-          {heroPhoto && (
-            <Reveal delayMs={60}>
-              <BezelCard size="lg">
-                <figure className="overflow-hidden rounded-[calc(2rem-0.375rem)] bg-[#07070A]">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setLightboxImg({ src: heroPhoto, alt: activeArticle.title })
-                    }
-                    className="group relative block w-full overflow-hidden cursor-zoom-in"
-                  >
-                    <img
-                      src={heroPhoto}
-                      alt={activeArticle.title}
-                      referrerPolicy="no-referrer"
-                      className="w-full max-h-[520px] object-cover transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.02]"
-                    />
-                    <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-[#050505]/80 ring-1 ring-white/15 px-3 py-1 font-mono-code text-[10px] text-zinc-200">
-                      <ImageIcon size={12} weight="light" />
-                      Perbesar Foto
-                    </span>
-                  </button>
-                  <figcaption className="px-6 py-3.5 border-t border-white/[0.06] font-mono-code text-[11px] text-zinc-400 flex items-center justify-between gap-4">
-                    <span className="truncate">{activeArticle.title}</span>
-                    <span className="shrink-0 text-zinc-500">{activeArticle.source}</span>
-                  </figcaption>
-                </figure>
-              </BezelCard>
-            </Reveal>
-          )}
+            {heroPhoto && (
+              <figure className="rounded-xl border border-white/[0.08] bg-[#0D0D11] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setLightboxImg({ src: heroPhoto, alt: activeArticle.title })}
+                  className="group relative block w-full overflow-hidden cursor-zoom-in"
+                >
+                  <img
+                    src={heroPhoto}
+                    alt={activeArticle.title}
+                    referrerPolicy="no-referrer"
+                    className="w-full max-h-[480px] object-cover"
+                  />
+                  <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-[#09090B]/85 border border-white/[0.14] px-2.5 py-1 font-mono-code text-[10px] text-zinc-200">
+                    <ImageIcon size={12} weight="light" />
+                    Perbesar
+                  </span>
+                </button>
+                <figcaption className="px-4 py-2.5 border-t border-white/[0.06] text-xs text-zinc-400 flex items-center justify-between gap-4">
+                  <span className="truncate">{activeArticle.title}</span>
+                  <span className="shrink-0 text-zinc-500">{activeArticle.source}</span>
+                </figcaption>
+              </figure>
+            )}
 
-          {/* Full In-App Article Body */}
-          <Reveal delayMs={100}>
-            <BezelCard size="lg" innerClassName="p-6 sm:p-10 lg:p-14">
-              <article className="mx-auto max-w-[68ch] space-y-6">
-                {activeArticle.summary && (
-                  <p className="text-base sm:text-lg text-zinc-200 font-medium leading-[1.75] border-l-2 border-emerald-400/60 pl-5">
-                    {activeArticle.summary}
-                  </p>
-                )}
+            {activeArticle.summary && (
+              <p className="reader-prose text-zinc-200 font-medium border-l-2 border-emerald-400/50 pl-5">
+                {activeArticle.summary}
+              </p>
+            )}
 
-                {isHydrating && (
-                  <div className="flex items-center gap-3 rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.08] px-5 py-4 font-mono-code text-xs text-emerald-300">
-                    <ArrowsClockwise size={15} weight="light" className="animate-spin" />
-                    <span>Mengambil isi berita lengkap secara realtime langsung ke pembaca...</span>
-                  </div>
-                )}
-
-                {paragraphs.length > 0 ? (
-                  <div className="space-y-5 pt-2">
-                    {paragraphs.map((block, idx) => {
-                      if (block.startsWith('## ')) {
-                        return (
-                          <h2
-                            key={idx}
-                            className="font-display text-xl sm:text-2xl font-medium tracking-[-0.02em] text-white pt-5"
-                          >
-                            {block.slice(3)}
-                          </h2>
-                        );
-                      }
-                      if (block.startsWith('> ')) {
-                        return (
-                          <blockquote
-                            key={idx}
-                            className="rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.08] px-5 py-4 text-sm sm:text-[15px] italic text-zinc-300 leading-[1.8]"
-                          >
-                            {block.slice(2)}
-                          </blockquote>
-                        );
-                      }
-                      if (block.startsWith('```')) {
-                        const code = block.replace(/^```\w*\n?/, '').replace(/\n?```$/, '');
-                        return (
-                          <pre
-                            key={idx}
-                            className="rounded-2xl bg-[#050507] ring-1 ring-white/[0.08] p-4 overflow-x-auto font-mono-code text-xs text-emerald-300 leading-relaxed"
-                          >
-                            <code>{code}</code>
-                          </pre>
-                        );
-                      }
-                      return (
-                        <p
-                          key={idx}
-                          className="text-[15px] sm:text-base text-zinc-300 leading-[1.85]"
-                        >
-                          {block}
-                        </p>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  !isHydrating && (
-                    <div className="rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.08] p-6 space-y-3">
-                      <p className="text-sm text-zinc-300 leading-relaxed">
-                        Publisher ini membatasi ekstraksi teks penuh dari sisi klien. Ringkasan utama
-                        ditampilkan di atas, dan Anda dapat membuka halaman asli secara langsung.
-                      </p>
-                      <IslandButton href={activeArticle.url} variant="secondary">
-                        Buka Artikel di {activeArticle.source}
-                      </IslandButton>
-                    </div>
-                  )
-                )}
-
-                {/* Inline Additional Photos from the Article */}
-                {extraPhotos.length > 0 && (
-                  <div className="pt-8 space-y-4">
-                    <EyebrowPill tone="neutral">Dokumentasi &amp; Gambar Artikel ({extraPhotos.length})</EyebrowPill>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {extraPhotos.map((img, i) => (
-                        <button
-                          key={img.src + i}
-                          type="button"
-                          onClick={() => setLightboxImg(img)}
-                          className="group bezel-shell-md text-left cursor-zoom-in"
-                        >
-                          <div className="bezel-core-md overflow-hidden">
-                            <img
-                              src={img.src}
-                              alt={img.alt || activeArticle.title}
-                              loading="lazy"
-                              referrerPolicy="no-referrer"
-                              className="w-full h-44 object-cover transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.03]"
-                            />
-                            {img.alt && (
-                              <p className="px-3.5 py-2 font-mono-code text-[10px] text-zinc-400 truncate">
-                                {img.alt}
-                              </p>
-                            )}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Tags Footer */}
-                <div className="pt-8 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {activeArticle.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full bg-white/[0.04] ring-1 ring-white/[0.09] px-3 py-1 font-mono-code text-[10px] text-zinc-300"
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                  <IslandButton href={activeArticle.url} variant="secondary">
-                    Kunjungi Sumber Asli
-                  </IslandButton>
-                </div>
-              </article>
-            </BezelCard>
-          </Reveal>
-
-          {/* Related Stories (Keep reading directly inside HUNTERS) */}
-          {relatedStories.length > 0 && (
-            <div className="space-y-6 pt-4">
-              <div className="flex items-center justify-between">
-                <EyebrowPill tone="emerald">Berita Terkait — Baca Langsung di Web</EyebrowPill>
+            {isHydrating && (
+              <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#101014] px-4 py-3.5 font-mono-code text-xs text-emerald-300">
+                <ArrowsClockwise size={14} weight="light" className="animate-spin" />
+                <span>Mengambil isi berita lengkap secara realtime...</span>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            )}
+
+            {paragraphs.length > 0 ? (
+              <div className="space-y-5">
+                {paragraphs.map((block, idx) => {
+                  if (block.startsWith('## ')) {
+                    return (
+                      <h2
+                        key={idx}
+                        className="font-display text-xl sm:text-2xl font-medium tracking-[-0.02em] text-white pt-6 pb-2 border-b border-white/[0.07]"
+                      >
+                        {block.slice(3)}
+                      </h2>
+                    );
+                  }
+                  if (block.startsWith('> ')) {
+                    return (
+                      <blockquote
+                        key={idx}
+                        className="rounded-r-xl border-l-2 border-emerald-400/50 bg-white/[0.025] px-5 py-3.5 reader-prose italic text-zinc-300"
+                      >
+                        {block.slice(2)}
+                      </blockquote>
+                    );
+                  }
+                  if (block.startsWith('```')) {
+                    const code = block.replace(/^```\w*\n?/, '').replace(/\n?```$/, '');
+                    return (
+                      <pre
+                        key={idx}
+                        className="rounded-xl border border-white/[0.08] bg-[#0D0D11] p-4 overflow-x-auto font-mono-code text-[13px] text-emerald-300 leading-relaxed"
+                      >
+                        <code>{code}</code>
+                      </pre>
+                    );
+                  }
+                  return (
+                    <p key={idx} className="reader-prose">
+                      {block}
+                    </p>
+                  );
+                })}
+              </div>
+            ) : (
+              !isHydrating && (
+                <div className="rounded-xl border border-white/[0.08] bg-[#101014] p-6 space-y-3">
+                  <p className="text-sm text-zinc-300 leading-relaxed">
+                    Publisher ini membatasi ekstraksi teks penuh dari sisi klien. Ringkasan utama
+                    ditampilkan di atas, dan Anda dapat membuka halaman asli secara langsung.
+                  </p>
+                  <a
+                    href={activeArticle.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] px-3.5 py-2 text-xs text-zinc-100"
+                  >
+                    <span>Buka di {activeArticle.source}</span>
+                    <ArrowSquareOut size={13} weight="light" />
+                  </a>
+                </div>
+              )
+            )}
+
+            {extraPhotos.length > 0 && (
+              <div className="pt-6 space-y-4">
+                <p className="font-mono-code text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+                  Foto Artikel ({extraPhotos.length})
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {extraPhotos.map((img, i) => (
+                    <button
+                      key={img.src + i}
+                      type="button"
+                      onClick={() => setLightboxImg(img)}
+                      className="rounded-xl border border-white/[0.08] bg-[#101014] overflow-hidden text-left cursor-zoom-in"
+                    >
+                      <img
+                        src={img.src}
+                        alt={img.alt || activeArticle.title}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-44 object-cover"
+                      />
+                      {img.alt && (
+                        <p className="px-3 py-2 text-[11px] text-zinc-400 truncate">{img.alt}</p>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="pt-8 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {activeArticle.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-md bg-white/[0.04] px-2.5 py-1 font-mono-code text-[11px] text-zinc-400"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+              <a
+                href={activeArticle.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white"
+              >
+                <span>Kunjungi Sumber Asli</span>
+                <ArrowSquareOut size={13} weight="light" />
+              </a>
+            </div>
+          </article>
+
+          {relatedStories.length > 0 && (
+            <div className="mx-auto max-w-[70ch] pt-8 border-t border-white/[0.07] space-y-5">
+              <p className="font-mono-code text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+                Berita Terkait
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {relatedStories.map((rel) => (
                   <button
                     key={rel.id}
                     type="button"
                     onClick={() => openArticleInApp(rel)}
-                    className="group bezel-shell-md text-left cursor-pointer transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1"
+                    className="rounded-xl border border-white/[0.075] bg-[#101014] hover:border-white/[0.16] overflow-hidden text-left cursor-pointer transition-colors"
                   >
-                    <div className="bezel-core-md h-full overflow-hidden flex flex-col justify-between">
-                      <div>
-                        <NewsCoverFrame item={rel} heightClass="h-36" />
-                        <div className="p-4 space-y-2">
-                          <span className="font-mono-code text-[10px] text-zinc-500">
-                            {rel.source} · {formatRelativeTime(rel.publishedAt)}
-                          </span>
-                          <h3 className="font-display text-sm font-medium text-zinc-100 group-hover:text-white line-clamp-2 leading-snug">
-                            {rel.title}
-                          </h3>
-                        </div>
-                      </div>
-                      <div className="px-4 pb-4 font-mono-code text-[11px] text-emerald-300 inline-flex items-center gap-1">
-                        <span>Baca Penuh</span>
-                        <ArrowUpRight size={12} weight="light" />
-                      </div>
+                    <NewsCoverFrame item={rel} heightClass="h-28" />
+                    <div className="p-3.5 space-y-1.5">
+                      <span className="font-mono-code text-[10px] text-zinc-500 block">
+                        {rel.source}
+                      </span>
+                      <h3 className="font-display text-sm font-medium text-zinc-100 line-clamp-2 leading-snug">
+                        {rel.title}
+                      </h3>
                     </div>
                   </button>
                 ))}
@@ -890,16 +859,15 @@ export function BreachNewsHub({ bundle, loading, onNotify }: BreachNewsHubProps)
           )}
         </div>
 
-        {/* High-End Image Lightbox */}
         {lightboxImg && (
           <div
             onClick={() => setLightboxImg(null)}
-            className="fixed inset-0 z-50 bg-[#050505]/92 backdrop-blur-2xl flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 bg-[#050505]/94 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
           >
             <button
               type="button"
               onClick={() => setLightboxImg(null)}
-              className="fixed top-6 right-6 w-11 h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.15] ring-1 ring-white/15 flex items-center justify-center text-white cursor-pointer"
+              className="fixed top-6 right-6 w-10 h-10 rounded-lg bg-[#101014] border border-white/[0.12] flex items-center justify-center text-white cursor-pointer"
               aria-label="Tutup lightbox"
             >
               <X size={18} weight="light" />
@@ -912,10 +880,10 @@ export function BreachNewsHub({ bundle, loading, onNotify }: BreachNewsHubProps)
                 src={lightboxImg.src}
                 alt={lightboxImg.alt || 'Preview'}
                 referrerPolicy="no-referrer"
-                className="max-h-[78dvh] w-auto rounded-2xl ring-1 ring-white/15 object-contain"
+                className="max-h-[78dvh] w-auto rounded-xl border border-white/[0.1] object-contain"
               />
               {lightboxImg.alt && (
-                <figcaption className="font-mono-code text-xs text-zinc-300 text-center max-w-2xl">
+                <figcaption className="text-xs text-zinc-300 text-center max-w-2xl">
                   {lightboxImg.alt}
                 </figcaption>
               )}

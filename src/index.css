@@ -7,16 +7,33 @@
 }
 
 :root {
-  --ease-vanguard: cubic-bezier(0.32, 0.72, 0, 1);
-  --surface-oled: #050505;
-  --surface-core: #0B0B0F;
-  --surface-elevated: #111116;
+  --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
+  --surface-bg: #09090B;
+  --surface-card: #101014;
+  --surface-elevated: #15151A;
+  --reader-size: 16.5px;
+  --reader-leading: 1.85;
+}
+
+html[data-reader-scale="sm"] {
+  --reader-size: 15px;
+  --reader-leading: 1.78;
+}
+
+html[data-reader-scale="md"] {
+  --reader-size: 16.5px;
+  --reader-leading: 1.85;
+}
+
+html[data-reader-scale="lg"] {
+  --reader-size: 18.5px;
+  --reader-leading: 1.9;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--surface-oled);
+    background-color: var(--surface-bg);
     color: #F4F4F5;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -24,15 +41,15 @@
   }
 
   body {
-    background-color: var(--surface-oled);
+    background-color: var(--surface-bg);
     color: #F4F4F5;
     overflow-x: hidden;
     min-height: 100dvh;
   }
 
   ::selection {
-    background: rgba(16, 185, 129, 0.28);
-    color: #FAFAFA;
+    background: rgba(16, 185, 129, 0.25);
+    color: #FFFFFF;
   }
 
   ::-webkit-scrollbar {
@@ -41,7 +58,7 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #050505;
+    background: #09090B;
   }
 
   ::-webkit-scrollbar-thumb {
@@ -67,96 +84,62 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Fixed Ambient Ethereal Obsidian Backdrop (GPU-safe, non-scrolling) */
+/* Comfortable long-form reading typography across all WU, CTF, Lab, Report & News readers */
+.reader-prose {
+  font-size: var(--reader-size);
+  line-height: var(--reader-leading);
+  color: #D8D8DE;
+  letter-spacing: -0.005em;
+}
+
+/* Subtle calm ambient top wash (minimalist, zero visual noise) */
 .vanguard-atmosphere {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background-image:
-    radial-gradient(ellipse 68% 44% at 18% -10%, rgba(16, 185, 129, 0.085), transparent 62%),
-    radial-gradient(ellipse 56% 40% at 86% 6%, rgba(56, 189, 248, 0.06), transparent 64%),
-    radial-gradient(ellipse 50% 42% at 50% 108%, rgba(244, 63, 94, 0.05), transparent 66%);
+  background-image: radial-gradient(ellipse 70% 35% at 50% -12%, rgba(255, 255, 255, 0.032), transparent 70%);
 }
 
-/* Fixed Ultra-Subtle Physical Film Grain (Section 6 Guardrail: fixed + pointer-events-none) */
-.vanguard-grain {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 50;
-  opacity: 0.026;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 180px 180px;
-}
-
-/* Vanguard Double-Bezel (Doppelrand) Machined Enclosures */
-.bezel-shell {
-  background: rgba(255, 255, 255, 0.028);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.075);
-  border-radius: 2rem;
-  padding: 0.375rem;
-}
-
-.bezel-core {
-  background: linear-gradient(180deg, rgba(16, 16, 21, 0.96) 0%, rgba(10, 10, 13, 0.98) 100%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.11);
-  border-radius: calc(2rem - 0.375rem);
-}
-
+/* Clean, simple single-layer surfaces (no heavy nested double-bezel clutter) */
+.bezel-shell,
 .bezel-shell-md {
-  background: rgba(255, 255, 255, 0.026);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-  border-radius: 1.5rem;
-  padding: 0.325rem;
+  background: transparent;
+  padding: 0;
+  border-radius: 1rem;
 }
 
+.bezel-core,
 .bezel-core-md {
-  background: linear-gradient(180deg, rgba(15, 15, 20, 0.96) 0%, rgba(9, 9, 12, 0.98) 100%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
-  border-radius: calc(1.5rem - 0.325rem);
+  background: var(--surface-card);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 1rem;
 }
 
-/* Refined global surface tokens for secondary hubs */
 .bg-dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-image: none;
 }
 
 .hero-horizon {
-  background-image:
-    radial-gradient(ellipse 72% 48% at 50% -18%, rgba(16, 185, 129, 0.095), rgba(56, 189, 248, 0.035) 52%, transparent 78%);
+  background-image: none;
 }
 
 .modern-panel {
-  background: linear-gradient(180deg, rgba(16, 16, 21, 0.94) 0%, rgba(10, 10, 13, 0.98) 100%);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.075),
-    inset 0 1px 1px rgba(255, 255, 255, 0.09);
+  background: var(--surface-card);
+  border: 1px solid rgba(255, 255, 255, 0.075);
 }
 
 .modern-card {
-  transition: transform 600ms var(--ease-vanguard), opacity 600ms var(--ease-vanguard), box-shadow 600ms var(--ease-vanguard), background-color 600ms var(--ease-vanguard);
+  transition: border-color 350ms var(--ease-smooth), background-color 350ms var(--ease-smooth), transform 350ms var(--ease-smooth);
 }
 
 .modern-card:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.14),
-    inset 0 1px 1px rgba(255, 255, 255, 0.15);
-}
-
-/* Custom Vanguard Cubic-Bezier Transition Helper */
-.vanguard-motion {
-  transition-property: transform, opacity, background-color, color, box-shadow;
-  transition-duration: 700ms;
-  transition-timing-function: var(--ease-vanguard);
+  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--surface-elevated);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .modern-card,
-  .vanguard-motion {
+  .modern-card {
     transition-duration: 1ms !important;
   }
 }
@@ -164,15 +147,14 @@
 @media print {
   html,
   body {
-    background: #050505 !important;
+    background: #09090B !important;
     color: #F4F4F5 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
   .no-print,
-  .vanguard-atmosphere,
-  .vanguard-grain {
+  .vanguard-atmosphere {
     display: none !important;
   }
 }

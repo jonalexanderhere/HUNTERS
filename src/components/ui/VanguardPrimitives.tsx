@@ -7,17 +7,13 @@ interface RevealProps {
   delayMs?: number;
 }
 
-/**
- * GPU-safe scroll interpolation using IntersectionObserver (transform + opacity only).
- */
 export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === 'undefined') {
+    if (!el || typeof IntersectionObserver === 'undefined') {
       setVisible(true);
       return;
     }
@@ -31,7 +27,7 @@ export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
           }
         }
       },
-      { rootMargin: '0px 0px -48px 0px', threshold: 0.04 }
+      { rootMargin: '0px 0px -30px 0px', threshold: 0.02 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -44,8 +40,8 @@ export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
         transitionDelay: `${delayMs}ms`,
         transitionTimingFunction: 'cubic-bezier(0.32, 0.72, 0, 1)',
       }}
-      className={`transition-[transform,opacity] duration-700 ${
-        visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+      className={`transition-[transform,opacity] duration-500 ${
+        visible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
       } ${className}`}
     >
       {children}
@@ -62,27 +58,23 @@ interface BezelCardProps {
 }
 
 /**
- * Double-Bezel (Doppelrand) machined hardware enclosure:
- * Outer translucent shell + concentric inner core with subtle top hairline light.
+ * Clean, simple single-surface card (calm minimalist container).
  */
 export function BezelCard({
   children,
   className = '',
   innerClassName = '',
-  size = 'lg',
   interactive = false,
 }: BezelCardProps) {
-  const outer = size === 'lg' ? 'bezel-shell' : 'bezel-shell-md';
-  const inner = size === 'lg' ? 'bezel-core' : 'bezel-core-md';
   return (
     <div
-      className={`${outer} ${
+      className={`rounded-2xl border border-white/[0.075] bg-[#101014] ${
         interactive
-          ? 'group transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1 active:scale-[0.99]'
+          ? 'transition-[border-color,background-color] duration-300 hover:border-white/[0.16] hover:bg-[#14141A]'
           : ''
       } ${className}`}
     >
-      <div className={`${inner} h-full ${innerClassName}`}>{children}</div>
+      <div className={`h-full ${innerClassName}`}>{children}</div>
     </div>
   );
 }
@@ -99,11 +91,11 @@ export function EyebrowPill({
   pulse = false,
 }: EyebrowPillProps) {
   const styles: Record<NonNullable<EyebrowPillProps['tone']>, string> = {
-    emerald: 'bg-emerald-500/[0.09] text-emerald-300 ring-1 ring-emerald-400/25',
-    rose: 'bg-rose-500/[0.11] text-rose-200 ring-1 ring-rose-400/30',
-    sky: 'bg-sky-500/[0.09] text-sky-300 ring-1 ring-sky-400/25',
-    amber: 'bg-amber-500/[0.09] text-amber-200 ring-1 ring-amber-400/25',
-    neutral: 'bg-white/[0.04] text-zinc-300 ring-1 ring-white/[0.1]',
+    emerald: 'text-emerald-400',
+    rose: 'text-rose-300',
+    sky: 'text-sky-300',
+    amber: 'text-amber-300',
+    neutral: 'text-zinc-400',
   };
   const dotColor: Record<NonNullable<EyebrowPillProps['tone']>, string> = {
     emerald: 'bg-emerald-400',
@@ -115,7 +107,7 @@ export function EyebrowPill({
 
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono-code text-[10px] font-medium uppercase tracking-[0.2em] ${styles[tone]}`}
+      className={`inline-flex items-center gap-2 font-mono-code text-[11px] font-medium uppercase tracking-[0.14em] ${styles[tone]}`}
     >
       {pulse && <span className={`w-1.5 h-1.5 rounded-full ${dotColor[tone]} animate-pulse`} />}
       {children}
@@ -133,10 +125,6 @@ interface IslandButtonProps {
   disabled?: boolean;
 }
 
-/**
- * Button-in-Button CTA architecture with nested circular trailing icon
- * and diagonal spring physics on hover.
- */
 export function IslandButton({
   children,
   onClick,
@@ -147,27 +135,18 @@ export function IslandButton({
   disabled = false,
 }: IslandButtonProps) {
   const base =
-    'group inline-flex items-center justify-between gap-3 rounded-full pl-5 pr-1.5 py-1.5 text-xs sm:text-[13px] font-medium cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-default transition-[transform,background-color,color,box-shadow] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]';
+    'group inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs sm:text-[13px] font-medium cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-default transition-[transform,background-color,border-color,color] duration-300';
 
   const variants: Record<NonNullable<IslandButtonProps['variant']>, string> = {
-    primary:
-      'bg-[#F4F4F5] hover:bg-white text-[#050505] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]',
+    primary: 'bg-[#F4F4F5] hover:bg-white text-[#09090B] font-semibold',
     secondary:
-      'bg-white/[0.04] hover:bg-white/[0.09] text-zinc-100 ring-1 ring-white/[0.11] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]',
+      'bg-[#101014] hover:bg-[#17171D] text-zinc-100 border border-white/[0.1]',
     'accent-rose':
-      'bg-rose-500/[0.14] hover:bg-rose-500/[0.22] text-rose-100 ring-1 ring-rose-400/30',
+      'bg-rose-500/12 hover:bg-rose-500/20 text-rose-200 border border-rose-500/25',
   };
 
-  const circleStyles: Record<NonNullable<IslandButtonProps['variant']>, string> = {
-    primary: 'bg-[#050505]/10 text-[#050505]',
-    secondary: 'bg-white/[0.08] text-zinc-100',
-    'accent-rose': 'bg-rose-400/20 text-rose-100',
-  };
-
-  const trailingIcon = (
-    <span
-      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-[1px] group-hover:scale-105 ${circleStyles[variant]}`}
-    >
+  const trailing = (
+    <span className="inline-flex items-center justify-center transition-transform duration-300 group-hover:translate-x-0.5">
       {icon ?? <ArrowUpRight size={14} weight="light" />}
     </span>
   );
@@ -180,8 +159,8 @@ export function IslandButton({
         rel="noreferrer"
         className={`${base} ${variants[variant]} ${className}`}
       >
-        <span className="truncate">{children}</span>
-        {trailingIcon}
+        <span>{children}</span>
+        {trailing}
       </a>
     );
   }
@@ -193,8 +172,8 @@ export function IslandButton({
       disabled={disabled}
       className={`${base} ${variants[variant]} ${className}`}
     >
-      <span className="truncate">{children}</span>
-      {trailingIcon}
+      <span>{children}</span>
+      {trailing}
     </button>
   );
 }

@@ -1,17 +1,13 @@
 import { useMemo } from 'react';
 import {
   ArrowLeft,
-  ArrowSquareOut,
-  BookmarkSimple,
   CalendarBlank,
   Clock,
-  ListBullets,
   TerminalWindow,
   User,
 } from '@phosphor-icons/react';
 import type { LabWriteupDetail, LabWriteupSummary } from '../../types/archive';
-import { BezelCard } from '../ui/BezelCard';
-import { Eyebrow } from '../ui/Eyebrow';
+import { ReaderTopBar, ReadingProgressBar } from './ReaderToolbar';
 import { SemanticBlocksRenderer } from './SemanticBlocksRenderer';
 
 interface LabWriteupReaderViewProps {
@@ -42,11 +38,7 @@ export function LabWriteupReaderView({
     for (const b of article.blocks) {
       if (b.type === 'heading') {
         counter += 1;
-        items.push({
-          id: `lab-h-${counter}`,
-          text: b.text,
-          level: b.level,
-        });
+        items.push({ id: `lab-h-${counter}`, text: b.text, level: b.level });
       }
     }
     return items;
@@ -54,205 +46,159 @@ export function LabWriteupReaderView({
 
   if (loading) {
     return (
-      <div className="pt-10 pb-20 mx-auto max-w-6xl px-4 sm:px-6">
-        <BezelCard innerClassName="p-12 text-center">
-          <p className="font-mono-code text-xs uppercase tracking-widest text-zinc-400">
-            Memuat full write-up &amp; PoC...
-          </p>
-        </BezelCard>
+      <div className="pt-12 pb-24 mx-auto max-w-3xl px-4 sm:px-6 text-center">
+        <p className="font-mono-code text-xs uppercase tracking-widest text-zinc-500">
+          Memuat full write-up &amp; PoC...
+        </p>
       </div>
     );
   }
 
   if (!article) {
     return (
-      <div className="pt-10 pb-20 mx-auto max-w-4xl px-4 sm:px-6">
-        <BezelCard innerClassName="p-10 text-center space-y-4">
-          <p className="font-display text-2xl text-zinc-100">
-            Artikel Write-Up tidak ditemukan
-          </p>
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-2 rounded-md bg-zinc-100 text-zinc-950 px-4 py-2 text-xs font-semibold cursor-pointer"
-          >
-            <ArrowLeft size={14} weight="light" />
-            <span>Kembali ke Lab Write-Ups</span>
-          </button>
-        </BezelCard>
+      <div className="pt-12 pb-24 mx-auto max-w-2xl px-4 sm:px-6 text-center space-y-5">
+        <p className="font-display text-2xl text-zinc-100">
+          Artikel Write-Up tidak ditemukan.
+        </p>
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 rounded-lg bg-zinc-100 text-zinc-950 px-4 py-2 text-xs font-medium cursor-pointer"
+        >
+          <ArrowLeft size={14} weight="light" />
+          <span>Kembali ke Lab Write-Ups</span>
+        </button>
       </div>
     );
   }
 
-  const scrollToHeading = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const hasSidebar = outline.length > 1;
 
   return (
-    <div className="pt-8 pb-20 mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200 transition-colors cursor-pointer"
-        >
-          <ArrowLeft size={14} weight="light" />
-          <span>Kembali ke Lab Write-Ups &amp; PoC</span>
-        </button>
+    <div className="pt-8 pb-28 mx-auto max-w-6xl px-4 sm:px-6 space-y-10">
+      <ReadingProgressBar />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onToggleBookmark}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
-              isBookmarked
-                ? 'bg-rose-500/15 text-rose-200 border-rose-500/40'
-                : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-800'
-            }`}
-          >
-            <BookmarkSimple size={14} weight={isBookmarked ? 'fill' : 'light'} />
-            <span>{isBookmarked ? 'Tersimpan' : 'Simpan Write-Up'}</span>
-          </button>
+      <ReaderTopBar
+        backLabel="Lab Write-Ups"
+        breadcrumb={article.source}
+        isBookmarked={isBookmarked}
+        onBack={onBack}
+        onToggleBookmark={onToggleBookmark}
+        sourceUrl={article.url}
+        sourceLabel={article.sourceBadge}
+      />
 
-          {article.url && (
-            <a
-              href={article.url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200 transition-colors"
-            >
-              <span>Artikel Sumber ({article.sourceBadge})</span>
-              <ArrowSquareOut size={14} weight="light" />
-            </a>
-          )}
-        </div>
-      </div>
-
-      <BezelCard innerClassName="p-6 sm:p-8 space-y-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Eyebrow tone="crimson">{article.source}</Eyebrow>
-          {article.codeCount > 0 && (
-            <Eyebrow tone="emerald">
-              <TerminalWindow size={12} weight="light" />
-              {article.codeCount} PoC Blocks
-            </Eyebrow>
-          )}
-          {article.cves.map((cve) => (
-            <Eyebrow key={cve}>{cve}</Eyebrow>
-          ))}
-        </div>
-
-        <h1 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight leading-tight text-[#FAFAFA] max-w-4xl">
-          {article.title}
-        </h1>
-
-        {article.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {article.tags.map((t) => (
-              <span
-                key={t}
-                className="rounded-full bg-white/[0.045] ring-1 ring-white/[0.09] px-3 py-1 font-mono-code text-[11px] text-zinc-300"
-              >
-                #{t}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className="pt-4 border-t border-white/[0.07] flex flex-wrap items-center gap-6 font-mono-code text-xs text-zinc-400">
-          <span className="inline-flex items-center gap-1.5 text-zinc-200">
-            <User size={14} weight="light" className="text-rose-400" />
-            {article.author}
-          </span>
-          {article.publishedAt && (
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarBlank size={14} weight="light" className="text-sky-400" />
-              {article.publishedAt}
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1.5">
-            <Clock size={14} weight="light" className="text-emerald-400" />
-            {article.readingMinutes} menit baca
-          </span>
-        </div>
-      </BezelCard>
-
-      {/* 2-Column Content + Sticky Outline */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        {outline.length > 0 && (
-          <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-24">
-            <BezelCard innerClassName="p-5">
-              <p className="font-mono-code text-[10px] uppercase tracking-[0.22em] text-zinc-500 mb-3 flex items-center gap-2">
-                <ListBullets size={14} weight="light" className="text-rose-400" />
-                OUTLINE PEMBAHASAN ({outline.length})
-              </p>
-              <div className="max-h-[calc(100vh-14rem)] overflow-y-auto space-y-1 pr-1">
-                {outline.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => scrollToHeading(item.id)}
-                    className={`w-full text-left rounded-xl px-2.5 py-2 text-xs text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] transition-colors cursor-pointer ${
-                      item.level >= 3 ? 'pl-5 text-[11px]' : 'font-medium'
-                    }`}
-                  >
-                    <span className="line-clamp-2 leading-snug">{item.text}</span>
-                  </button>
-                ))}
-              </div>
-            </BezelCard>
-          </aside>
-        )}
-
-        <div
+      <div
+        className={
+          hasSidebar
+            ? 'grid grid-cols-1 lg:grid-cols-12 gap-12 items-start'
+            : 'mx-auto max-w-[70ch]'
+        }
+      >
+        <article
           className={
-            outline.length > 0
-              ? 'lg:col-span-8 xl:col-span-9 min-w-0 space-y-8'
-              : 'lg:col-span-12 min-w-0 space-y-8'
+            hasSidebar
+              ? 'lg:col-span-8 xl:col-span-9 min-w-0 max-w-[70ch] space-y-8'
+              : 'space-y-8'
           }
         >
-          <BezelCard as="article" innerClassName="p-6 sm:p-10">
-            <SemanticBlocksRenderer
-              blocks={article.blocks}
-              onNotify={onNotify}
-              headingPrefix="lab"
-            />
-          </BezelCard>
+          <header className="space-y-5 pb-8 border-b border-white/[0.07]">
+            <div className="flex flex-wrap items-center gap-2 font-mono-code text-xs text-zinc-400">
+              <span className="text-emerald-400">{article.source}</span>
+              {article.codeCount > 0 && (
+                <>
+                  <span className="text-zinc-700">·</span>
+                  <span className="inline-flex items-center gap-1 text-zinc-300">
+                    <TerminalWindow size={13} weight="light" />
+                    {article.codeCount} PoC
+                  </span>
+                </>
+              )}
+              {article.cves.slice(0, 3).map((cve) => (
+                <span key={cve} className="text-amber-300">
+                  · {cve}
+                </span>
+              ))}
+            </div>
+
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-medium tracking-[-0.025em] text-white leading-[1.15]">
+              {article.title}
+            </h1>
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono-code text-xs text-zinc-400">
+              <span className="inline-flex items-center gap-1.5 text-zinc-200">
+                <User size={13} weight="light" />
+                {article.author}
+              </span>
+              {article.publishedAt && (
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarBlank size={13} weight="light" />
+                  {article.publishedAt}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5">
+                <Clock size={13} weight="light" />
+                {article.readingMinutes} mnt baca
+              </span>
+            </div>
+          </header>
+
+          <SemanticBlocksRenderer
+            blocks={article.blocks}
+            onNotify={onNotify}
+            headingPrefix="lab"
+          />
 
           {relatedArticles.length > 0 && (
-            <div className="space-y-4">
-              <p className="font-mono-code text-[11px] uppercase tracking-[0.22em] text-zinc-500">
-                WRITE-UP &amp; POC TERKAIT LAINNYA
+            <div className="pt-12 mt-12 border-t border-white/[0.07] space-y-5">
+              <p className="font-mono-code text-[11px] uppercase tracking-[0.16em] text-zinc-500">
+                Write-Up Terkait
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {relatedArticles.slice(0, 4).map((rel) => (
-                  <BezelCard
+                  <button
                     key={rel.slug}
-                    interactive
+                    type="button"
                     onClick={() => onOpenArticle(rel.slug, rel.shard)}
-                    innerClassName="p-5 flex flex-col justify-between gap-3"
+                    className="rounded-xl border border-white/[0.075] bg-[#101014] hover:border-white/[0.16] hover:bg-[#14141A] p-4 text-left space-y-2 transition-colors cursor-pointer"
                   >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2 font-mono-code text-[10px]">
-                        <span className="text-rose-300 uppercase">{rel.sourceBadge}</span>
-                        {rel.codeCount > 0 && (
-                          <span className="text-emerald-300">{rel.codeCount} PoC</span>
-                        )}
-                      </div>
-                      <h4 className="font-display text-lg font-medium text-zinc-100 line-clamp-2">
-                        {rel.title}
-                      </h4>
-                    </div>
-                    <span className="font-mono-code text-[11px] text-zinc-500">
-                      {rel.publishedAt} · {rel.readingMinutes} mnt baca
-                    </span>
-                  </BezelCard>
+                    <p className="font-mono-code text-[10px] text-zinc-500">
+                      {rel.sourceBadge} · {rel.readingMinutes} mnt baca
+                    </p>
+                    <h4 className="font-display text-base font-medium text-zinc-100 line-clamp-2 leading-snug">
+                      {rel.title}
+                    </h4>
+                  </button>
                 ))}
               </div>
             </div>
           )}
-        </div>
+        </article>
+
+        {hasSidebar && (
+          <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-24 pl-6 border-l border-white/[0.06] space-y-3">
+            <p className="font-mono-code text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+              Daftar Isi
+            </p>
+            <nav className="max-h-[65vh] overflow-y-auto space-y-1 pr-1">
+              {outline.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById(item.id);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className={`w-full text-left py-1 text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer ${
+                    item.level >= 3 ? 'pl-3 text-[11px]' : ''
+                  }`}
+                >
+                  <span className="line-clamp-2 leading-relaxed">{item.text}</span>
+                </button>
+              ))}
+            </nav>
+          </aside>
+        )}
       </div>
     </div>
   );
