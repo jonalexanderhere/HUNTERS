@@ -1,13 +1,13 @@
 {
-  "totalWriteups": 25318,
-  "totalVaultRows": 29621,
+  "totalWriteups": 25208,
+  "totalVaultRows": 29511,
   "totalBountyUsd": 17190156.78,
-  "fullOfflineCount": 10419,
+  "fullOfflineCount": 10309,
   "labArticleCount": 233,
   "labPocBlocks": 1196,
   "localReportWriteupCount": 3994,
   "lampungFullCount": 1662,
-  "ctfFullCount": 2722,
+  "ctfFullCount": 2612,
   "payloadPassageCount": 1123,
   "sources": [
     {
@@ -20,9 +20,9 @@
     {
       "id": "ctf",
       "label": "CTF Write-Ups",
-      "count": 2722,
+      "count": 2612,
       "bountyUsd": 0,
-      "description": "2,722 write-up lomba CTF open-source (TCP1P, DownUnderCTF, p4-team, perfectblue) lengkap dengan penjelasan Markdown & solver script."
+      "description": "2,612 write-up lomba CTF open-source (TCP1P, DownUnderCTF, p4-team, perfectblue) lengkap dengan penjelasan Markdown & solver script."
     },
     {
       "id": "labs",
@@ -127,7 +127,7 @@
     },
     {
       "name": "Misc",
-      "count": 929
+      "count": 932
     },
     {
       "name": "IDOR",
@@ -166,24 +166,24 @@
       "count": 432
     },
     {
-      "name": "Web",
-      "count": 402
-    },
-    {
       "name": "Pwn",
-      "count": 326
+      "count": 327
     },
     {
       "name": "Denial of Service",
       "count": 308
     },
     {
+      "name": "Web",
+      "count": 290
+    },
+    {
       "name": "Forensics",
-      "count": 248
+      "count": 249
     },
     {
       "name": "Reverse",
-      "count": 183
+      "count": 180
     },
     {
       "name": "Bug Bounty",
@@ -219,10 +219,10 @@
     }
   ],
   "dedupReport": {
-    "rawRowsBeforeDedup": 29621,
+    "rawRowsBeforeDedup": 29511,
     "internalDuplicatesRemoved": 0,
     "crossSourceOverlaps": 4536,
-    "uniqueVaultTotal": 25085,
+    "uniqueVaultTotal": 24975,
     "perSourceRemoved": {
       "lampungcysec": 0,
       "ctf": 0,

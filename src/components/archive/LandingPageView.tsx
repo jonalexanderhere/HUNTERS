@@ -214,9 +214,9 @@ export function LandingPageView({
     ].slice(0, 3);
   }, [breachNews]);
 
-  const totalWriteups = manifest?.totalWriteups ?? 25318;
-  const fullOffline = manifest?.fullOfflineCount ?? 10419;
-  const ctfCount = manifest?.ctfFullCount ?? 2722;
+  const totalWriteups = manifest?.totalWriteups ?? 25208;
+  const fullOffline = manifest?.fullOfflineCount ?? 10309;
+  const ctfCount = manifest?.ctfFullCount ?? 2612;
   const cveCount = cveBundle?.cves.length ?? 1834;
   const bountyCount = bountyDirectory?.totalPrograms ?? 1158;
   const csirtCount = csirtBundle?.totalCsirts ?? 279;

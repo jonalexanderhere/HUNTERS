@@ -1,6 +1,7 @@
 """Scrape open CTF competition Markdown write-ups from public GitHub repositories."""
 import hashlib
 import json
+import posixpath
 import re
 import urllib.error
 import urllib.parse
@@ -314,6 +315,49 @@ SKIP_FILENAMES = {
     "summary.md",
     "template.md",
     "todo.md",
+    "security.md",
+    "history.md",
+    "authors.md",
+    "contributors.md",
+    "pull_request_template.md",
+    "issue_template.md",
+    "upgrading.md",
+    "upgrade.md",
+    "migration.md",
+    "roadmap.md",
+    "sponsor.md",
+    "funding.md",
+    "conduct.md",
+    "notice.md",
+    "patents.md",
+    "trademark.md",
+    "acknowledgements.md",
+}
+
+SKIP_PATH_SEGMENTS = {
+    "node_modules",
+    "vendor",
+    "third_party",
+    "third-party",
+    "site-packages",
+    "__pycache__",
+    "bower_components",
+    "jspm_packages",
+    "changelogs",
+    "dist-info",
+    "egg-info",
+    ".git",
+    ".github",
+    ".vscode",
+    ".idea",
+    "venv",
+    ".venv",
+    "codeigniter4",
+    "phpunit",
+    "laminas",
+    "composer",
+    "symfony",
+    "doctrine",
 }
 
 
@@ -487,10 +531,12 @@ def extract_excerpt(md: str) -> str:
         if s.startswith("```"):
             in_code = not in_code
             continue
-        if in_code or not s or s.startswith("#") or s.startswith("![") or s.startswith("|"):
+        if in_code or not s or s.startswith("#") or s.startswith("![") or s.startswith("|") or s.startswith("<"):
             continue
-        clean = re.sub(r"\[([^\]]+)\]\([^\)]+\)", r"\1", s)
-        clean = re.sub(r"[`*_>#]", "", clean).strip()
+        clean = re.sub(r"\\([\[\]\\*_`])", r"\1", s)
+        clean = re.sub(r"<[^>]+>", " ", clean)
+        clean = re.sub(r"\[([^\]]+)\]\([^\)]+\)", r"\1", clean)
+        clean = re.sub(r"[`*_>#$]", "", clean).strip()
         if len(clean) >= 20:
             lines.append(clean)
         if sum(len(x) for x in lines) >= 220:
@@ -499,21 +545,62 @@ def extract_excerpt(md: str) -> str:
     return joined[:210] + ("..." if len(joined) > 210 else "")
 
 
+def _resolve_repo_url(owner: str, repo: str, branch: str, parent: str, target: str, is_image: bool) -> str:
+    cleaned = target.strip().strip("<>").strip()
+    if not cleaned or cleaned.startswith(("http://", "https://", "#", "mailto:", "data:", "//")):
+        return target
+    # Strip trailing title if inside markdown image/link without quotes mismatch
+    if cleaned.startswith("/"):
+        joined = posixpath.normpath(cleaned.lstrip("/"))
+    else:
+        joined = posixpath.normpath(f"{parent}/{cleaned}" if parent else cleaned)
+    joined = joined.lstrip("/")
+    while joined.startswith("../"):
+        joined = joined[3:]
+    quoted = "/".join(urllib.parse.quote(seg) for seg in joined.split("/") if seg)
+    if is_image:
+        return f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{quoted}"
+    return f"https://github.com/{owner}/{repo}/blob/{branch}/{quoted}"
+
+
 def rewrite_relative_links(md: str, owner: str, repo: str, branch: str, rel_path: str) -> str:
     parent = "/".join(rel_path.split("/")[:-1])
 
-    def _repl(match: re.Match) -> str:
+    def _repl_md(match: re.Match) -> str:
         prefix, label, target = match.group(1), match.group(2), match.group(3).strip()
-        if target.startswith(("http://", "https://", "#", "mailto:", "data:")):
+        if target.startswith(("http://", "https://", "#", "mailto:", "data:", "//")):
             return match.group(0)
-        clean_target = target.lstrip("./")
-        joined = f"{parent}/{clean_target}" if parent else clean_target
-        quoted = "/".join(urllib.parse.quote(seg) for seg in joined.split("/"))
-        if prefix == "!":
-            return f"![{label}](https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{quoted})"
-        return f"[{label}](https://github.com/{owner}/{repo}/blob/{branch}/{quoted})"
+        resolved = _resolve_repo_url(owner, repo, branch, parent, target, prefix == "!")
+        return f"{prefix}[{label}]({resolved})"
 
-    return re.sub(r"(!?)\[([^\]]*)\]\(([^\)]+)\)", _repl, md)
+    md = re.sub(r"(!?)\[([^\]]*)\]\(([^\)\n]+)\)", _repl_md, md)
+
+    def _repl_img(match: re.Match) -> str:
+        before, quote, src, after = match.group(1), match.group(2), match.group(3), match.group(4)
+        resolved = _resolve_repo_url(owner, repo, branch, parent, src, True)
+        return f"<img{before}src={quote}{resolved}{quote}{after}>"
+
+    md = re.sub(r"<img([^>]*?)\bsrc=([\"'])([^\"']+)\2([^>]*)>", _repl_img, md, flags=re.I)
+
+    def _repl_anchor(match: re.Match) -> str:
+        before, quote, href, after = match.group(1), match.group(2), match.group(3), match.group(4)
+        resolved = _resolve_repo_url(owner, repo, branch, parent, href, False)
+        return f"<a{before}href={quote}{resolved}{quote}{after}>"
+
+    md = re.sub(r"<a([^>]*?)\bhref=([\"'])([^\"']+)\2([^>]*)>", _repl_anchor, md, flags=re.I)
+    return md
+
+
+def redact_ctf_secrets(md: str) -> str:
+    # Prevent challenge tokens or dummy secrets from tripping secret scanners on publish
+    md = re.sub(r"[MN][A-Za-z\d]{23,28}\.[A-Za-z\d_-]{6}\.[A-Za-z\d_-]{27,}", "[REDACTED_DISCORD_TOKEN]", md)
+    md = re.sub(r"\bGOCSPX-[A-Za-z0-9_-]{20,}\b", "GOCSPX-[REDACTED_SECRET]", md)
+    md = re.sub(r"\b1//[0-9A-Za-z_-]{35,}\b", "1//[REDACTED_REFRESH_TOKEN]", md)
+    md = re.sub(r"\b[0-9]{10,}-[a-z0-9]+\.apps\.googleusercontent\.com\b", "[REDACTED_GOOGLE_CLIENT_ID]", md)
+    md = re.sub(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b", "[REDACTED_GITHUB_TOKEN]", md)
+    md = re.sub(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b", "[REDACTED_SLACK_TOKEN]", md)
+    md = re.sub(r"\bAKIA[0-9A-Z]{16}\b", "[REDACTED_AWS_ACCESS_KEY]", md)
+    return md
 
 
 def score_tree_candidate(path: str) -> tuple[int, str]:
@@ -555,7 +642,10 @@ def scrape_all_ctf():
                 continue
             if fname in SKIP_FILENAMES:
                 continue
-            if "/.github/" in low or low.startswith(".github/"):
+            path_segs = [seg for seg in low.split("/")[:-1] if seg]
+            if any(seg in SKIP_PATH_SEGMENTS or seg.endswith((".dist-info", ".egg-info")) for seg in path_segs):
+                continue
+            if any(bad in low for bad in ("/node_modules/", "/vendor/", "/third_party/", "/site-packages/")):
                 continue
             md_paths.append(p)
 
@@ -592,10 +682,12 @@ def scrape_all_ctf():
     low_quality_skipped = 0
 
     for cfg, rel_path, raw_md in raw_results:
-        fm, body_md = parse_frontmatter(raw_md)
+        normalized_md = raw_md.replace("\r\n", "\n").replace("\r", "\n")
+        fm, body_md = parse_frontmatter(normalized_md)
         body_clean = rewrite_relative_links(
             body_md.strip(), cfg["owner"], cfg["repo"], cfg["branch"], rel_path
         )
+        body_clean = redact_ctf_secrets(body_clean)
         words = re.findall(r"\S+", body_clean)
         if len(words) < 95:
             low_quality_skipped += 1

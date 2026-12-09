@@ -41,17 +41,17 @@ export function CreatorProfileView({
   const stats = [
     {
       label: 'Write-Up Unik (0 Duplikat)',
-      value: (manifest?.totalWriteups ?? 25318).toLocaleString('id-ID'),
+      value: (manifest?.totalWriteups ?? 25208).toLocaleString('id-ID'),
       accent: 'text-white',
     },
     {
       label: 'Penjelasan Full In-App',
-      value: (manifest?.fullOfflineCount ?? 10419).toLocaleString('id-ID'),
+      value: (manifest?.fullOfflineCount ?? 10309).toLocaleString('id-ID'),
       accent: 'text-emerald-300',
     },
     {
       label: 'CTF Write-Ups (2014–2026)',
-      value: (manifest?.ctfFullCount ?? 2722).toLocaleString('id-ID'),
+      value: (manifest?.ctfFullCount ?? 2612).toLocaleString('id-ID'),
       accent: 'text-violet-300',
     },
     {

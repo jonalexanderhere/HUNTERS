@@ -6,6 +6,7 @@ import {
   FlagBanner,
   GitBranch,
   TerminalWindow,
+  Translate,
   User,
 } from '@phosphor-icons/react';
 import type { CtfArticleDetail } from '../../types/archive';
@@ -31,32 +32,54 @@ export function CtfArticleReaderView({
   onToggleBookmark,
   onNotify,
 }: CtfArticleReaderViewProps) {
-  const outline = useMemo(() => {
-    if (!article?.markdown) return [];
+  const { outline, hasNonLatin } = useMemo(() => {
+    if (!article?.markdown) return { outline: [], hasNonLatin: false };
     const items: { domIdx: number; text: string; level: number }[] = [];
     const lines = article.markdown.split(/\r?\n/);
     let inFence = false;
+    let fenceToken = '```';
     let domIdx = 0;
 
     for (const rawLine of lines) {
       const trimmed = rawLine.trim();
-      if (trimmed.startsWith('```')) {
-        inFence = !inFence;
+      if (!inFence && (trimmed.startsWith('```') || trimmed.startsWith('~~~'))) {
+        inFence = true;
+        fenceToken = trimmed.startsWith('~~~') ? '~~~' : '```';
+        continue;
+      }
+      if (inFence && trimmed.startsWith(fenceToken)) {
+        inFence = false;
         continue;
       }
       if (inFence) continue;
       const m = trimmed.match(/^(#{1,4})\s+(.+)$/);
       if (m) {
         const level = m[1].length;
-        const cleanText = m[2].replace(/[`*_[\]]/g, '').trim();
+        const cleanText = m[2]
+          .replace(/\s+#+\s*$/, '')
+          .replace(/\\([\\[\](){}*_#+\-.!`>~|])/g, '$1')
+          .replace(/<[^>]+>/g, '')
+          .replace(/[`*]/g, '')
+          .trim();
         if (level >= 2 && cleanText) {
           items.push({ domIdx, text: cleanText, level });
         }
         domIdx += 1;
       }
     }
-    return items;
+
+    const sample = `${article.title} ${article.markdown.slice(0, 2000)}`;
+    const nonLatin = /[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af\u0400-\u04ff]/.test(sample);
+    return { outline: items, hasNonLatin: nonLatin };
   }, [article]);
+
+  const scrollToHeading = (domIdx: number) => {
+    const headings = document.querySelectorAll('#ctf-prose-root [data-toc-heading="true"]');
+    const target = headings[domIdx];
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   if (loading) {
     return (
@@ -144,8 +167,41 @@ export function CtfArticleReaderView({
                 <Clock size={13} weight="light" />
                 {article.readingMinutes} mnt baca
               </span>
+              {hasNonLatin && (
+                <a
+                  href={`https://translate.google.com/translate?sl=auto&tl=id&u=${encodeURIComponent(article.url)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] px-2.5 py-1 text-[11px] text-zinc-200 transition-colors"
+                >
+                  <Translate size={13} weight="light" className="text-emerald-300" />
+                  <span>Terjemahkan ke ID</span>
+                </a>
+              )}
             </div>
           </header>
+
+          {outline.length >= 3 && (
+            <details className="lg:hidden rounded-xl border border-white/[0.08] bg-[#101014] px-4 py-3">
+              <summary className="font-mono-code text-[11px] uppercase tracking-[0.14em] text-zinc-300 cursor-pointer">
+                Daftar Isi ({outline.length} Bagian)
+              </summary>
+              <nav className="mt-3 max-h-60 overflow-y-auto space-y-1 border-t border-white/[0.06] pt-2">
+                {outline.map((item) => (
+                  <button
+                    key={`m-${item.domIdx}-${item.text}`}
+                    type="button"
+                    onClick={() => scrollToHeading(item.domIdx)}
+                    className={`w-full text-left py-1 text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer ${
+                      item.level >= 3 ? 'pl-3 text-[11px]' : ''
+                    }`}
+                  >
+                    <span className="line-clamp-2 leading-relaxed">{item.text}</span>
+                  </button>
+                ))}
+              </nav>
+            </details>
+          )}
 
           <div id="ctf-prose-root">
             <MarkdownProseRenderer markdown={article.markdown} onNotify={onNotify} />
@@ -190,13 +246,7 @@ export function CtfArticleReaderView({
                   <button
                     key={`${item.domIdx}-${item.text}`}
                     type="button"
-                    onClick={() => {
-                      const headings = document.querySelectorAll('#ctf-prose-root h3');
-                      const target = headings[item.domIdx];
-                      if (target) {
-                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }
-                    }}
+                    onClick={() => scrollToHeading(item.domIdx)}
                     className={`w-full text-left py-1 text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer ${
                       item.level >= 3 ? 'pl-3 text-[11px]' : ''
                     }`}
